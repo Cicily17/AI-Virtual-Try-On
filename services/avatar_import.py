@@ -27,7 +27,7 @@ def load(root, study, ref, title):
         id=ident,
         study=study,
         at=c.now(),
-        revision="C01-V1",
+        revision=c.erp.CFG["revision"],
         tag="数字人",
         refs=[ref],
         reviews=[],

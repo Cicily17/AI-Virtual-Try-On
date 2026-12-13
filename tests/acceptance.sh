@@ -3,6 +3,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 unset XMAX_API_KEY ORDOS_MEDIA_LIVE ORDOS_IMAGE_LIVE ORDOS_TRYON_LIVE ORDOS_DOUYIN_URL ORDOS_WECHAT_URL
 py=demo/garment-cad-mcp/.venv/bin/python
+# 排期断言按固定基准日复测；平时不设时以 ERP 当天为准。
+export ORDOS_ASOF=2026-12-12
 ./scenarios/cashmere_factory/acceptance.sh
 "$py" -B -m tests.integration
 export ORDOS_PORT=18775 ORDOS_DESK_PORT=18776

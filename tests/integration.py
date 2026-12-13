@@ -4,6 +4,8 @@ from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 from services import store, erp
 
+# 排期断言按固定基准日复测；平时不设 ORDOS_ASOF 时以 ERP 当天为准。
+os.environ["ORDOS_ASOF"] = "2026-12-12"
 root = erp.ROOT
 checks = []
 
@@ -16,7 +18,9 @@ def check(name, value):
 
 async def test():
     params = StdioServerParameters(
-        command=sys.executable, args=["-B", str(root / "demo/ordos_mcp.py")]
+        command=sys.executable,
+        args=["-B", str(root / "demo/ordos_mcp.py")],
+        env=dict(os.environ),
     )
     async with stdio_client(params) as pipes, ClientSession(*pipes) as c:
         await c.initialize()
@@ -30,6 +34,11 @@ async def test():
 
         check("工具发现", len(tools) >= 17)
         check("审批前不发起跟催", "等待" in (await invoke("flow_chase"))["状态"])
+        large = await invoke("preview_capacity", rfq="RFQ-02")
+        check(
+            "大宗询单也按 ERP 台账算",
+            large["source"] == erp.SITE and large["基准日"] == "2026-12-12",
+        )
         check(
             "审批前不写待办",
             "等待" in (await invoke("assign_sales", lead_id="test"))["状态"],
@@ -112,10 +121,61 @@ async def test():
         store.inquiry(row)
         store.inquiry(row)
         check("重复询价去重", len(store.leads()) == 1)
+        plan = store.quote(row["id"])
+        check("不同数量从 ERP 重新算料", plan["普通"]["kg"] == {"C01-纱-燕麦": 50})
         check(
-            "不同数量从 ERP 重新算料",
-            store.quote(row["id"])["普通"]["kg"] == {"C01-纱-燕麦": 50},
+            "单色询单也能试算加急，未填交期不下结论",
+            plan["加急"]["finish"] < plan["普通"]["finish"]
+            and plan["普通"]["on_time"] is None
+            and "叠加" not in plan,
         )
+        due = dict(
+            id="e" * 32,
+            kind="批发",
+            counts=[40, 80, 40, 20, 40, 20],
+            note="验收样例",
+            need_by="2026-12-26",
+            style="雾蓝开衫",
+            src={"ch": "视频号", "ep": "0123456789ab"},
+        )
+        store.inquiry(due)
+        store.review(row["id"], "跟进中")
+        plan = store.quote(due["id"])
+        lead = store.leads()[0]
+        check(
+            "客户交期结构化并判断赶不赶得上",
+            lead["need_by"] == "2026-12-26"
+            and plan["普通"]["on_time"] is False
+            and plan["加急"]["on_time"] is True,
+        )
+        check(
+            "在跟的批发单叠加后完工更晚",
+            plan["叠加"]["with"] == 1 and plan["叠加"]["finish"] > plan["普通"]["finish"],
+        )
+        check("试的不是本厂款会标出来", "非本厂款" in lead["summary"])
+        store.event("访问", src={"ch": "视频号", "ep": "0123456789ab"})
+        store.event("访问", src={"ch": "<b>", "ep": "x"})
+        check(
+            "来源链接归到渠道和制作编号",
+            store.metrics()["来源"] == {"视频号/0123456789ab": {"访问": 1, "询单": 1}},
+        )
+        ticket = store.propose("交接", due["id"], "测试")
+        check(
+            "AI 转交只排队，不重复排，不执行",
+            store.propose("交接", due["id"])["审批号"] == ticket["审批号"]
+            and store.leads()[0]["status"] == "待跟进",
+        )
+        check("驳回后不执行", store.decide(ticket["审批号"], False)["状态"] == "已驳回")
+        try:
+            store.decide(ticket["审批号"], True)
+        except ValueError:
+            check("已处理的审批不能再批", True)
+        else:
+            raise AssertionError("重复审批未拦截")
+        left = store.tryon_left()[0]
+        store.tryon_log("s1", 60)
+        store.tryon_log("s1", 12)
+        check("试穿积分先预占后按实际结算", store.tryon_left()[0] == left - 12)
         for _ in range(2):
             store.ingest(root / "tests/orders.csv")
         m = store.metrics()

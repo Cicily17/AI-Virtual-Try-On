@@ -285,6 +285,20 @@ def feedback(rows):
                     actions,
                 ),
             )
+            # 同一条内容只要有一次填过制作编号，它的全部快照都归到这个编号下，
+            # 后续快照漏填编号也不会丢掉关联。
+            known = ep or (
+                c.execute(
+                    "select episode from signals where channel=? and account=? and post=? and episode<>'' order by at desc limit 1",
+                    (ch, account, post),
+                ).fetchone()
+                or [""]
+            )[0]
+            if known:
+                c.execute(
+                    "update signals set episode=? where channel=? and account=? and post=?",
+                    (known, ch, account, post),
+                )
     return len(rows)
 
 
@@ -364,7 +378,7 @@ def choose(ident, tag, notes="", segments=None):
         id=uuid.uuid4().hex[:12],
         study=ident,
         at=now(),
-        revision="C01-V1",
+        revision=erp.CFG["revision"],
         title=card["title"],
         tag=tag,
         refs=card["refs"],
@@ -418,9 +432,9 @@ def detail(ident):
                 "select body from decisions where object=? order by id desc", (ident,)
             )
         ]
-    obj["feedback"] = [
-        x for x in signals() if x["channel"] in obj["channels"] and x["episode"]
-    ]
+        mine = {r[0] for r in c.execute("select id from episodes where study=?", (ident,))}
+    # 只看本轮调研做出来的内容的回流，别的调研的数据不混进来。
+    obj["feedback"] = [x for x in signals() if x["episode"] in mine]
     return obj
 
 

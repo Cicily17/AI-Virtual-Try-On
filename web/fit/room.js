@@ -157,7 +157,7 @@ async function start(ai){
  local.replaceChildren(v);r.raw={detach:()=>v.remove()};await v.play()
  text('本机预览','当前未连接 Xmax。关闭预览后可开启实时试穿。');return
  }
- const ticket=await post('open',{consent:true})
+ const ticket=await post('open',{consent:true,code:config.code?prompt('请输入现场试衣码')||'':undefined}).catch(e=>{throw Object.assign(e,{say:e.message})})
  if(room!==r){await post('end',{session:ticket.session});return}
  r.session=ticket.session;r.desired=current
  const client=new sdk.XmaxClient(new sdk.XmaxConfiguration({apiKey:ticket.key,environment:sdk.XmaxEnvironment.china}))
@@ -189,7 +189,7 @@ async function start(ai){
  if(room!==r)return
  r.watchdog=setTimeout(()=>{if(room===r)stop('未收到实时画面，请检查连接')},34000)
  await apply(r)
- }catch(e){if(room===r)await stop(e.name==='NotAllowedError'?'摄像头未获授权':e.name==='NotFoundError'?'未找到摄像头':e.name==='NotReadableError'?'摄像头被占用，请关闭其他视频应用':e.code?'摄像头或连接不可用 · '+e.code:'无法开启试穿，请检查浏览器权限、网络及剩余积分')}
+ }catch(e){if(room===r)await stop(e.say||(e.name==='NotAllowedError'?'摄像头未获授权':e.name==='NotFoundError'?'未找到摄像头':e.name==='NotReadableError'?'摄像头被占用，请关闭其他视频应用':e.code?'摄像头或连接不可用 · '+e.code:'无法开启试穿，请检查浏览器权限、网络及剩余积分'))}
 }
 $('#open').onclick=()=>start(true)
 $('#preview').onclick=()=>start(false)

@@ -130,6 +130,12 @@
     {
       "role": "Sales User",
       "read": 1
+    },
+    {
+      "role": "Cashmere Patternmaker",
+      "read": 1,
+      "write": 1,
+      "submit": 1
     }
   ]
 }

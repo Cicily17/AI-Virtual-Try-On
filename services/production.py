@@ -33,6 +33,11 @@ def compose(ep):
         ep["notes"],
         "".join(ep["script"]),
     ]
+    # 收尾画面跟着选题走：讲版型放三维样衣，讲工艺放平铺，其余放上身图。
+    still = c.ROOT / "demo/C01" / {
+        "版型": "C01-preview.png",
+        "工艺": "C01-jimeng.png",
+    }.get(ep.get("tag"), "C01-model.png")
     custom = root.parent / "xmax.mp4"
     material = custom if custom.exists() else c.ROOT / "demo/xmax/result.webm"
     for i, line in enumerate(ep["script"]):
@@ -80,7 +85,7 @@ def compose(ep):
             f"1\n00:00:00,000 --> 00:00:{dur:06.3f}\n{line}\n".replace(".", ",", 1)
         )
         src = (
-            ["-loop", 1, "-i", c.ROOT / "demo/C01/C01-model.png"]
+            ["-loop", 1, "-i", still]
             if i
             else ["-stream_loop", -1, "-i", material]
         )
@@ -150,9 +155,15 @@ def compose(ep):
         adapter,
         root,
         "--title",
-        "燕麦色圆领",
+        erp.CFG["style_name"],
         "--sub",
-        "C01  /  燕麦色",
+        erp.CFG["style"]
+        + "  /  "
+        + (
+            ep["tag"]
+            if ep.get("tag") in [a[0] for a in c.ANGLES]
+            else erp.CFG["colors"][0] + "色"
+        ),
         "--brand",
         "AI 生成 · 内部小样",
         "--out",
@@ -295,6 +306,10 @@ def update(
                 lines += ["选段依据"] + [
                     f'{x["start"]}–{x["end"]} 秒　{x["text"]}' for x in ep["excerpts"]
                 ]
+                if ep["script"] == [x["text"] for x in ep["excerpts"]]:
+                    lines.append(
+                        "注意：口播与他人原片选段逐字相同，只能作内部试制；发布前须改写或取得授权。"
+                    )
             prior = [
                 r for r in reviews if r["stage"] == stage and r["state"] == "退回修改"
             ]
@@ -309,7 +324,12 @@ def update(
             if stage == "工艺":
                 lines += [
                     "核对纸样、衣长及横机工艺，单独办理封样。",
-                    c.dump(erp.call("revision")),
+                    c.dump(
+                        erp.call(
+                            "revision",
+                            revision=ep.get("revision") or erp.CFG["revision"],
+                        )
+                    ),
                 ]
             r = erp.call(
                 "expert",

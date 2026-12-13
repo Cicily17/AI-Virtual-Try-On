@@ -1,4 +1,8 @@
-from cashmere_hub.planning import preview
+from functools import partial
+from cashmere_hub import planning
+
+# 验收固定在 12 月 12 日的基线上复算；业务调用默认跟随站点当天。
+preview = partial(planning.preview, today="2026-12-12", need_by="2026-12-26")
 from smart_sched import api
 from ai_tasks import api as tasks
 from ai_tasks.buying import set_expected_date
@@ -214,7 +218,32 @@ def sales():
 
 
 blocked("未封样不允许销售订单生效", "未封样", lambda: sales().submit())
-revision(1).update(dict(review_note="事务回滚测试，仅模拟封样")).submit()
+ticket = "RV-" + "0" * 12 + "-1-P"
+frappe.get_doc(
+    dict(
+        doctype="Ordos Review",
+        ticket=ticket,
+        stage="工艺",
+        revision="C01-V1",
+        brief="事务回滚测试",
+    )
+).insert()
+blocked(
+    "工艺审核未通过不能封样",
+    "工艺审核单号",
+    lambda: revision(1)
+    .update(dict(review_note=f"依据 {ticket}，事务回滚测试"))
+    .submit(),
+)
+frappe.db.set_value(
+    "Ordos Review",
+    ticket,
+    {"workflow_state": "专家通过", "docstatus": 1, "opinion": "回滚测试"},
+)
+frappe.set_user("designer@ordos.example")
+revision(1).update(dict(review_note=f"依据 {ticket}。事务回滚测试，仅模拟封样")).submit()
+frappe.set_user("Administrator")
+ok("版师凭已通过的工艺审核封样", revision(1).docstatus == 1)
 so = sales().submit()
 parts = api.make_orders(so.name, today="2026-12-12")
 ok(

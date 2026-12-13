@@ -1,0 +1,18 @@
+{
+  "factory": "青川羊绒样厂（虚构）",
+  "style": "C01",
+  "style_name": "燕麦圆领",
+  "revision": "C01-V1",
+  "colors": ["燕麦", "灰"],
+  "pictured": ["燕麦"],
+  "sizes": ["S", "M", "L"],
+  "sku": "{style}-{color}-{size}-{version}",
+  "quotation": "QUO-26-00001",
+  "asof": "today",
+  "need_by": "2026-12-26",
+  "rfq": {
+    "RFQ-01": null,
+    "RFQ-02": {"燕麦": {"M": 300}}
+  },
+  "tryon_budget": 600
+}

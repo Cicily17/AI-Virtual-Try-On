@@ -1,3 +1,5 @@
+import re
+
 import frappe
 from frappe.model.document import Document
 
@@ -40,3 +42,20 @@ class CashmereRevision(Document):
     def before_submit(self):
         if not self.review_note or not self.image_path:
             frappe.throw("封样须有版师意见及商品图")
+        # 工艺专家通过后才能封样：版师意见里要写明依据的工艺审核单号。
+        if frappe.db.exists("DocType", "Ordos Review"):
+            for ticket in re.findall(r"RV-[a-f0-9]{12}-\d+-P", self.review_note):
+                row = frappe.db.get_value(
+                    "Ordos Review",
+                    ticket,
+                    ["stage", "workflow_state", "revision", "brief"],
+                    as_dict=True,
+                )
+                if (
+                    row
+                    and (row.stage, row.workflow_state, row.revision)
+                    == ("工艺", "专家通过", self.name)
+                    and not (row.brief or "").startswith("【回归测试】")
+                ):
+                    return
+            frappe.throw("封样须在版师意见中写明本款版已通过的工艺审核单号（RV-…-P）")

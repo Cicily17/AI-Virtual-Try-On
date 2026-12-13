@@ -5,11 +5,15 @@ from starlette.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.concurrency import run_in_threadpool
 from . import store, fitting
-from .erp import ROOT
-import os
+from .erp import ROOT, CFG
+import os, math, secrets
 
 
 PORT = int(os.getenv("ORDOS_PORT", "18765"))
+# 手机或展台访问：ORDOS_PUBLIC_HOST 填隧道域名（https），ORDOS_ROOM_CODE 是现场口令。
+PUBLIC = os.getenv("ORDOS_PUBLIC_HOST", "")
+CODE = os.getenv("ORDOS_ROOM_CODE", "")
+BIND = os.getenv("ORDOS_BIND", "127.0.0.1")
 FILES = {
     "/": "web/index.html",
     "/goods": "demo/C01/C01-jimeng.png",
@@ -34,7 +38,8 @@ async def page(req):
 
 
 async def api(req):
-    if req.headers.get("origin") != "http://" + req.headers.get("host", ""):
+    host, origin = req.headers.get("host", ""), req.headers.get("origin")
+    if origin != "http://" + host and not (PUBLIC and origin == "https://" + PUBLIC):
         return Response(status_code=403)
     action = req.path_params["action"]
     try:
@@ -48,31 +53,48 @@ async def api(req):
                 if action == "open":
                     if data.get("consent") is not True:
                         return Response(status_code=403)
+                    if CODE and not secrets.compare_digest(
+                        str(data.get("code", "")).encode(), CODE.encode()
+                    ):
+                        return JSONResponse({"error": "试衣码不正确"}, 403)
+                    # 每天的实时试穿积分有上限，用完只留回放，避免公开后被刷。
+                    if store.tryon_left()[0] < fitting.points:
+                        return JSONResponse(
+                            {"error": "今天的实时试穿额度已用完，可先看换装回放"}, 429
+                        )
                     result = await run_in_threadpool(fitting.open_room)
+                    store.tryon_log(result["session"], fitting.points)
                 else:
                     result = await run_in_threadpool(
                         fitting.close_room, data.get("session")
                     )
+                    if result.get("spent") is not None:
+                        store.tryon_log(data["session"], math.ceil(result["spent"]))
                     if result.get("spent"):
-                        store.event("试穿完成")
+                        store.event("试穿完成", src=data.get("src"))
                 return JSONResponse(result, headers={"Cache-Control": "no-store"})
             except ValueError as exc:
                 return JSONResponse({"error": str(exc)}, 409)
         if action == "start":
-            store.event("访问")
+            store.event("访问", src=data.get("src"))
             return JSONResponse(
                 dict(
                     live=fitting.enabled(),
                     seconds=fitting.seconds,
                     points=fitting.points,
+                    code=bool(CODE),
                 )
             )
+        if action == "catalog":
+            return JSONResponse(
+                {k: CFG[k] for k in ("style", "style_name", "revision", "colors", "pictured", "sizes")}
+            )
         if action == "play":
-            store.event("回放")
+            store.event("回放", src=data.get("src"))
             return JSONResponse({"ok": True})
         if action == "shop":
             url = store.shop(data["channel"])
-            click = store.event("商品点击", data["channel"]) if url else None
+            click = store.event("商品点击", data["channel"], data.get("src")) if url else None
             if click:
                 url = url.replace("{click_id}", click)
             return JSONResponse({"url": url, "click": click})
@@ -98,7 +120,10 @@ app = Starlette(
     + [Mount("/fit", app=StaticFiles(directory=ROOT / "web/fit"))]
     + [Route("/api/{action}", api, methods=["POST"])]
 )
-app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
+app.add_middleware(
+    TrustedHostMiddleware,
+    allowed_hosts=["127.0.0.1", "localhost"] + ([PUBLIC] if PUBLIC else []),
+)
 if __name__ == "__main__":
     import uvicorn
 
@@ -106,4 +131,6 @@ if __name__ == "__main__":
         import getpass
 
         fitting.permanent = getpass.getpass("Xmax key (memory only): ").strip()
-    uvicorn.run(app, host="127.0.0.1", port=PORT)
+    if (PUBLIC or BIND != "127.0.0.1") and not CODE:
+        raise SystemExit("对外开放试衣间前必须设置 ORDOS_ROOM_CODE（现场试衣码）")
+    uvicorn.run(app, host=BIND, port=PORT)

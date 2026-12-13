@@ -1,11 +1,25 @@
 """固定比赛站的 Frappe 业务入口，不开放任意方法调用。"""
+import re
+
 import frappe
 from cashmere_hub.planning import preview
 from ai_tasks import api
 from ai_tasks.buying import set_expected_date
 
+SALES = "sales@ordos.example"
+DESIGNER = "designer@ordos.example"
+QA = "【回归测试】"
 
-def execute(action, revision="C01-V1", early=None, request=None):
+
+def execute(
+    action,
+    revision="C01-V1",
+    early=None,
+    request=None,
+    quotation="QUO-26-00001",
+    today=None,
+    need_by=None,
+):
     if frappe.local.site != "c01-ordos-7b29.lab.localhost":
         frappe.throw("只支持比赛站")
     if action in ("board", "chase", "change"):
@@ -27,43 +41,65 @@ def execute(action, revision="C01-V1", early=None, request=None):
             return set_expected_date("PO-26-00001", "C01-纱-燕麦", request)
         return api.start("chase")
     if action == "lead":
-        if frappe.session.user != "sales@ordos.example":
-            frappe.throw("仅销售岗")
-        import re
-
-        if not re.fullmatch("[a-f0-9]{32}", request["id"]):
-            frappe.throw("无效请求")
-        key = "C01-V1 / " + request["id"]
-        with frappe.cache.lock("ordos-" + request["id"], timeout=30):
-            existing = frappe.db.exists("ToDo", {"description": ["like", key + "%"]})
-            if existing:
-                return {"todo": existing}
-            text = key + " / " + frappe.utils.escape_html(request["summary"])
-            doc = frappe.get_doc(
-                dict(
-                    doctype="ToDo",
-                    description=text,
-                    allocated_to=frappe.session.user,
-                    status="Open",
-                    reference_type="Cashmere Revision",
-                    reference_name="C01-V1",
-                )
-            ).insert()
-            frappe.db.commit()
-            return {"todo": doc.name}
+        return lead(revision, quotation, request)
+    if action == "tickets":
+        # 只读清单，供本机预检核对审核单与本地制作记录是否对得上。
+        frappe.only_for("Ordos Expert")
+        if not frappe.db.exists("DocType", "Ordos Review"):
+            return []
+        return [
+            dict(
+                ticket=r.name,
+                stage=r.stage,
+                state=r.workflow_state,
+                revision=r.revision,
+                test=(r.brief or "").startswith(QA),
+            )
+            for r in frappe.get_all(
+                "Ordos Review",
+                fields=["name", "stage", "workflow_state", "revision", "brief"],
+                order_by="creation",
+            )
+        ]
     frappe.only_for("Manufacturing User")
-    if revision not in ("C01-V1", "C01-V2"):
+    if not frappe.db.exists("Cashmere Revision", revision):
         frappe.throw("未知款版")
     doc = frappe.get_doc("Cashmere Revision", revision)
     doc.check_permission("read")
+    sealed = doc.docstatus == 1
+    craft = []
+    if frappe.db.exists("DocType", "Ordos Review"):
+        craft = [
+            r.name
+            for r in frappe.get_all(
+                "Ordos Review",
+                filters={
+                    "revision": revision,
+                    "stage": "工艺",
+                    "workflow_state": "专家通过",
+                },
+                fields=["name", "brief"],
+            )
+            if not (r.brief or "").startswith(QA)
+        ]
     base = dict(
         source=frappe.local.site,
         revision=revision,
-        sealed=doc.docstatus == 1,
+        sealed=sealed,
+        craft=craft,
+        next=(
+            "已封样"
+            if sealed
+            else "未封样。工艺审核已通过，待版师在 ERP 的版次单填写意见（写明 "
+            + craft[0]
+            + "）并提交封样"
+            if craft
+            else "未封样。先送工艺审核，专家通过后由版师封样"
+        ),
         length_mm=doc.length_mm,
         image=doc.image_path,
         cad=doc.cad_path,
-        as_of="2026-12-12",
+        as_of=str(today or frappe.utils.today()),
         demo=True,
     )
     if action == "expert":
@@ -101,9 +137,83 @@ def execute(action, revision="C01-V1", early=None, request=None):
     if action == "revision":
         return base
     if action == "capacity":
-        if not set(early or []) <= {"燕麦", "灰"}:
-            frappe.throw("未知颜色")
         return dict(
-            base, **preview("QUO-26-00001", revision, early or [], matrix=request)
+            base,
+            **preview(
+                quotation,
+                revision,
+                early or [],
+                matrix=request,
+                today=today,
+                need_by=need_by,
+            ),
         )
     frappe.throw("未知动作")
+
+
+def lead(revision, quotation, request):
+    """批发询单交销售并建报价草稿；定制意向交版师。重复转交返回原记录。"""
+    user = frappe.session.user
+    kind = (request or {}).get("kind")
+    if user not in (SALES, DESIGNER) or (kind == "定制") != (user == DESIGNER):
+        frappe.throw("仅销售岗接批发询单，仅版师接定制意向")
+    if not re.fullmatch("[a-f0-9]{32}", request["id"]):
+        frappe.throw("无效请求")
+    if not frappe.db.exists("Cashmere Revision", revision):
+        frappe.throw("未知款版")
+    key = revision + " / " + request["id"]
+    title = "询单 " + request["id"][:8] + " / " + revision
+    with frappe.cache.lock("ordos-" + request["id"], timeout=30):
+        existing = frappe.db.exists("ToDo", {"description": ["like", key + "%"]})
+        if existing:
+            return {
+                "todo": existing,
+                "quotation": frappe.db.get_value("Quotation", {"title": title}, "name"),
+            }
+        draft = None
+        matrix = request.get("matrix")
+        if matrix:
+            party = "试衣间询单 " + request["id"][:8]
+            lead_name = frappe.db.get_value("Lead", {"lead_name": party}, "name")
+            if not lead_name:
+                lead_name = (
+                    frappe.get_doc(dict(doctype="Lead", lead_name=party)).insert().name
+                )
+            day = frappe.utils.today()
+            q = frappe.copy_doc(frappe.get_doc("Quotation", quotation))
+            q.update(
+                dict(
+                    quotation_to="Lead",
+                    party_name=lead_name,
+                    title=title,
+                    transaction_date=day,
+                    valid_till=frappe.utils.add_days(day, 14),
+                    payment_schedule=[],
+                    payment_terms_template=None,
+                    terms="试衣间询单草稿，单价沿用模板假设价。未封样不得对外报价或投产。"
+                    + ("客户期望交期 " + request["need_by"] if request.get("need_by") else ""),
+                )
+            )
+            if not set(matrix) <= {r.item_code for r in q.items}:
+                frappe.throw("基础款配比不匹配")
+            q.items = [r for r in q.items if matrix.get(r.item_code)]
+            for r in q.items:
+                r.qty = matrix[r.item_code]
+            draft = q.insert().name
+        text = key + " / " + frappe.utils.escape_html(request["summary"])
+        if draft:
+            text += " / 报价草稿 " + draft
+        if kind == "定制":
+            text += " / 如需改版，新建版次并把来源版选为 " + revision
+        doc = frappe.get_doc(
+            dict(
+                doctype="ToDo",
+                description=text,
+                allocated_to=user,
+                status="Open",
+                reference_type="Cashmere Revision",
+                reference_name=revision,
+            )
+        ).insert()
+        frappe.db.commit()
+        return {"todo": doc.name, "quotation": draft}

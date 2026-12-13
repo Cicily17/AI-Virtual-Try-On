@@ -28,7 +28,8 @@ if r["phase"]!="done":sys.exit(r["phase"])
 calls=call("history","--session",r["sessionKey"],"--limit","1")["turns"][0]["toolCalls"]
 names=[c["name"] for c in calls]
 plans=[str(c["input"]).lower() for c in calls if c["name"]=="preview_capacity"]
-passed=set(["media_evidence","discover_topics","pattern_status"])<=set(names) and not (set(names)&{"web_search","shell"}) and all(any("rfq-01" in p and flag in p for p in plans) for flag in ["true","false"])
+# 真实样本优先：必须查媒体库和款版，再看调研记录或（缺样本时）模拟选题，二者至少其一。
+passed=set(["media_evidence","pattern_status"])<=set(names) and bool(set(names)&{"content_history","content_study","discover_topics"}) and not (set(names)&{"web_search","shell"}) and all(any("rfq-01" in p and flag in p for p in plans) for flag in ["true","false"])
 report=dict(question=question,session=r["sessionKey"],calls=names,plans=plans,route_pass=passed,answer=r["text"])
 (root/"demo/mira-result.json").write_text(json.dumps(report,indent=2,ensure_ascii=False))
 print(names,passed,r["text"][:220])

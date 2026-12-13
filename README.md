@@ -4,7 +4,7 @@
 
 **当前版本**　[试衣间](http://127.0.0.1:18765/) · [经营台](http://127.0.0.1:18766/operations) · [第二至四阶段联调说明](docs/第二至四阶段-联调与使用.md) · [规划](项目规划.md)。下方保留早期记录。
 
-**第一阶段更新**　[项目规划](项目规划.md) · [ERP 样厂设计与验收](docs/第一阶段-样厂与款版.md) · [28 项测试结果](scenarios/cashmere_factory/results.json)　原演示快照仍保留。
+**第一阶段更新**　[项目规划](项目规划.md) · [ERP 样厂设计与验收](docs/第一阶段-样厂与款版.md) · [30 项测试结果](scenarios/cashmere_factory/results.json)　原演示快照仍保留。
 
 [Mira 工作台接入与排错](Mira工作台接入.md) · [经营问答调用记录](demo/mira-result.json)
 

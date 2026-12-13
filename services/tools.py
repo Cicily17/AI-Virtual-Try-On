@@ -5,14 +5,14 @@ import os
 
 def register(server):
     @server.tool()
-    def erp_revision(version: str = "C01-V1") -> dict:
-        """从比赛站读取真实款版记录，可选 C01-V1、C01-V2。"""
-        return erp.call("revision", revision=version)
+    def erp_revision(version: str = erp.CFG["revision"]) -> dict:
+        """从比赛站读取真实款版记录与封样下一步，可选 C01-V1、C01-V2。"""
+        return erp.call("revision", revision=version, today=erp.asof())
 
     @server.tool()
-    def erp_schedule(early_colors: list[str], version: str = "C01-V1") -> dict:
-        """ERP 报价 RFQ-01。传 []、[燕麦] 或 [燕麦,灰] 试算，完工不含运输。"""
-        return erp.call("capacity", revision=version, early=early_colors)
+    def erp_schedule(early_colors: list[str], version: str = erp.CFG["revision"]) -> dict:
+        """ERP 报价 RFQ-01。传 []、[燕麦] 或 [燕麦,灰] 试算，完工不含运输。返回 as_of 基准日和是否赶得上要货日。"""
+        return erp.plan(None, early_colors, erp.CFG["need_by"], revision=version)
 
     @server.tool()
     def flow_board() -> dict:
@@ -21,10 +21,10 @@ def register(server):
 
     @server.tool()
     def flow_chase(confirmed: bool = False) -> dict:
-        """明确同意使用模型额度后发起一次 Flow 采购跟催，Ask 模式，不自动发信。"""
+        """提请一次 Flow 采购跟催（消耗模型额度）。只排入经营工作台待批，人工批准后才发起。"""
         if not confirmed:
             return {"状态": "等待人工确认"}
-        return erp.call("chase")
+        return store.propose("跟催", note="AI 助手提请")
 
     @server.tool()
     def market_research(stage: str = "线索", vid: int = 0) -> dict:
@@ -60,10 +60,10 @@ def register(server):
 
     @server.tool()
     def assign_sales(lead_id: str, confirmed: bool = False) -> dict:
-        """仅经业务员确认，把本地意向交给模拟销售岗，重复操作返回原待办。"""
+        """提请把本地意向交给销售岗（定制交版师）。只排入经营工作台待批，人工批准后才写入 ERP。"""
         if not confirmed:
             return {"状态": "等待人工确认"}
-        return store.handoff(lead_id)
+        return store.propose("交接", lead_id, "AI 助手提请")
 
     @server.tool()
     def export_brief() -> dict:
@@ -72,7 +72,7 @@ def register(server):
 
     @server.tool()
     def inquiry_plan(lead_id: str) -> dict:
-        """按试衣端本次实际尺码矩阵读取样厂台账，测普通与加急完工日。不写报价。"""
+        """按试衣端本次实际尺码矩阵读取样厂台账，测普通与加急完工日；客户填了交期时给出是否赶得上，另有在跟批发单时给叠加后的完工日。不写报价。"""
         return store.quote(lead_id)
 
     from . import content

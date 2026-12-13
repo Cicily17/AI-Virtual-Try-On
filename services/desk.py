@@ -3,7 +3,7 @@ from starlette.responses import FileResponse, JSONResponse, Response
 from starlette.routing import Route
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from . import store, erp, content, production, analyze
-import os, json, uvicorn
+import os, json, subprocess, uvicorn
 
 
 def page(req):
@@ -67,19 +67,31 @@ def dispatch(key, data):
             return execute(key, ident)
         return JSONResponse(result)
     except Exception as exc:
-        return JSONResponse(
-            dict(
-                error=str(exc)
-                if isinstance(exc, ValueError)
-                else "未完成，请检查服务与输入"
-            ),
-            status_code=400,
-        )
+        return JSONResponse(dict(error=explain(exc)), status_code=400)
+
+
+def explain(exc):
+    """把常见故障说成能照着处理的话，其余仍给笼统提示。"""
+    if isinstance(exc, ValueError):
+        return str(exc) or "请检查输入"
+    if isinstance(exc, subprocess.TimeoutExpired):
+        return "ERP 或本机工具响应超时，请确认 Docker 里的 ERP 在运行后重试"
+    if isinstance(exc, FileNotFoundError):
+        return "本机缺少依赖或文件：" + str(exc.filename or exc)
+    if isinstance(exc, subprocess.CalledProcessError):
+        return "本机工具执行失败：" + str(exc.cmd[0] if isinstance(exc.cmd, list) else exc.cmd)
+    if isinstance(exc, RuntimeError):
+        return "ERP 未完成：" + str(exc)[:200]
+    return "未完成，请检查服务与输入（可运行 python -m services.preflight 自检）"
 
 
 def execute(key, ident):
     if key == "overview":
-        return JSONResponse(dict(m=store.metrics(), items=store.leads()))
+        return JSONResponse(
+            dict(m=store.metrics(), items=store.leads(), approvals=store.approvals())
+        )
+    if key in ("approve", "reject"):
+        return JSONResponse(store.decide(int(ident), key == "approve"))
     if key == "flow":
         return JSONResponse(erp.call("board"))
     if key == "report":
