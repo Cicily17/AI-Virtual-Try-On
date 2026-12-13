@@ -1,6 +1,6 @@
-from .erp import ROOT, CFG, call, plan, matrix, asof
+from .erp import ROOT, CFG, call, plan, matrix, asof, skus
 from pathlib import Path
-import sqlite3, os, uuid, json, csv, re, subprocess, datetime
+import sqlite3, os, uuid, json, csv, re, subprocess, datetime, threading, time
 from urllib.parse import urlsplit
 from contextlib import contextmanager
 from concurrent.futures import ThreadPoolExecutor
@@ -17,6 +17,9 @@ create table if not exists tryon(session text primary key,day text,points intege
 # 只在表尾加列，旧进程按列名写入不受影响。
 COLUMNS = (("events", "source"), ("leads", "source"), ("leads", "need_by"))
 ready = set()
+opening = threading.Lock()
+# 审批执行超过这么久仍未结束，视为进程中断，允许重新处理（ERP 调用自身 55 秒超时）。
+STALE = 120
 
 
 @contextmanager
@@ -25,11 +28,17 @@ def db():
     c = sqlite3.connect(DATA / "shop.db", timeout=10)
     try:
         if DATA not in ready:
-            c.executescript(SCHEMA)
-            for table, column in COLUMNS:
-                if column not in [r[1] for r in c.execute(f"pragma table_info({table})")]:
-                    c.execute(f"alter table {table} add column {column} text")
-            ready.add(DATA)
+            with opening:
+                c.executescript(SCHEMA)
+                for table, column in COLUMNS:
+                    if column not in [r[1] for r in c.execute(f"pragma table_info({table})")]:
+                        try:
+                            c.execute(f"alter table {table} add column {column} text")
+                        except sqlite3.OperationalError as exc:
+                            # 另一个进程刚好同时加了这一列。
+                            if "duplicate column" not in str(exc):
+                                raise
+                ready.add(DATA)
         with c:
             yield c
     finally:
@@ -159,14 +168,20 @@ def quote(ident):
         ).fetchone()
         if not row:
             raise ValueError("仅支持有数量矩阵的新版批发询单")
-        others = [
-            codes(r[0])
-            for r in c.execute(
-                "select d.counts from demand d join leads l on l.id=d.id where l.status='跟进中' and l.id<>?",
-                (ident,),
-            )
-        ]
+        rows = c.execute(
+            "select d.counts from demand d join leads l on l.id=d.id where l.status='跟进中' and l.id<>?",
+            (ident,),
+        ).fetchall()
     mine, need_by = codes(row[0]), row[1] or None
+    # 换款之前留下的旧单料号对不上当前款，不参与叠加，也不拖垮这次试算。
+    current, others = set(skus()), []
+    for r in rows:
+        try:
+            other = codes(r[0])
+        except ValueError:
+            continue
+        if set(other) <= current:
+            others.append(other)
     jobs = {"普通": (mine, ()), "加急": (mine, CFG["colors"])}
     if others:
         # 已交给销售在跟的批发单会一起占产能，叠起来再算一遍这张单排在最后的完工日。
@@ -266,12 +281,24 @@ def propose(action, target="", note=""):
 def approvals():
     keys = ["id", "action", "target", "note", "status", "result", "created"]
     with db() as c:
-        return [
+        rows = [
             dict(zip(keys, r))
             for r in c.execute(
                 "select id,action,target,note,status,result,datetime(created,'+8 hours') from approvals order by id desc limit 20"
             )
         ]
+    for r in rows:
+        # 执行到一半进程被中断的，重新放回待批，可以再批或驳回。
+        if r["status"] == "执行中" and stale(r["result"]):
+            r.update(status="待批", result="")
+    return rows
+
+
+def stale(started):
+    try:
+        return time.time() - float(started) > STALE
+    except (TypeError, ValueError):
+        return True
 
 
 def decide(ident, ok):
@@ -284,12 +311,17 @@ def decide(ident, ok):
 
     with db() as c:
         row = c.execute(
-            "select action,target from approvals where id=? and status='待批'", (ident,)
+            "select action,target,status,result from approvals where id=?", (ident,)
         ).fetchone()
-        # 先占位，避免连点两次重复执行。
-        if not row or not c.execute(
-            "update approvals set status='执行中' where id=? and status='待批'", (ident,)
-        ).rowcount:
+        # 先占位并记下开始时间，避免连点两次重复执行。
+        if (
+            not row
+            or not (row[2] == "待批" or (row[2] == "执行中" and stale(row[3])))
+            or not c.execute(
+                "update approvals set status='执行中',result=? where id=? and status=?",
+                (str(time.time()), ident, row[2]),
+            ).rowcount
+        ):
             raise ValueError("这条审批已处理或不存在")
     if not ok:
         mark("已驳回")

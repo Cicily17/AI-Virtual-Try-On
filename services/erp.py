@@ -55,11 +55,12 @@ def call(action, role=None, **params):
     role = role or ("buyer" if action in ("chase", "board", "change") else "planner")
     if role not in {"buyer", "planner", "sales", "review", "designer"}:
         raise ValueError("未知岗位")
-    # 隔离数据目录（测试）不向正式 ERP 写未标记的单据。ORDOS_ERP_WRITE=1 可显式放开。
+    # 隔离数据目录（测试）不向正式 ERP 写未标记的单据，也不发起消耗额度的跟催。
+    # ORDOS_ERP_WRITE=1 可显式放开。
     if os.getenv("ORDOS_DATA") and os.getenv("ORDOS_ERP_WRITE") != "1":
         req = params.get("request")
         brief = req.get("brief") if isinstance(req, dict) else None
-        if action == "lead" or (
+        if action in ("lead", "chase", "change") or (
             action == "expert" and brief is not None and not brief.startswith(QA)
         ):
             raise ValueError("隔离数据目录只能向 ERP 写带" + QA + "标记的审核单")

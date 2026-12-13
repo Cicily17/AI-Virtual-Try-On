@@ -68,10 +68,18 @@ async def api(req):
                     result = await run_in_threadpool(
                         fitting.close_room, data.get("session")
                     )
-                    if result.get("spent") is not None:
-                        store.tryon_log(data["session"], math.ceil(result["spent"]))
-                    if result.get("spent"):
-                        store.event("试穿完成", src=data.get("src"))
+                    # 记账出错不能让“结束试穿”失败：平台回报的消耗可能缺失或不是数字。
+                    try:
+                        spent = math.ceil(float(result.get("spent")))
+                    except (TypeError, ValueError):
+                        spent = None
+                    try:
+                        if spent is not None:
+                            store.tryon_log(data["session"], spent)
+                        if spent:
+                            store.event("试穿完成", src=data.get("src"))
+                    except Exception:
+                        pass
                 return JSONResponse(result, headers={"Cache-Control": "no-store"})
             except ValueError as exc:
                 return JSONResponse({"error": str(exc)}, 409)
