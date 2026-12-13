@@ -1,0 +1,102 @@
+{
+  "C01-620.dxf": {
+    "units_header": 0,
+    "assumed": "mm",
+    "pieces": {
+      "FRONT": {
+        "dimensions": [
+          560.0,
+          620.0
+        ],
+        "side": [
+          400.0,
+          400.0
+        ],
+        "arm": [
+          200.0,
+          200.0
+        ]
+      },
+      "BACK": {
+        "dimensions": [
+          560.0,
+          620.0
+        ],
+        "side": [
+          400.0,
+          400.0
+        ],
+        "arm": [
+          200.0,
+          200.0
+        ]
+      },
+      "LEFTSLEEVE": {
+        "dimensions": [
+          400.0,
+          480.0
+        ],
+        "sleeve_top": 400.0,
+        "cuff": 200.0
+      },
+      "RIGHTSLEEVE": {
+        "dimensions": [
+          400.0,
+          480.0
+        ],
+        "sleeve_top": 400.0,
+        "cuff": 200.0
+      }
+    }
+  },
+  "C01-640.dxf": {
+    "units_header": 0,
+    "assumed": "mm",
+    "pieces": {
+      "FRONT": {
+        "dimensions": [
+          560.0,
+          640.0
+        ],
+        "side": [
+          420.0,
+          420.0
+        ],
+        "arm": [
+          200.0,
+          200.0
+        ]
+      },
+      "RIGHTSLEEVE": {
+        "dimensions": [
+          400.0,
+          480.0
+        ],
+        "sleeve_top": 400.0,
+        "cuff": 200.0
+      },
+      "BACK": {
+        "dimensions": [
+          560.0,
+          640.0
+        ],
+        "side": [
+          420.0,
+          420.0
+        ],
+        "arm": [
+          200.0,
+          200.0
+        ]
+      },
+      "LEFTSLEEVE": {
+        "dimensions": [
+          400.0,
+          480.0
+        ],
+        "sleeve_top": 400.0,
+        "cuff": 200.0
+      }
+    }
+  }
+}

@@ -1,0 +1,182 @@
+{
+  "schema_version": "1.0",
+  "id": "924b88f5-28a1-4337-b993-e8a5bb6b9e18",
+  "project_id": "a4079b9a-db24-4ff5-bb49-942e7bd5fbeb",
+  "base_revision": 3,
+  "base_content_hash": "854553b7f2e71fcbd6d0301ef9141d1c8de8b547f09b4c9bead336cbe2c34208",
+  "preview_content_hash": "bd70c7e87bceaf7c4b9020907049f484fc919543d58ac221282f6a56a7fda23a",
+  "created_at": "2026-12-12T18:28:48.230812Z",
+  "author": "agent",
+  "message": "LeftSleeve",
+  "operations": [
+    {
+      "id": "31b0d043-a721-4084-8078-d23ad73e6b59",
+      "domain": "pattern",
+      "action": "pattern.end_line",
+      "target": null,
+      "arguments": {
+        "alias": "LeftSleeve.O",
+        "base_point": {
+          "alias": "A"
+        },
+        "angle_deg": 0,
+        "formula_length": "130"
+      }
+    },
+    {
+      "id": "dbcd5baa-a8f1-4027-850e-ef1e0c4d5106",
+      "domain": "pattern",
+      "action": "pattern.end_line",
+      "target": null,
+      "arguments": {
+        "alias": "LeftSleeve.RX",
+        "base_point": {
+          "alias": "LeftSleeve.O"
+        },
+        "angle_deg": 0,
+        "formula_length": "40"
+      }
+    },
+    {
+      "id": "b81d0877-ba45-4126-b858-11c14de6278c",
+      "domain": "pattern",
+      "action": "pattern.end_line",
+      "target": null,
+      "arguments": {
+        "alias": "LeftSleeve.RHX",
+        "base_point": {
+          "alias": "LeftSleeve.O"
+        },
+        "angle_deg": 0,
+        "formula_length": "30"
+      }
+    },
+    {
+      "id": "ac89ea50-807b-4a92-b5f5-14b1d6eb0e03",
+      "domain": "pattern",
+      "action": "pattern.end_line",
+      "target": null,
+      "arguments": {
+        "alias": "LeftSleeve.RH",
+        "base_point": {
+          "alias": "LeftSleeve.RHX"
+        },
+        "angle_deg": 270,
+        "formula_length": "48"
+      }
+    },
+    {
+      "id": "8999616e-fc0f-4e05-8ba5-62f5747f5257",
+      "domain": "pattern",
+      "action": "pattern.end_line",
+      "target": null,
+      "arguments": {
+        "alias": "LeftSleeve.LHX",
+        "base_point": {
+          "alias": "LeftSleeve.O"
+        },
+        "angle_deg": 0,
+        "formula_length": "10"
+      }
+    },
+    {
+      "id": "5ce9f95a-4e2e-462e-a695-10f5b8cbc869",
+      "domain": "pattern",
+      "action": "pattern.end_line",
+      "target": null,
+      "arguments": {
+        "alias": "LeftSleeve.LH",
+        "base_point": {
+          "alias": "LeftSleeve.LHX"
+        },
+        "angle_deg": 270,
+        "formula_length": "48"
+      }
+    },
+    {
+      "id": "ece4f443-8aef-423c-bc05-c9bb8997d87a",
+      "domain": "pattern",
+      "action": "pattern.piece",
+      "target": null,
+      "arguments": {
+        "alias": "LeftSleeve",
+        "name": "LeftSleeve",
+        "short_name": "LeftSleeve",
+        "seam_allowance": false,
+        "nodes": [
+          {
+            "object": {
+              "alias": "LeftSleeve.O"
+            },
+            "type": "point"
+          },
+          {
+            "object": {
+              "alias": "LeftSleeve.RX"
+            },
+            "type": "point"
+          },
+          {
+            "object": {
+              "alias": "LeftSleeve.RH"
+            },
+            "type": "point"
+          },
+          {
+            "object": {
+              "alias": "LeftSleeve.LH"
+            },
+            "type": "point"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": {
+    "created": [
+      {
+        "uuid": "b91c4e09-97ae-4f57-a59b-dfc4ffabf1a7",
+        "alias": "LeftSleeve.O",
+        "native_id": null
+      },
+      {
+        "uuid": "0c47cda4-8b8b-4d21-8aa6-8b20c60a1ce5",
+        "alias": "LeftSleeve.RX",
+        "native_id": null
+      },
+      {
+        "uuid": "b8def08e-1632-48cc-b57c-f1ee50257c13",
+        "alias": "LeftSleeve.RHX",
+        "native_id": null
+      },
+      {
+        "uuid": "6ff4c5fe-a201-4a44-8e64-a43c8a9a64ed",
+        "alias": "LeftSleeve.RH",
+        "native_id": null
+      },
+      {
+        "uuid": "4d4deab1-b387-43f8-8535-335c160513be",
+        "alias": "LeftSleeve.LHX",
+        "native_id": null
+      },
+      {
+        "uuid": "a655afc6-dba8-41f4-803f-cfbadd38562b",
+        "alias": "LeftSleeve.LH",
+        "native_id": null
+      },
+      {
+        "uuid": "b2aa13d7-113d-461c-aa6a-7ff4c569c460",
+        "alias": "LeftSleeve",
+        "native_id": null
+      }
+    ],
+    "changed": [],
+    "deleted": [],
+    "measurements": {},
+    "issues": []
+  },
+  "preview_resources": [
+    "garment://project/a4079b9a-db24-4ff5-bb49-942e7bd5fbeb/changeset/924b88f5-28a1-4337-b993-e8a5bb6b9e18/thumbnail"
+  ],
+  "status": "committed"
+}

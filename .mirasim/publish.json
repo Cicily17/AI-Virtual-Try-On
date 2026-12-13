@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "rongxu",
+      "kind": "app",
+      "title": "绒序经营看板（旧模拟快照）",
+      "summary": "仅保留此前的模拟快照。原版「绒序 · 经营工作台」请在本机 Mira 浏览器打开 http://127.0.0.1:18766/ 。",
+      "ui": {
+        "root": "apps/rongxu"
+      },
+      "icon": "绒",
+      "color": "green",
+      "logo": "logo.svg",
+      "opens": "panel",
+      "show": [],
+      "functions": {
+        "entry": "apps/rongxu/functions.js"
+      },
+      "tools": [
+        {
+          "run": "overview",
+          "description": "查看绒序 C01-V1 模拟试衣间访问、回放、询单与净成交快照，回放不计成交。",
+          "args": {},
+          "returns": "基准日、访问与回放次数、各类询单数、已导入订单数、净成交元"
+        },
+        {
+          "run": "schedule",
+          "description": "查看 RFQ-01 模拟配比、封样状态、补纱量及两套模拟完工排期，不承诺到货。",
+          "args": {},
+          "returns": "按 S、M、L 的件数数组、各色需求和补纱 kg、工序起止日、完工日期与未计时间"
+        }
+      ]
+    }
+  ]
+}

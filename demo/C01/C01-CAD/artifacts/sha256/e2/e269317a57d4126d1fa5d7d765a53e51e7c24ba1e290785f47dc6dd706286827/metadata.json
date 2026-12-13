@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "sha256": "e269317a57d4126d1fa5d7d765a53e51e7c24ba1e290785f47dc6dd706286827",
+  "size": 14564,
+  "media_type": "image/vnd.dxf",
+  "kind": "cad_export",
+  "revision": 6,
+  "filenames": [
+    "C01-620.dxf"
+  ],
+  "metadata": {
+    "change_set_id": "d2afb5e1-844c-4711-add4-58f1881b469e",
+    "relative_path": "C01-620.dxf"
+  }
+}

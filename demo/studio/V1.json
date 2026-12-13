@@ -1,0 +1,26 @@
+{
+  "款版": "C01-V1",
+  "尺码": "M",
+  "衣长mm": 620,
+  "半胸宽mm": 560,
+  "袖长mm": 480,
+  "袖顶宽mm": 400,
+  "裁片": [
+    "FRONT",
+    "BACK",
+    "LEFTSLEEVE",
+    "RIGHTSLEEVE"
+  ],
+  "封样": false,
+  "生产许可": false,
+  "即梦提示草稿": "燕麦色羊绒圆领长袖，落肩，纯色平针，正面平铺，浅色背景，完整展示领口、袖口和下摆，M 码，衣长 62 cm，半胸宽 56 cm，袖长 48 cm",
+  "CAD参数": {
+    "#BodyLength": "62"
+  },
+  "可试算": true,
+  "ERP": {
+    "company": "Huanyu Equipment",
+    "quotation": "QUO-26-00001",
+    "request": "MR-26-00001"
+  }
+}

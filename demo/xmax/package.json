@@ -1,0 +1,7 @@
+{
+  "dependencies": {
+    "@xmaxai/web-sdk": "^2.2.0",
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.0"
+  }
+}

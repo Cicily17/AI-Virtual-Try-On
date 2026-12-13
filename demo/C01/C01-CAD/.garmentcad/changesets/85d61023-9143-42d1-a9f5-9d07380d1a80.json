@@ -1,0 +1,804 @@
+{
+  "schema_version": "1.0",
+  "id": "85d61023-9143-42d1-a9f5-9d07380d1a80",
+  "project_id": "a4079b9a-db24-4ff5-bb49-942e7bd5fbeb",
+  "base_revision": 1,
+  "base_content_hash": "f7a2b76b3e365ef6cf631a6ad1740a859b2f033479dd7754d880cb13a6da985d",
+  "preview_content_hash": "2ae4fa07893b3cfdee124a434eddf8c480a71c2a843cc73a8dd62b91525463a3",
+  "created_at": "2026-12-12T18:28:47.186137Z",
+  "author": "agent",
+  "message": "Front",
+  "operations": [
+    {
+      "id": "28eaf420-e28f-426c-a665-f4bcccb3e34a",
+      "domain": "pattern",
+      "action": "pattern.end_line",
+      "target": null,
+      "arguments": {
+        "alias": "Front.O",
+        "base_point": {
+          "alias": "A"
+        },
+        "angle_deg": 0,
+        "formula_length": "1"
+      }
+    },
+    {
+      "id": "288c0237-e80c-4fe6-afcb-f4c60c21f321",
+      "domain": "pattern",
+      "action": "pattern.end_line",
+      "target": null,
+      "arguments": {
+        "alias": "Front.L",
+        "base_point": {
+          "alias": "Front.O"
+        },
+        "angle_deg": 270,
+        "formula_length": "2"
+      }
+    },
+    {
+      "id": "5b7defd4-d880-46c0-9c00-9a72d3405ca0",
+      "domain": "pattern",
+      "action": "pattern.end_line",
+      "target": null,
+      "arguments": {
+        "alias": "Front.N0X",
+        "base_point": {
+          "alias": "Front.O"
+        },
+        "angle_deg": 0,
+        "formula_length": "19.0"
+      }
+    },
+    {
+      "id": "2421f9d5-803f-41f2-82c1-55ba48ca26d5",
+      "domain": "pattern",
+      "action": "pattern.end_line",
+      "target": null,
+      "arguments": {
+        "alias": "Front.N1X",
+        "base_point": {
+          "alias": "Front.O"
+        },
+        "angle_deg": 0,
+        "formula_length": "19.30667"
+      }
+    },
+    {
+      "id": "82d1fd9f-8ae2-4ea5-b714-7125a2ed981b",
+      "domain": "pattern",
+      "action": "pattern.end_line",
+      "target": null,
+      "arguments": {
+        "alias": "Front.N1",
+        "base_point": {
+          "alias": "Front.N1X"
+        },
+        "angle_deg": 270,
+        "formula_length": "2.19996"
+      }
+    },
+    {
+      "id": "608e754d-91ae-406f-b180-8e0945d47e1d",
+      "domain": "pattern",
+      "action": "pattern.end_line",
+      "target": null,
+      "arguments": {
+        "alias": "Front.N2X",
+        "base_point": {
+          "alias": "Front.O"
+        },
+        "angle_deg": 0,
+        "formula_length": "20.20577"
+      }
+    },
+    {
+      "id": "cccd2469-6f65-4b9f-9cdf-0e577971c551",
+      "domain": "pattern",
+      "action": "pattern.end_line",
+      "target": null,
+      "arguments": {
+        "alias": "Front.N2",
+        "base_point": {
+          "alias": "Front.N2X"
+        },
+        "angle_deg": 270,
+        "formula_length": "4.25"
+      }
+    },
+    {
+      "id": "ee039333-9385-4c77-991d-773712f2ff9c",
+      "domain": "pattern",
+      "action": "pattern.end_line",
+      "target": null,
+      "arguments": {
+        "alias": "Front.N3X",
+        "base_point": {
+          "alias": "Front.O"
+        },
+        "angle_deg": 0,
+        "formula_length": "21.63604"
+      }
+    },
+    {
+      "id": "2281163c-0d12-4abe-8469-d80c4a5f9d54",
+      "domain": "pattern",
+      "action": "pattern.end_line",
+      "target": null,
+      "arguments": {
+        "alias": "Front.N3",
+        "base_point": {
+          "alias": "Front.N3X"
+        },
+        "angle_deg": 270,
+        "formula_length": "6.01041"
+      }
+    },
+    {
+      "id": "62f25ac0-a147-4b13-b3c8-25a7dda4471f",
+      "domain": "pattern",
+      "action": "pattern.end_line",
+      "target": null,
+      "arguments": {
+        "alias": "Front.N4X",
+        "base_point": {
+          "alias": "Front.O"
+        },
+        "angle_deg": 0,
+        "formula_length": "23.5"
+      }
+    },
+    {
+      "id": "b34d99c4-260f-459d-8b4a-02d41a28481b",
+      "domain": "pattern",
+      "action": "pattern.end_line",
+      "target": null,
+      "arguments": {
+        "alias": "Front.N4",
+        "base_point": {
+          "alias": "Front.N4X"
+        },
+        "angle_deg": 270,
+        "formula_length": "7.36122"
+      }
+    },
+    {
+      "id": "23e5d9aa-0378-48f0-b79e-05e609e669c8",
+      "domain": "pattern",
+      "action": "pattern.end_line",
+      "target": null,
+      "arguments": {
+        "alias": "Front.N5X",
+        "base_point": {
+          "alias": "Front.O"
+        },
+        "angle_deg": 0,
+        "formula_length": "25.67063"
+      }
+    },
+    {
+      "id": "23ea9a9c-2c32-4778-98ae-1172bb83402d",
+      "domain": "pattern",
+      "action": "pattern.end_line",
+      "target": null,
+      "arguments": {
+        "alias": "Front.N5",
+        "base_point": {
+          "alias": "Front.N5X"
+        },
+        "angle_deg": 270,
+        "formula_length": "8.21037"
+      }
+    },
+    {
+      "id": "086263a8-747e-4674-bb99-1d2fbf01362b",
+      "domain": "pattern",
+      "action": "pattern.end_line",
+      "target": null,
+      "arguments": {
+        "alias": "Front.N6X",
+        "base_point": {
+          "alias": "Front.O"
+        },
+        "angle_deg": 0,
+        "formula_length": "28.0"
+      }
+    },
+    {
+      "id": "667b4dfd-bbb4-4faf-94b4-50a2306c549a",
+      "domain": "pattern",
+      "action": "pattern.end_line",
+      "target": null,
+      "arguments": {
+        "alias": "Front.N6",
+        "base_point": {
+          "alias": "Front.N6X"
+        },
+        "angle_deg": 270,
+        "formula_length": "8.5"
+      }
+    },
+    {
+      "id": "351eb88a-db45-4338-a093-e7e9164f4061",
+      "domain": "pattern",
+      "action": "pattern.end_line",
+      "target": null,
+      "arguments": {
+        "alias": "Front.N7X",
+        "base_point": {
+          "alias": "Front.O"
+        },
+        "angle_deg": 0,
+        "formula_length": "30.32937"
+      }
+    },
+    {
+      "id": "c13fc570-d04b-424b-b366-7d776376eb5d",
+      "domain": "pattern",
+      "action": "pattern.end_line",
+      "target": null,
+      "arguments": {
+        "alias": "Front.N7",
+        "base_point": {
+          "alias": "Front.N7X"
+        },
+        "angle_deg": 270,
+        "formula_length": "8.21037"
+      }
+    },
+    {
+      "id": "4527e978-354f-4751-8e3d-5f919049bd83",
+      "domain": "pattern",
+      "action": "pattern.end_line",
+      "target": null,
+      "arguments": {
+        "alias": "Front.N8X",
+        "base_point": {
+          "alias": "Front.O"
+        },
+        "angle_deg": 0,
+        "formula_length": "32.5"
+      }
+    },
+    {
+      "id": "c208b302-90ab-4b06-bb88-ccfbc3fed87e",
+      "domain": "pattern",
+      "action": "pattern.end_line",
+      "target": null,
+      "arguments": {
+        "alias": "Front.N8",
+        "base_point": {
+          "alias": "Front.N8X"
+        },
+        "angle_deg": 270,
+        "formula_length": "7.36122"
+      }
+    },
+    {
+      "id": "f2aa8967-5161-40f0-a4a0-4f601ea10d1f",
+      "domain": "pattern",
+      "action": "pattern.end_line",
+      "target": null,
+      "arguments": {
+        "alias": "Front.N9X",
+        "base_point": {
+          "alias": "Front.O"
+        },
+        "angle_deg": 0,
+        "formula_length": "34.36396"
+      }
+    },
+    {
+      "id": "2f15039e-c3bc-492f-8d7a-d820df66fcb9",
+      "domain": "pattern",
+      "action": "pattern.end_line",
+      "target": null,
+      "arguments": {
+        "alias": "Front.N9",
+        "base_point": {
+          "alias": "Front.N9X"
+        },
+        "angle_deg": 270,
+        "formula_length": "6.01041"
+      }
+    },
+    {
+      "id": "206aadcc-e74c-49ba-87d6-5487ae617d06",
+      "domain": "pattern",
+      "action": "pattern.end_line",
+      "target": null,
+      "arguments": {
+        "alias": "Front.N10X",
+        "base_point": {
+          "alias": "Front.O"
+        },
+        "angle_deg": 0,
+        "formula_length": "35.79423"
+      }
+    },
+    {
+      "id": "f959d2d5-b909-4415-96de-d0ef0a8200eb",
+      "domain": "pattern",
+      "action": "pattern.end_line",
+      "target": null,
+      "arguments": {
+        "alias": "Front.N10",
+        "base_point": {
+          "alias": "Front.N10X"
+        },
+        "angle_deg": 270,
+        "formula_length": "4.25"
+      }
+    },
+    {
+      "id": "5e7aa3ae-7269-4568-b0d4-6ea519610b51",
+      "domain": "pattern",
+      "action": "pattern.end_line",
+      "target": null,
+      "arguments": {
+        "alias": "Front.N11X",
+        "base_point": {
+          "alias": "Front.O"
+        },
+        "angle_deg": 0,
+        "formula_length": "36.69333"
+      }
+    },
+    {
+      "id": "f2b89bcb-09b5-460c-bf01-41e86aac882e",
+      "domain": "pattern",
+      "action": "pattern.end_line",
+      "target": null,
+      "arguments": {
+        "alias": "Front.N11",
+        "base_point": {
+          "alias": "Front.N11X"
+        },
+        "angle_deg": 270,
+        "formula_length": "2.19996"
+      }
+    },
+    {
+      "id": "88d07c7a-0cd7-4491-bdf6-36df49ac6b80",
+      "domain": "pattern",
+      "action": "pattern.end_line",
+      "target": null,
+      "arguments": {
+        "alias": "Front.N12X",
+        "base_point": {
+          "alias": "Front.O"
+        },
+        "angle_deg": 0,
+        "formula_length": "37.0"
+      }
+    },
+    {
+      "id": "6fee3d54-f847-48d0-94af-38f01cec93e0",
+      "domain": "pattern",
+      "action": "pattern.end_line",
+      "target": null,
+      "arguments": {
+        "alias": "Front.RX",
+        "base_point": {
+          "alias": "Front.O"
+        },
+        "angle_deg": 0,
+        "formula_length": "56"
+      }
+    },
+    {
+      "id": "556a52cb-b1d9-4a6b-b778-48a99a2215b6",
+      "domain": "pattern",
+      "action": "pattern.end_line",
+      "target": null,
+      "arguments": {
+        "alias": "Front.R",
+        "base_point": {
+          "alias": "Front.RX"
+        },
+        "angle_deg": 270,
+        "formula_length": "2"
+      }
+    },
+    {
+      "id": "22148042-8247-4288-b156-40afb949be9c",
+      "domain": "pattern",
+      "action": "pattern.end_line",
+      "target": null,
+      "arguments": {
+        "alias": "Front.RAX",
+        "base_point": {
+          "alias": "Front.O"
+        },
+        "angle_deg": 0,
+        "formula_length": "56"
+      }
+    },
+    {
+      "id": "edc413c7-47d8-4f32-a77e-d6b261535997",
+      "domain": "pattern",
+      "action": "pattern.end_line",
+      "target": null,
+      "arguments": {
+        "alias": "Front.RA",
+        "base_point": {
+          "alias": "Front.RAX"
+        },
+        "angle_deg": 270,
+        "formula_length": "22"
+      }
+    },
+    {
+      "id": "91c4031b-40cd-4c4b-872c-218bea764d0c",
+      "domain": "pattern",
+      "action": "pattern.end_line",
+      "target": null,
+      "arguments": {
+        "alias": "Front.RHX",
+        "base_point": {
+          "alias": "Front.O"
+        },
+        "angle_deg": 0,
+        "formula_length": "56"
+      }
+    },
+    {
+      "id": "0d54a4ee-1e5f-4ff1-9cfe-5c669b8ee9da",
+      "domain": "pattern",
+      "action": "pattern.end_line",
+      "target": null,
+      "arguments": {
+        "alias": "Front.RH",
+        "base_point": {
+          "alias": "Front.RHX"
+        },
+        "angle_deg": 270,
+        "formula_length": "#BodyLength"
+      }
+    },
+    {
+      "id": "ece92ae8-b302-4b0f-a346-62e88a97c3a1",
+      "domain": "pattern",
+      "action": "pattern.end_line",
+      "target": null,
+      "arguments": {
+        "alias": "Front.LH",
+        "base_point": {
+          "alias": "Front.O"
+        },
+        "angle_deg": 270,
+        "formula_length": "#BodyLength"
+      }
+    },
+    {
+      "id": "d108e461-d83e-4eab-bf29-3b6a4e279502",
+      "domain": "pattern",
+      "action": "pattern.end_line",
+      "target": null,
+      "arguments": {
+        "alias": "Front.LA",
+        "base_point": {
+          "alias": "Front.O"
+        },
+        "angle_deg": 270,
+        "formula_length": "22"
+      }
+    },
+    {
+      "id": "e1c047e3-e7c4-4e3c-802a-256172fa4041",
+      "domain": "pattern",
+      "action": "pattern.piece",
+      "target": null,
+      "arguments": {
+        "alias": "Front",
+        "name": "Front",
+        "short_name": "Front",
+        "seam_allowance": false,
+        "nodes": [
+          {
+            "object": {
+              "alias": "Front.L"
+            },
+            "type": "point"
+          },
+          {
+            "object": {
+              "alias": "Front.N0X"
+            },
+            "type": "point"
+          },
+          {
+            "object": {
+              "alias": "Front.N1"
+            },
+            "type": "point"
+          },
+          {
+            "object": {
+              "alias": "Front.N2"
+            },
+            "type": "point"
+          },
+          {
+            "object": {
+              "alias": "Front.N3"
+            },
+            "type": "point"
+          },
+          {
+            "object": {
+              "alias": "Front.N4"
+            },
+            "type": "point"
+          },
+          {
+            "object": {
+              "alias": "Front.N5"
+            },
+            "type": "point"
+          },
+          {
+            "object": {
+              "alias": "Front.N6"
+            },
+            "type": "point"
+          },
+          {
+            "object": {
+              "alias": "Front.N7"
+            },
+            "type": "point"
+          },
+          {
+            "object": {
+              "alias": "Front.N8"
+            },
+            "type": "point"
+          },
+          {
+            "object": {
+              "alias": "Front.N9"
+            },
+            "type": "point"
+          },
+          {
+            "object": {
+              "alias": "Front.N10"
+            },
+            "type": "point"
+          },
+          {
+            "object": {
+              "alias": "Front.N11"
+            },
+            "type": "point"
+          },
+          {
+            "object": {
+              "alias": "Front.N12X"
+            },
+            "type": "point"
+          },
+          {
+            "object": {
+              "alias": "Front.R"
+            },
+            "type": "point"
+          },
+          {
+            "object": {
+              "alias": "Front.RA"
+            },
+            "type": "point"
+          },
+          {
+            "object": {
+              "alias": "Front.RH"
+            },
+            "type": "point"
+          },
+          {
+            "object": {
+              "alias": "Front.LH"
+            },
+            "type": "point"
+          },
+          {
+            "object": {
+              "alias": "Front.LA"
+            },
+            "type": "point"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": {
+    "created": [
+      {
+        "uuid": "7e4cfdf7-775f-4961-8a28-d8be076677de",
+        "alias": "Front.O",
+        "native_id": null
+      },
+      {
+        "uuid": "0d1bbe1d-2029-4630-8127-ce68f1306648",
+        "alias": "Front.L",
+        "native_id": null
+      },
+      {
+        "uuid": "25b2951a-9d3a-41b1-927b-7e9495a2f743",
+        "alias": "Front.N0X",
+        "native_id": null
+      },
+      {
+        "uuid": "2af1b9ee-8348-4553-a90d-46f0c7163cc2",
+        "alias": "Front.N1X",
+        "native_id": null
+      },
+      {
+        "uuid": "06ca4785-2395-461a-931c-ae241eac20d4",
+        "alias": "Front.N1",
+        "native_id": null
+      },
+      {
+        "uuid": "a73c7bf1-197b-41e2-91b2-443fd19b6bb3",
+        "alias": "Front.N2X",
+        "native_id": null
+      },
+      {
+        "uuid": "77fa7354-a052-4d93-9d6b-8ed88c489eb7",
+        "alias": "Front.N2",
+        "native_id": null
+      },
+      {
+        "uuid": "69b95c28-cd03-412f-a42d-626fa73d436f",
+        "alias": "Front.N3X",
+        "native_id": null
+      },
+      {
+        "uuid": "c3f52fb5-a7d4-4dac-b3f4-93231d782acf",
+        "alias": "Front.N3",
+        "native_id": null
+      },
+      {
+        "uuid": "f4abf8b4-bf43-499c-856e-d1f67301ffed",
+        "alias": "Front.N4X",
+        "native_id": null
+      },
+      {
+        "uuid": "d8f4ea09-7cf8-4022-bc4b-936ae8f76787",
+        "alias": "Front.N4",
+        "native_id": null
+      },
+      {
+        "uuid": "ba45c233-9259-4766-a97d-ad2fa3938b55",
+        "alias": "Front.N5X",
+        "native_id": null
+      },
+      {
+        "uuid": "5b3b86d9-9625-4dcc-a38a-9e7374c6c505",
+        "alias": "Front.N5",
+        "native_id": null
+      },
+      {
+        "uuid": "9dbe4264-a093-4029-a2f6-7dc89488e02e",
+        "alias": "Front.N6X",
+        "native_id": null
+      },
+      {
+        "uuid": "19139a52-b0f1-4c69-a313-ee614865fc43",
+        "alias": "Front.N6",
+        "native_id": null
+      },
+      {
+        "uuid": "83650ce1-d642-44c9-bf26-6824a4023028",
+        "alias": "Front.N7X",
+        "native_id": null
+      },
+      {
+        "uuid": "212120c1-0cf3-41ec-99d0-046857e1e5e5",
+        "alias": "Front.N7",
+        "native_id": null
+      },
+      {
+        "uuid": "de93911b-5a65-4c5c-a663-1f92e7493971",
+        "alias": "Front.N8X",
+        "native_id": null
+      },
+      {
+        "uuid": "31bd6e07-0d88-4104-a03c-31400b89dc1f",
+        "alias": "Front.N8",
+        "native_id": null
+      },
+      {
+        "uuid": "e4b50a18-82cd-4e9e-9c25-373d2d2eaf9b",
+        "alias": "Front.N9X",
+        "native_id": null
+      },
+      {
+        "uuid": "1b29550f-a37f-4ad6-8d75-f499f3d24c7d",
+        "alias": "Front.N9",
+        "native_id": null
+      },
+      {
+        "uuid": "4f63f7e3-5c64-4529-8a8a-cda3662a541f",
+        "alias": "Front.N10X",
+        "native_id": null
+      },
+      {
+        "uuid": "e13629ca-dfd0-400a-83fa-3dddf8421014",
+        "alias": "Front.N10",
+        "native_id": null
+      },
+      {
+        "uuid": "7efa078a-a58a-4946-8aa8-1c895a9a2a0b",
+        "alias": "Front.N11X",
+        "native_id": null
+      },
+      {
+        "uuid": "6d366770-3f72-41e5-9d10-f216fddbe54e",
+        "alias": "Front.N11",
+        "native_id": null
+      },
+      {
+        "uuid": "08da896c-68d7-47ed-aeae-51284b7d837e",
+        "alias": "Front.N12X",
+        "native_id": null
+      },
+      {
+        "uuid": "2cca1909-f6bd-4500-9fe5-109d1ae10483",
+        "alias": "Front.RX",
+        "native_id": null
+      },
+      {
+        "uuid": "794b6e5e-c54c-41d2-9ad0-5e0f305aaec4",
+        "alias": "Front.R",
+        "native_id": null
+      },
+      {
+        "uuid": "6d38b8fe-052e-40be-93f3-aff5d242e51d",
+        "alias": "Front.RAX",
+        "native_id": null
+      },
+      {
+        "uuid": "09086b5f-5458-4881-b7ad-3b169a8f8c8f",
+        "alias": "Front.RA",
+        "native_id": null
+      },
+      {
+        "uuid": "936d3b28-5161-404e-bf78-874d3e4410db",
+        "alias": "Front.RHX",
+        "native_id": null
+      },
+      {
+        "uuid": "1210b8da-4686-462c-858b-5120ec7eeee6",
+        "alias": "Front.RH",
+        "native_id": null
+      },
+      {
+        "uuid": "de113573-5313-4146-89e0-7a9a8d5ae52a",
+        "alias": "Front.LH",
+        "native_id": null
+      },
+      {
+        "uuid": "36f9e961-2ca1-4cba-8837-f0e926ad72d5",
+        "alias": "Front.LA",
+        "native_id": null
+      },
+      {
+        "uuid": "bf6a8d83-8b98-45a6-b052-ac58d32d99cc",
+        "alias": "Front",
+        "native_id": null
+      }
+    ],
+    "changed": [],
+    "deleted": [],
+    "measurements": {},
+    "issues": []
+  },
+  "preview_resources": [
+    "garment://project/a4079b9a-db24-4ff5-bb49-942e7bd5fbeb/changeset/85d61023-9143-42d1-a9f5-9d07380d1a80/thumbnail"
+  ],
+  "status": "committed"
+}

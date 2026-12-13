@@ -1,0 +1,11 @@
+{
+  "schema_version": "1.0",
+  "number": 6,
+  "parent": 5,
+  "change_set_id": "d2afb5e1-844c-4711-add4-58f1881b469e",
+  "committed_at": "2026-12-12T18:28:50.428928Z",
+  "author": "agent",
+  "message": "",
+  "content_hash": "cb185e1cc5854d828c0738c0a5f08f882817b93ffa11b9c7b3b5459a6f79d8d8",
+  "reverse_of": null
+}

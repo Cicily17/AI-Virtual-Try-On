@@ -1,0 +1,7 @@
+{
+  "calls": [
+    "exec",
+    "inquiry_plan"
+  ],
+  "answer": "我会查找 ordos-mock 的 inquiry_plan 工具，并仅用它查询该线索。\n\ninquiry_plan 返回的模拟完工日：\n\n- 普通：2026年12月30日\n- 加急：2026年12月26日\n\n当前未封样；以上为模拟完工日期，不代表到货承诺。"
+}

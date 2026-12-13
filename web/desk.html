@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>绒序 · 经营工作台</title>
+<style>
+body{margin:4vw auto;max-width:1060px;padding:0 4vw;background:#f6f4ee;color:#243f36;font:16px/1.7 system-ui}a{color:inherit}header,.row{display:flex;gap:18px;justify-content:space-between;align-items:center;flex-wrap:wrap}section{padding:24px;background:white;border-radius:15px;margin:22px 0}h1,h2{font-family:Songti SC,serif;margin:0}h2{font-size:21px}p{margin:6px 0}small{color:#61776f}.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:20px 0}.tiles div{padding:18px;background:#214c40;color:#f4f2df;border-radius:12px}.tiles b{display:block;font:32px/1.6 Georgia}button{background:#e4eae3;font:inherit;color:inherit;border:0;border-radius:6px;cursor:pointer;padding:6px 11px;margin:4px}article{border-top:1px solid #dedfd8;padding:16px 0;overflow-wrap:anywhere}pre{white-space:pre-wrap;overflow-wrap:anywhere}output{display:block;color:#91562f}
+</style>
+<header><h1>绒序　经营工作台</h1><div><a href="http://127.0.0.1:18765/">顾客试衣间</a>　<a href="http://c01-ordos-7b29.lab.localhost:8190/desk/绒序样厂">样厂 ERP ↗</a>　<button onclick="location.reload()">刷新</button></div></header>
+<small>本机模拟工厂　 /　 C01-V1　 /　 业务基准日 2026 年 12 月 12 日</small>
+<div class="tiles"></div>
+<section><div class="row"><h2>客户意向</h2><button id="download">下载内部 Word 简报</button></div><p><small>批发按实际数量查 ERP。完工日不含打样、运输，未封样不承诺交期。</small></p><div id="list"></div></section>
+<section><h2>采购跟催　/　Flow</h2><pre id="flow">正在同步…</pre></section>
+<section><h2>渠道核对</h2><pre id="metrics"></pre>回放不计成交。只有授权导入的渠道订单参与统计，未匹配订单保留未归因。</section>
+<script>
+const $=s=>document.querySelector(s)
+async function post(k,id){const r=await fetch('/api/'+k,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})});if(!r.ok)throw Error();return r.json()}
+function node(tag,t,parent){const el=document.createElement(tag);el.textContent=t;parent.append(el);return el}
+post('overview').then(({m,items})=>{
+for(const [key,n] of Object.entries({'试衣间访问':m.事件次数.访问||0,'回放':m.事件次数.回放||0,'批发询价':m.询单.批发||0,'定制意向':m.询单.定制||0,'净成交（元）':m.净成交元}))node('b',n,node('div',key,$('.tiles')))
+$('#metrics').textContent=JSON.stringify(m,null,2)
+for(const r of items){
+let a=node('article','',$('#list'));node('small',r.id.slice(0,8)+'　'+r.status,a);node('p',r.summary,a)
+function action(title,key){let b=node('button',title,a);b.onclick=async()=>{if(key==='assign'&&!confirm('将这条模拟需求写入销售岗 ERP 待办？'))return;b.disabled=true;try{let x=await post(key,r.id);out.textContent=key==='plan'?'普通 '+x.普通.finish+'　加急 '+x.加急.finish+'　补购 kg '+JSON.stringify(x.普通.kg):x.todo?'已交销售 · '+x.todo:x.状态}catch{out.textContent='请检查数量矩阵及 ERP 连接。'}finally{b.disabled=false}}}
+if(r.kind==='批发')action('试算交期','plan');action('交给销售','assign');action('标记已处理','done');const out=node('output','',a)
+}if(!items.length)$('#list').textContent='暂无询单'
+})
+post('flow').then(x=>$('#flow').textContent=x.map(t=>t.task+' · '+t.status+' · 工具错误 '+t.tool_errors+'\n'+t.report).join('\n')).catch(()=>$('#flow').textContent='Flow 暂不可用')
+$('#download').onclick=async()=>{let a=document.createElement('a');const r=await fetch('/api/report',{method:'POST',body:'{}'});if(!r.ok)return alert('简报生成失败');a.href=URL.createObjectURL(await r.blob());a.download='绒序经营简报.docx';a.click()}
+</script></html>

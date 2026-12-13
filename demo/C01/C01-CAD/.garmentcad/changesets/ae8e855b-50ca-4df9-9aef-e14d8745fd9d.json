@@ -1,0 +1,182 @@
+{
+  "schema_version": "1.0",
+  "id": "ae8e855b-50ca-4df9-9aef-e14d8745fd9d",
+  "project_id": "a4079b9a-db24-4ff5-bb49-942e7bd5fbeb",
+  "base_revision": 4,
+  "base_content_hash": "cf7d04df87e26aa9041687d7b6d5f009d0738160953842359d249edab47a3db4",
+  "preview_content_hash": "3378295e808da35d0662ac87eb20a7e1ca867200b0a60f072f1b2b24cab2837b",
+  "created_at": "2026-12-12T18:28:48.769229Z",
+  "author": "agent",
+  "message": "RightSleeve",
+  "operations": [
+    {
+      "id": "3f3acb72-7ada-4f5f-be12-6be4a0a638de",
+      "domain": "pattern",
+      "action": "pattern.end_line",
+      "target": null,
+      "arguments": {
+        "alias": "RightSleeve.O",
+        "base_point": {
+          "alias": "A"
+        },
+        "angle_deg": 0,
+        "formula_length": "180"
+      }
+    },
+    {
+      "id": "0ce8c920-ba2e-4dfc-a460-0063f2218feb",
+      "domain": "pattern",
+      "action": "pattern.end_line",
+      "target": null,
+      "arguments": {
+        "alias": "RightSleeve.RX",
+        "base_point": {
+          "alias": "RightSleeve.O"
+        },
+        "angle_deg": 0,
+        "formula_length": "40"
+      }
+    },
+    {
+      "id": "5039f80f-e3b2-45c4-80d3-ef8002bce983",
+      "domain": "pattern",
+      "action": "pattern.end_line",
+      "target": null,
+      "arguments": {
+        "alias": "RightSleeve.RHX",
+        "base_point": {
+          "alias": "RightSleeve.O"
+        },
+        "angle_deg": 0,
+        "formula_length": "30"
+      }
+    },
+    {
+      "id": "642be53e-b4c2-473b-813a-37c702933360",
+      "domain": "pattern",
+      "action": "pattern.end_line",
+      "target": null,
+      "arguments": {
+        "alias": "RightSleeve.RH",
+        "base_point": {
+          "alias": "RightSleeve.RHX"
+        },
+        "angle_deg": 270,
+        "formula_length": "48"
+      }
+    },
+    {
+      "id": "46f30d97-f4f3-4c69-b247-10ea91804611",
+      "domain": "pattern",
+      "action": "pattern.end_line",
+      "target": null,
+      "arguments": {
+        "alias": "RightSleeve.LHX",
+        "base_point": {
+          "alias": "RightSleeve.O"
+        },
+        "angle_deg": 0,
+        "formula_length": "10"
+      }
+    },
+    {
+      "id": "92b2cebf-a12c-4357-b506-5450215c1f67",
+      "domain": "pattern",
+      "action": "pattern.end_line",
+      "target": null,
+      "arguments": {
+        "alias": "RightSleeve.LH",
+        "base_point": {
+          "alias": "RightSleeve.LHX"
+        },
+        "angle_deg": 270,
+        "formula_length": "48"
+      }
+    },
+    {
+      "id": "2cc4d377-a610-4028-b214-d344ce137a7e",
+      "domain": "pattern",
+      "action": "pattern.piece",
+      "target": null,
+      "arguments": {
+        "alias": "RightSleeve",
+        "name": "RightSleeve",
+        "short_name": "RightSleeve",
+        "seam_allowance": false,
+        "nodes": [
+          {
+            "object": {
+              "alias": "RightSleeve.O"
+            },
+            "type": "point"
+          },
+          {
+            "object": {
+              "alias": "RightSleeve.RX"
+            },
+            "type": "point"
+          },
+          {
+            "object": {
+              "alias": "RightSleeve.RH"
+            },
+            "type": "point"
+          },
+          {
+            "object": {
+              "alias": "RightSleeve.LH"
+            },
+            "type": "point"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": {
+    "created": [
+      {
+        "uuid": "a4e65e19-6501-479d-b4e7-53c83d425186",
+        "alias": "RightSleeve.O",
+        "native_id": null
+      },
+      {
+        "uuid": "f22551b1-6b86-4539-89b3-ea1d238b5e87",
+        "alias": "RightSleeve.RX",
+        "native_id": null
+      },
+      {
+        "uuid": "292934d6-ffb9-496c-8361-d355796546d2",
+        "alias": "RightSleeve.RHX",
+        "native_id": null
+      },
+      {
+        "uuid": "4c6bd72e-4355-464b-bbf1-0a6b5af6db1f",
+        "alias": "RightSleeve.RH",
+        "native_id": null
+      },
+      {
+        "uuid": "d0336b46-82cb-40a7-b672-7ce4df446879",
+        "alias": "RightSleeve.LHX",
+        "native_id": null
+      },
+      {
+        "uuid": "0fc2311e-bafb-48ee-ae50-60e70c14e5dc",
+        "alias": "RightSleeve.LH",
+        "native_id": null
+      },
+      {
+        "uuid": "17417bf7-34cf-418d-bc08-9dcccf23058d",
+        "alias": "RightSleeve",
+        "native_id": null
+      }
+    ],
+    "changed": [],
+    "deleted": [],
+    "measurements": {},
+    "issues": []
+  },
+  "preview_resources": [
+    "garment://project/a4079b9a-db24-4ff5-bb49-942e7bd5fbeb/changeset/ae8e855b-50ca-4df9-9aef-e14d8745fd9d/thumbnail"
+  ],
+  "status": "committed"
+}

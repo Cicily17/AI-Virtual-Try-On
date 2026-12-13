@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<pattern>
+    <!--Pattern created with Valentina v1.1.0.none (https://smart-pattern.com.ua/).-->
+    <version>1.2.0</version>
+    <unit>cm</unit>
+    <description/>
+    <notes/>
+    <patternLabel/>
+    <measurements/>
+    <increments>
+        <increment description="C01 body length cm" formula="62" name="#BodyLength"/>
+    </increments>
+    <previewCalculations/>
+    <draw name="Pattern piece 1">
+        <calculation>
+            <point id="1" mx="0.132292" my="0.264583" name="A" type="single" x="0.926042" y="1.05833"/>
+            <point angle="0" basePoint="1" id="2" length="1" lineColor="#000000" mx="0.4" my="0.65" name="Front_O_2e9d8b97" showLabel="true" type="endLine" typeLine="hair"/>
+            <point angle="270" basePoint="2" id="3" length="2" lineColor="#000000" mx="0.4" my="0.65" name="Front_L_d2e810f8" showLabel="true" type="endLine" typeLine="hair"/>
+            <point angle="0" basePoint="2" id="4" length="19.0" lineColor="#000000" mx="0.4" my="0.65" name="Front_N0X_e7fefb51" showLabel="true" type="endLine" typeLine="hair"/>
+            <point angle="0" basePoint="2" id="5" length="19.30667" lineColor="#000000" mx="0.4" my="0.65" name="Front_N1X_4650ac54" showLabel="true" type="endLine" typeLine="hair"/>
+            <point angle="270" basePoint="5" id="6" length="2.19996" lineColor="#000000" mx="0.4" my="0.65" name="Front_N1_a8421680" showLabel="true" type="endLine" typeLine="hair"/>
+            <point angle="0" basePoint="2" id="7" length="20.20577" lineColor="#000000" mx="0.4" my="0.65" name="Front_N2X_ed0c3e3c" showLabel="true" type="endLine" typeLine="hair"/>
+            <point angle="270" basePoint="7" id="8" length="4.25" lineColor="#000000" mx="0.4" my="0.65" name="Front_N2_cbdf198f" showLabel="true" type="endLine" typeLine="hair"/>
+            <point angle="0" basePoint="2" id="9" length="21.63604" lineColor="#000000" mx="0.4" my="0.65" name="Front_N3X_4e78bfb5" showLabel="true" type="endLine" typeLine="hair"/>
+            <point angle="270" basePoint="9" id="10" length="6.01041" lineColor="#000000" mx="0.4" my="0.65" name="Front_N3_07278771" showLabel="true" type="endLine" typeLine="hair"/>
+            <point angle="0" basePoint="2" id="11" length="23.5" lineColor="#000000" mx="0.4" my="0.65" name="Front_N4X_2e62f657" showLabel="true" type="endLine" typeLine="hair"/>
+            <point angle="270" basePoint="11" id="12" length="7.36122" lineColor="#000000" mx="0.4" my="0.65" name="Front_N4_2c2fe73d" showLabel="true" type="endLine" typeLine="hair"/>
+            <point angle="0" basePoint="2" id="13" length="25.67063" lineColor="#000000" mx="0.4" my="0.65" name="Front_N5X_b8d1edeb" showLabel="true" type="endLine" typeLine="hair"/>
+            <point angle="270" basePoint="13" id="14" length="8.21037" lineColor="#000000" mx="0.4" my="0.65" name="Front_N5_74ed9f69" showLabel="true" type="endLine" typeLine="hair"/>
+            <point angle="0" basePoint="2" id="15" length="28.0" lineColor="#000000" mx="0.4" my="0.65" name="Front_N6X_f8c6ee07" showLabel="true" type="endLine" typeLine="hair"/>
+            <point angle="270" basePoint="15" id="16" length="8.5" lineColor="#000000" mx="0.4" my="0.65" name="Front_N6_a02197f3" showLabel="true" type="endLine" typeLine="hair"/>
+            <point angle="0" basePoint="2" id="17" length="30.32937" lineColor="#000000" mx="0.4" my="0.65" name="Front_N7X_77b40807" showLabel="true" type="endLine" typeLine="hair"/>
+            <point angle="270" basePoint="17" id="18" length="8.21037" lineColor="#000000" mx="0.4" my="0.65" name="Front_N7_0ef6e2b7" showLabel="true" type="endLine" typeLine="hair"/>
+            <point angle="0" basePoint="2" id="19" length="32.5" lineColor="#000000" mx="0.4" my="0.65" name="Front_N8X_9880ecd5" showLabel="true" type="endLine" typeLine="hair"/>
+            <point angle="270" basePoint="19" id="20" length="7.36122" lineColor="#000000" mx="0.4" my="0.65" name="Front_N8_ee35e14e" showLabel="true" type="endLine" typeLine="hair"/>
+            <point angle="0" basePoint="2" id="21" length="34.36396" lineColor="#000000" mx="0.4" my="0.65" name="Front_N9X_89ae34a0" showLabel="true" type="endLine" typeLine="hair"/>
+            <point angle="270" basePoint="21" id="22" length="6.01041" lineColor="#000000" mx="0.4" my="0.65" name="Front_N9_ae268cc1" showLabel="true" type="endLine" typeLine="hair"/>
+            <point angle="0" basePoint="2" id="23" length="35.79423" lineColor="#000000" mx="0.4" my="0.65" name="Front_N10X_4a865d9c" showLabel="true" type="endLine" typeLine="hair"/>
+            <point angle="270" basePoint="23" id="24" length="4.25" lineColor="#000000" mx="0.4" my="0.65" name="Front_N10_ca2591b0" showLabel="true" type="endLine" typeLine="hair"/>
+            <point angle="0" basePoint="2" id="25" length="36.69333" lineColor="#000000" mx="0.4" my="0.65" name="Front_N11X_5aa00cb2" showLabel="true" type="endLine" typeLine="hair"/>
+            <point angle="270" basePoint="25" id="26" length="2.19996" lineColor="#000000" mx="0.4" my="0.65" name="Front_N11_a148418f" showLabel="true" type="endLine" typeLine="hair"/>
+            <point angle="0" basePoint="2" id="27" length="37.0" lineColor="#000000" mx="0.4" my="0.65" name="Front_N12X_ed774bc5" showLabel="true" type="endLine" typeLine="hair"/>
+            <point angle="0" basePoint="2" id="28" length="56" lineColor="#000000" mx="0.4" my="0.65" name="Front_RX_3cbf4430" showLabel="true" type="endLine" typeLine="hair"/>
+            <point angle="270" basePoint="28" id="29" length="2" lineColor="#000000" mx="0.4" my="0.65" name="Front_R_26fc1d5c" showLabel="true" type="endLine" typeLine="hair"/>
+            <point angle="0" basePoint="2" id="30" length="56" lineColor="#000000" mx="0.4" my="0.65" name="Front_RAX_11363091" showLabel="true" type="endLine" typeLine="hair"/>
+            <point angle="270" basePoint="30" id="31" length="22" lineColor="#000000" mx="0.4" my="0.65" name="Front_RA_b8e4dd80" showLabel="true" type="endLine" typeLine="hair"/>
+            <point angle="0" basePoint="2" id="32" length="56" lineColor="#000000" mx="0.4" my="0.65" name="Front_RHX_1f827526" showLabel="true" type="endLine" typeLine="hair"/>
+            <point angle="270" basePoint="32" id="33" length="#BodyLength" lineColor="#000000" mx="0.4" my="0.65" name="Front_RH_e0902a0e" showLabel="true" type="endLine" typeLine="hair"/>
+            <point angle="270" basePoint="2" id="34" length="#BodyLength" lineColor="#000000" mx="0.4" my="0.65" name="Front_LH_cccb682d" showLabel="true" type="endLine" typeLine="hair"/>
+            <point angle="270" basePoint="2" id="35" length="22" lineColor="#000000" mx="0.4" my="0.65" name="Front_LA_7cac6ee8" showLabel="true" type="endLine" typeLine="hair"/>
+        </calculation>
+        <modeling>
+            <point id="36" idObject="3" mx="0" my="0" type="modeling"/>
+            <point id="37" idObject="4" mx="0" my="0" type="modeling"/>
+            <point id="38" idObject="6" mx="0" my="0" type="modeling"/>
+            <point id="39" idObject="8" mx="0" my="0" type="modeling"/>
+            <point id="40" idObject="10" mx="0" my="0" type="modeling"/>
+            <point id="41" idObject="12" mx="0" my="0" type="modeling"/>
+            <point id="42" idObject="14" mx="0" my="0" type="modeling"/>
+            <point id="43" idObject="16" mx="0" my="0" type="modeling"/>
+            <point id="44" idObject="18" mx="0" my="0" type="modeling"/>
+            <point id="45" idObject="20" mx="0" my="0" type="modeling"/>
+            <point id="46" idObject="22" mx="0" my="0" type="modeling"/>
+            <point id="47" idObject="24" mx="0" my="0" type="modeling"/>
+            <point id="48" idObject="26" mx="0" my="0" type="modeling"/>
+            <point id="49" idObject="27" mx="0" my="0" type="modeling"/>
+            <point id="50" idObject="29" mx="0" my="0" type="modeling"/>
+            <point id="51" idObject="31" mx="0" my="0" type="modeling"/>
+            <point id="52" idObject="33" mx="0" my="0" type="modeling"/>
+            <point id="53" idObject="34" mx="0" my="0" type="modeling"/>
+            <point id="54" idObject="35" mx="0" my="0" type="modeling"/>
+        </modeling>
+        <details>
+            <detail followGrainline="false" forbidFlipping="false" forceFlipping="false" hideMainPath="false" id="55" mx="0" my="0" name="Front" sewLineOnDrawing="false" shortName="Front" uuid="{a2b4f9cf-e4ef-4756-85a8-1ce9503f075d}" version="2" width="0">
+                <data annotation="" foldPosition="" height="" letter="" mx="0" my="0" onFold="false" orientation="" quantity="1" rotation="" rotationWay="" tilt="" visible="false" width=""/>
+                <patternInfo height="" mx="0" my="0" rotation="" visible="false" width=""/>
+                <grainline arrows="0" enabled="false" length="" mx="0" my="0" rotation="" visible="true"/>
+                <nodes>
+                    <node idObject="36" showSecondPassmark="false" type="NodePoint"/>
+                    <node idObject="37" showSecondPassmark="false" type="NodePoint"/>
+                    <node idObject="38" showSecondPassmark="false" type="NodePoint"/>
+                    <node idObject="39" showSecondPassmark="false" type="NodePoint"/>
+                    <node idObject="40" showSecondPassmark="false" type="NodePoint"/>
+                    <node idObject="41" showSecondPassmark="false" type="NodePoint"/>
+                    <node idObject="42" showSecondPassmark="false" type="NodePoint"/>
+                    <node idObject="43" showSecondPassmark="false" type="NodePoint"/>
+                    <node idObject="44" showSecondPassmark="false" type="NodePoint"/>
+                    <node idObject="45" showSecondPassmark="false" type="NodePoint"/>
+                    <node idObject="46" showSecondPassmark="false" type="NodePoint"/>
+                    <node idObject="47" showSecondPassmark="false" type="NodePoint"/>
+                    <node idObject="48" showSecondPassmark="false" type="NodePoint"/>
+                    <node idObject="49" showSecondPassmark="false" type="NodePoint"/>
+                    <node idObject="50" showSecondPassmark="false" type="NodePoint"/>
+                    <node idObject="51" showSecondPassmark="false" type="NodePoint"/>
+                    <node idObject="52" showSecondPassmark="false" type="NodePoint"/>
+                    <node idObject="53" showSecondPassmark="false" type="NodePoint"/>
+                    <node idObject="54" showSecondPassmark="false" type="NodePoint"/>
+                </nodes>
+                <mirrorLine type="2ArrowsTextAbove"/>
+            </detail>
+        </details>
+        <groups/>
+    </draw>
+</pattern>

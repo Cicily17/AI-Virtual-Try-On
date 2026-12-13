@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0",
+  "id": "7cdedf2f-83c5-489f-bd01-f2e77a5d4775",
+  "project_id": "a4079b9a-db24-4ff5-bb49-942e7bd5fbeb",
+  "base_revision": 7,
+  "base_content_hash": "20ee89c034b98ace9e034978c616b92a59002d32e7c398448487a2edc832a124",
+  "preview_content_hash": "96df131f522af0b4c7b41ef3b29067b03a746c85a4fa08d6c353f1ee7c6dfc73",
+  "created_at": "2026-12-12T18:28:51.290171Z",
+  "author": "agent",
+  "message": "",
+  "operations": [
+    {
+      "id": "c0befeab-bd0f-4f53-b5df-919b147be87a",
+      "domain": "export",
+      "action": "export.pattern",
+      "target": null,
+      "arguments": {
+        "format": "dxf_aama",
+        "output_path": "artifacts/exports/C01-640.dxf",
+        "details_only": true
+      }
+    }
+  ],
+  "summary": {
+    "created": [
+      {
+        "uuid": null,
+        "alias": "artifacts/exports/C01-640.dxf",
+        "native_id": null
+      }
+    ],
+    "changed": [],
+    "deleted": [],
+    "measurements": {},
+    "issues": []
+  },
+  "preview_resources": [
+    "garment://project/a4079b9a-db24-4ff5-bb49-942e7bd5fbeb/changeset/7cdedf2f-83c5-489f-bd01-f2e77a5d4775/thumbnail"
+  ],
+  "status": "committed"
+}

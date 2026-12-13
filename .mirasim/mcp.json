@@ -1,0 +1,13 @@
+{
+  "servers": [
+    {
+      "name": "ordos-mock",
+      "enabled": true,
+      "type": "stdio",
+      "command": "/Users/apple/Desktop/product/ead-hackathon-ordos/demo/garment-cad-mcp/.venv/bin/python",
+      "args": [
+        "/Users/apple/Desktop/product/ead-hackathon-ordos/demo/ordos_mcp.py"
+      ]
+    }
+  ]
+}

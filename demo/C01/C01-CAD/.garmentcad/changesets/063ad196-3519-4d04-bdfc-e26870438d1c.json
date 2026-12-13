@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0",
+  "id": "063ad196-3519-4d04-bdfc-e26870438d1c",
+  "project_id": "a4079b9a-db24-4ff5-bb49-942e7bd5fbeb",
+  "base_revision": 0,
+  "base_content_hash": "925a3742d11431c03af02947d3ac967c506df1f5d58bd295e8cb8f1d76ef63af",
+  "preview_content_hash": "78cf59d6ba4469d976610efd7f190504c8489327fcc0f911e15d463bbea9a095",
+  "created_at": "2026-12-12T18:28:45.282981Z",
+  "author": "agent",
+  "message": "Body length",
+  "operations": [
+    {
+      "id": "e751ebc6-04c0-4cf6-b7e9-941579d6b484",
+      "domain": "measurements",
+      "action": "measurement.increment_set",
+      "target": null,
+      "arguments": {
+        "name": "#BodyLength",
+        "formula": "62",
+        "description": "C01 body length cm"
+      }
+    }
+  ],
+  "summary": {
+    "created": [],
+    "changed": [],
+    "deleted": [],
+    "measurements": {
+      "#BodyLength": 620.0
+    },
+    "issues": []
+  },
+  "preview_resources": [
+    "garment://project/a4079b9a-db24-4ff5-bb49-942e7bd5fbeb/changeset/063ad196-3519-4d04-bdfc-e26870438d1c/thumbnail"
+  ],
+  "status": "committed"
+}

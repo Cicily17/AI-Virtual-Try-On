@@ -1,0 +1,100 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>绒序 · 内容工作台</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5ef;color:#243d35;font:15px/1.7 system-ui}main,header{width:min(1130px,92vw);margin:auto}header,nav,.line{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{padding:21px 0;border-bottom:1px solid #d8dcd4}header b{font:700 25px Songti SC,serif;letter-spacing:3px;margin-right:15px}header a{margin-left:auto}a,small{color:#586d63}main{padding:34px 0 90px}button,input,textarea,select{border:1px solid #ced5cd;border-radius:9px;background:#fffefb;padding:9px 14px;font:inherit;color:inherit;min-width:0;max-width:100%}button,summary{cursor:pointer}button:hover,button:focus{border-color:#1c5542}.solid,.on{background:#205140;color:white;border-color:#205140}button:disabled{opacity:.5;cursor:wait}header button{background:none;border:0}h1,h2,h3,p{margin:0 0 14px}h1{font:600 clamp(26px,4vw,37px) Songti SC,serif}h2{font-size:20px}h3{font-size:19px}p{color:#506158}article,details,.insight{background:#fffefa;border-radius:14px;border:1px solid #e2e2d9;padding:21px;margin:15px 0}details{padding:14px 18px}.insight{background:#e2ece3;border:0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));gap:16px}.grid article{display:flex;flex-direction:column;margin:0}.grid article button{margin-top:auto}.flex{flex:1}#q{flex:1 1 220px}label{white-space:nowrap}input{accent-color:#205140}#platforms{margin-top:12px;gap:7px}#platforms button{padding:4px 11px;font-size:14px;border-radius:25px}small{display:block;margin:6px 0}summary{font-weight:550}section{margin:24px 0}textarea{width:100%;margin-bottom:10px;resize:vertical}video{width:100%;max-height:530px;background:#24312b;border-radius:12px}#toast{position:fixed;background:#243d35;color:white;left:50%;bottom:24px;transform:translateX(-50%);border-radius:10px;padding:10px 20px;z-index:5}#toast:empty{display:none}hr{border:none;border-top:1px solid #e1e4dc}article{overflow-wrap:anywhere}@media(max-width:700px){header{gap:4px}header button{padding:7px}header a{display:none}article{padding:16px}main{padding-top:22px}}
+.numbers{display:flex;justify-content:space-between;gap:8px;margin:12px 0}.numbers b{display:block;font-size:22px;line-height:1.2;color:#214f41}.numbers span{font-size:12px;color:#616e64}.original{background:#eef1ea;padding:10px 12px;border-radius:8px;margin:6px 0 10px}.line button{flex-shrink:0}.grid article{min-width:0}.grid article h3{margin-bottom:3px}.grid details{padding:10px;margin:6px 0}.grid article .pick{margin-top:12px}.grid article.focus{background:#173f35;color:#fff}.focus p,.focus small{color:#dbeae0}.focus .pick{background:#fffefa;color:#174338}.seg{display:block;white-space:normal;border-bottom:1px solid #e8e9e1;padding:8px 0}.seg:has(:checked){background:#e8f1e5}.grid article .seg input{margin-right:6px}.grid article .seg small{display:inline}.muted{color:#65756a;font-size:13px}.sources{padding:10px 0}#root{overflow-wrap:anywhere}.warning{padding:12px 15px;background:#fff0db;border-left:3px solid #c16c26;margin:12px 0}.historylink{display:block;padding:8px 0}article input,article textarea{max-width:100%}#episode{max-width:min(480px,90vw)}.muted a{text-decoration:none}@media(max-width:600px){.line button{flex-shrink:1}#history{width:100%}main{padding-top:16px}}
+</style>
+<header><b>绒序</b><button data-view="0">选题</button><button data-view="1">制作与审核</button><button data-view="2">复盘</button><a href="http://127.0.0.1:18765/" target="_blank">实时试衣 ↗</a><a href="/operations">经营台 ↗</a></header>
+<main id="root"></main><output id="toast" role="status"></output>
+<script>
+const $=s=>document.querySelector(s),root=$('#root'),esc=s=>String(s??'').replace(/[&<>"']/g,t=>'&#'+t.charCodeAt(0)+';')
+let H,D,E,v=0,channels=[],timer,busy=false
+function notify(t){clearTimeout(timer);$('#toast').textContent=t;if(!busy)timer=setTimeout(()=>$('#toast').textContent='',5500)}
+async function api(k,d={}){const r=await fetch('/api/'+k,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});const x=await r.json();if(!r.ok)throw Error(x.error);return x}
+async function act(fn){if(busy)return;busy=true;notify('正在处理…');root.inert=true;try{await fn();notify('')}catch(e){busy=false;notify(e.message)}finally{busy=false;root.inert=false}}
+async function refresh(id){H=await api('history');if(id)E=H.episodes.find(e=>e.id===id)||E}
+let dirty=()=>false
+function guard(){
+ const before={title:E.title,script:E.script,notes:E.notes}
+ const check=()=>{const [a,b,n]=[...root.querySelectorAll('textarea')].map(x=>x.value);return a!==before.script[0]||b!==before.script[1]||n!==before.notes||$('#title').value!==before.title}
+ return check
+}
+function tabs(){document.querySelectorAll('[data-view]').forEach((b,i)=>{b.className=i===v?'on':'';b.onclick=()=>act(async()=>{if(v===1&&dirty()&&!confirm('离开将丢失尚未保存的改动，继续吗？'))return;await refresh(E?.id);v=i;draw()})})}
+function draw(){tabs();[research,edit,report][v]()}
+function chips(){$('#platforms').innerHTML=['全平台',...H.channels].map((ch,i)=>'<button class="'+((i?channels.includes(ch):!channels.length)?'on':'')+'">'+ch+'</button>').join('')
+;[...$('#platforms').children].forEach((b,i)=>b.onclick=()=>{const ch=b.textContent;channels=!i?[]:channels.includes(ch)?channels.filter(x=>x!==ch):channels.concat(ch);chips()})}
+async function load(id){D=await api('detail',{id});channels=D.channels.length===H.channels.length?[]:D.channels.slice();research()}
+const refs=r=>r.map(n=>'#'+n).join(' ')
+function candidate(x,i){
+ const w=x.vid&&D.market?.videos.find(y=>y.vid===x.vid),a=w?.analysis
+ if(!w)return `<article class="${x.tag==='Mira'?'focus':''}"><small>${x.tag==='Mira'?'MIRA　/　拍摄提案':'素材延伸　/　'+esc(x.tag)}</small><h3>${esc(x.title)}</h3><p>${esc(x.why)}</p><p>${esc(x.script.join(' '))}</p><small>${x.channels.join(' · ')}　依据 ${refs(x.refs)}</small><button data-pick="${esc(x.tag)}">选这个，改脚本</button></article>`
+ return `<article><small>视频号 #${w.ref} · ${esc(w.account)}　${x.match?'方向匹配':'其他原稿'}</small><h3>${esc(x.title)}</h3>
+ <div class="numbers">${[['互动',w.total],['转发',w.shares],['收藏',w.favorites],['评论',w.comments]].map(([k,n])=>'<span><b>'+n.toLocaleString()+'</b>'+k+'</span>').join('')}</div>
+ <small>${esc(w.baseline_basis)}的 ${w.multiple} 倍　·　${w.hourly==null?'尚无小时增速':w.hourly+' 次互动/时'}</small>
+ <div class="original">“${esc(a.opening.quote)}”</div><p>${esc(x.why)}</p>
+ <small>评论分歧　${esc(a.comments.objections.join(' / ')||'暂未观察到')}</small>
+ <details><summary>看拆解与评论</summary><b>${esc(a.skeleton)}</b>${a.structure.map(o=>`<p>${o.start}–${o.end} s · ${esc(o.part)}<br>${esc(o.summary)}</p>`).join('')}<p>卖点与证据　${esc(a.selling_points.map(o=>o.point+' · '+o.evidence).join(' / '))}</p><p>形式　${esc(a.form.style)} · 每分钟约 ${a.form.chars_per_minute} 字</p><p>引导　${esc(a.cta.quote||a.cta.type)}</p><p>风险　${esc(a.compliance.map(o=>o.risk).join(' / '))}</p><b>原评论 · 本次取回 ${w.responses.length} 条</b>${w.responses.map(r=>'<p>'+esc(r.text)+'</p>').join('')}</details>
+ <details><summary>从原稿选两句 · ${w.transcript.length} 段</summary><small>默认前两句，按原片时间排序。内部试稿，发布前核对授权。</small>${w.transcript.map((r,j)=>`<label class="seg"><input type="checkbox" value="${j}" ${j<2?'checked':''}><small>${r.start}s </small>${esc(r.text)}</label>`).join('')}</details>
+ <div style="flex:1"></div><button class="pick" data-pick="${esc(x.tag)}">采用选中原句</button></article>`
+}
+function boards(m){
+ if(!m)return ''
+ return `<details><summary>视频号实采 · ${m.total} 条发现，${m.patterns.videos} 条有相关互动，${m.patterns.cards} 条已深拆</summary><small>DataXAPI　${esc(m.at)}　比赛库累计 $${m.amount}。互动为点赞、评论、转发和收藏之和。账号样本不足时采用赛道中位数。</small>
+ ${[['视频榜',m.videos,x=>'#'+x.ref+' '+x.account+' · '+x.total+' 次互动 · '+x.text.slice(0,45)],['产品榜',m.products,x=>x.name+' · 近七天 '+x.accounts_7d+' 个账号提及'],['角度榜',m.angles,x=>x.name+' · '+x.videos_all+' 条 · '+x.hits+' 条命中'],['候选账号',m.accounts,x=>x.name+' · 已知 '+x.videos_known+' 条 · '+x.hits_7d+' 条命中']].map(([title,rows,fmt])=>'<h3>'+title+'</h3>'+rows.map(r=>'<p>'+esc(fmt(r))+'</p>').join('')).join('')}
+ </details>`
+}
+function research(){
+const ai=D?.notes.filter(n=>n.analysis)||[],card=ai.find(x=>x.card)?.card
+const matched=D?.cards.filter(x=>x.match)||[]
+const featured=(card?[card]:[]).concat(matched).slice(0,3)
+const more=D?.cards.filter(x=>!featured.includes(x)&&x.vid)||[]
+root.innerHTML=`<div class="line"><h1 class="flex">下一条，拍什么？</h1><select id="history" aria-label="调研历史">${H.studies.map(x=>`<option value="${x.id}" ${D?.id===x.id?'selected':''}>${esc(x.query)} · ${x.at.slice(5,16).replace('T',' ')} UTC</option>`).join('')}</select></div>
+<article><div class="line"><input id="q" aria-label="调研方向" maxlength="55" value="${esc(D?.query||'通勤叠穿')}"><label><input type="checkbox" id="online" ${D?.online?'checked':''}> 补查公开网页</label><button class="solid" id="go">${D?'调整并重新调研':'开始调研'}</button></div><div class="line" id="platforms"></div></article>
+${D?`<div class="line"><b class="flex">${D.channels.length} 个平台 · ${D.evidence.length} 条资料${D.market?` · 含 ${D.market.videos.length} 条视频号实采`:''}${D.online?` · 新增网页 ${D.evidence.filter(x=>x.source==='本轮检索').length} 条`:''}</b><button id="ai">请 Mira 研判</button></div>
+<small>研判会调用 Mira 中的模型，可能消耗额度。重调研默认重查本地库，补查网页不触发付费采集。互动不代表销量。${D.market?.at?' 视频号更新于 '+esc(D.market.at.slice(0,16).replace('T',' '))+' UTC。':''}</small>
+${ai.length?`<div class="insight"><b>Mira 建议</b>　${esc(ai[0].analysis)} <small>引用 ${refs(ai[0].refs)}</small></div>`:''}
+${matched.length?'':'<p>本轮未找到直接匹配的资料。可以调整关键词、扩大平台范围或勾选补查公开网页。</p>'}
+<section class="grid">${featured.map(candidate).join('')}</section>
+${more.length?`<details><summary>查看其他原稿 · ${more.length} 条</summary><section class="grid">${more.map(candidate).join('')}</section></details>`:''}
+${boards(D.market)}
+<details><summary>查证据与平台覆盖</summary>${D.channels.map(ch=>`<p>${ch}　${D.status[ch]} · 共 ${D.evidence.filter(x=>x.channel===ch).length} 条</p>`).join('')}${D.evidence.map(x=>`<p>#${x.ref}　${x.channel} · ${x.source}　${esc(x.title)}　${x.url.startsWith('https://')?`<a href="${esc(x.url)}" target="_blank" rel="noopener">原文 ↗</a>`:esc(x.url)}</p>`).join('')}</details>
+<details><summary>决策记录 · ${D.id}</summary>${D.parent?`<button id="back">回看上轮</button>`:''}${D.notes.map(n=>`<p>${esc(n.analysis||n.tag+' · '+n.choice)} ${refs(n.refs||[])}</p>`).join('')}</details>`:''}`
+chips()
+$('#history').onchange=e=>act(()=>load(e.target.value))
+$('#go').onclick=()=>act(async()=>{const x=await api('study',{query:$('#q').value,channels,online:$('#online').checked,parent:D?.id||''});await refresh();await load(x.id)})
+if(!D)return
+$('#ai').onclick=()=>act(async()=>{await api('ai',{id:D.id});await load(D.id)})
+if($('#back'))$('#back').onclick=()=>act(()=>load(D.parent))
+document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>act(async()=>{const segments=[...b.closest('article').querySelectorAll('.seg input:checked')].map(i=>+i.value);E=await api('choose',{id:D.id,tag:b.dataset.pick,segments});await refresh();D=await api('detail',{id:D.id});v=1;draw()}))}
+function edit(){
+E=E||H.episodes[0]
+if(!E){dirty=()=>false;root.innerHTML='<h1>先在选题页选一个方向</h1>';return}
+const active=E.reviews.filter(x=>x.version===E.version)
+const approved=active.some(x=>x.stage==='脚本'&&x.state==='专家通过')
+const rejected=active.filter(x=>x.state==='退回修改')
+const available=['脚本','工艺',...(approved&&E.digest?['成片']:[])].filter(s=>!active.some(x=>x.stage===s))
+root.innerHTML=`<div class="line"><h1 class="flex">制作与审核</h1><select id="episode">${H.episodes.map(x=>`<option value="${x.id}" ${E.id===x.id?'selected':''}>${esc(x.title)} · ${x.id.slice(0,5)} · ${x.state}</option>`).join('')}</select></div>
+${rejected.map(x=>'<div class="warning"><b>'+x.stage+'退回 · 请修改后另存新版本</b><br>'+esc(x.opinion)+'</div>').join('')}
+<div class="grid"><article><small>${E.revision}　/　${E.id}　·　第 ${E.version||0} 版　·　${E.state}</small><input style="width:100%;margin-bottom:12px;font-weight:600" id="title" aria-label="选题标题" maxlength="60" value="${esc(E.title)}"><button id="sources">回看调研 ${refs(E.refs)}</button>
+${E.script.map((s,i)=>`<label><small>${i?'02　讲解与收尾':'01　开场'}　${E.excerpts?.[i]?E.excerpts[i].start+'–'+E.excerpts[i].end+' 秒':''}</small><textarea maxlength="95" rows="3">${esc(s)}</textarea></label>`).join('')}<textarea maxlength="500" placeholder="给制作人和专家的备注">${esc(E.notes)}</textarea>
+<div class="line"><button id="save">另存新版</button><button id="pack">生成本地小样与分镜包</button></div><small>可以先送脚本再制作。小样为本机配音与已有素材，生成新稿不会沿用旧版的审批。</small>
+${(E.archive||[]).map(x=>`<details><summary>第 ${x.version} 版 · ${esc(x.title)}</summary>${esc(x.script.join(''))}${x.digest?`<a href="/draft/${E.id}/${x.version}" target="_blank">查看视频</a>`:''}</details>`).join('')}
+</article>
+<article><div class="line"><h2 class="flex">专家审核</h2><button id="sync">同步审核意见</button></div>
+<small>${!approved?'脚本通过后才开放成片送审。':'脚本已通过。'} 工艺可单独审核，不能代替封样。</small>
+<div class="line">${available.map(stage=>`<button class="${stage==='工艺'?'':'solid'}" data-send="${stage}">${stage}送审</button>`).join('')}</div>
+${E.reviews.slice().reverse().map(r=>`<hr><a class="historylink" target="_blank" href="http://c01-ordos-7b29.lab.localhost:8190/desk/ordos-review/${r.ticket}">第 ${r.version} 版 · ${r.stage} · ${r.state}　进入 ERPNext ↗</a><p>${esc(r.opinion||'专家填写意见并在 ERPNext 通过或退回。返回本页时自动同步。')}</p>`).join('')}
+${E.digest?`<small>第 ${E.version} 版 · ${esc(E.kind||'内部预览')}</small><video controls playsinline src="/draft/${E.id}/${E.version}"></video>`:'<p>本版尚未制作视频。</p>'}
+</article></div>`
+dirty=guard()
+$('#episode').onchange=e=>{if(dirty()&&!confirm('切换将丢失修改，继续吗？')){e.target.value=E.id;return}E=H.episodes.find(x=>x.id===e.target.value);edit()}
+$('#sources').onclick=()=>act(async()=>{if(dirty()&&!confirm('返回会丢失修改，继续吗？'))return;v=0;tabs();await load(E.study)})
+const update=(k,stage)=>act(async()=>{let [a,b,notes]=[...document.querySelectorAll('textarea')].map(x=>x.value);if(k==='sync'&&($('#title').value!==E.title||a!==E.script[0]||b!==E.script[1]||notes!==E.notes))throw Error('文案有变化，请先生成新版本');E=await api(k,{id:E.id,expected:E.version||0,title:$("#title").value,stage,script:[a,b],notes});await refresh(E.id);edit()})
+$('#save').onclick=()=>update('save');$('#pack').onclick=()=>update('pack');$('#sync').onclick=()=>update('sync')
+document.querySelectorAll('[data-send]').forEach(b=>b.onclick=()=>update('send',b.dataset.send))}
+window.addEventListener('focus',()=>{if(v===1&&E&&!busy&&!dirty()&&E.reviews.some(r=>r.state==='待专家审核'))$('#sync')?.click()})
+function report(){
+root.innerHTML=`<h1>自有账号复盘</h1><article><h3>记录一次表现</h3><form id="metrics" class="line"><select id="ch">${H.channels.map(c=>'<option>'+c+'</option>').join('')}</select><select id="ep"><option value="">暂不关联</option>${H.episodes.map(x=>'<option value="'+x.id+'">'+esc(x.title)+' · '+x.id.slice(0,5)+'</option>').join('')}</select><input required placeholder="账号代号" id="acct"><input required placeholder="作品编号" id="post"><input required type="number" min="0" placeholder="累计播放" id="views"><input required type="number" min="0" placeholder="累计互动" id="actions"><button class="solid">保存快照</button></form></article><details><summary>批量导入 · 待处理文件 ${H.invalid.length}</summary><small>每 30 秒自动读取 var/store/inbox/，如有文件持续未导入请核对格式。 ${esc(H.invalid.join('、'))}</small>导入已授权的作品快照，按平台、账号、作品对比最近两次播放量。<small>JSON 数组 · channel / account / post / at（带时区）/ episode（可留空）/ views / actions</small><input type="file" id="file" accept=".json"><button id="imp">导入快照</button></details>${H.signals.map(x=>`<article><b>${esc(x.channel+' · '+x.account+' / '+x.post)}</b>　播放 ${x.views}　增量 ${x.delta??'待第二次采样'}　互动 ${x.actions}<small>${esc(x.episode)}　${x.at}</small></article>`).join('')||'<p>暂无自有账号数据。</p>'}`
+$('#metrics').onsubmit=e=>{e.preventDefault();act(async()=>{await api('feedback',{rows:[{channel:$('#ch').value,episode:$('#ep').value,account:$('#acct').value,post:$('#post').value,views:+$('#views').value,actions:+$('#actions').value,at:new Date().toISOString()}]});await refresh();report()})}
+$('#imp').onclick=()=>act(async()=>{await api('feedback',{rows:JSON.parse(await $('#file').files[0].text())});await refresh();report()})}
+act(async()=>{await refresh();tabs();if(H.studies.length)await load(H.studies[0].id);else research()})
+</script></html>

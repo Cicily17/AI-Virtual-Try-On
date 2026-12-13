@@ -1,0 +1,260 @@
+from cashmere_hub.planning import preview
+from smart_sched import api
+from ai_tasks import api as tasks
+from ai_tasks.buying import set_expected_date
+from frappe.model.workflow import apply_workflow
+
+tests = []
+
+
+def ok(label, condition):
+    if not condition:
+        raise AssertionError(label)
+    tests.append(label)
+
+
+def blocked(label, fragment, fn):
+    frappe.db.savepoint("probe")
+    try:
+        fn()
+    except frappe.ValidationError as exc:
+        if fragment not in str(exc):
+            raise
+        tests.append(label)
+    else:
+        raise AssertionError(label)
+    finally:
+        frappe.db.rollback(save_point="probe")
+
+
+def counts():
+    return {
+        t: frappe.db.count(t)
+        for t in (
+            "Cashmere Style",
+            "Cashmere Revision",
+            "Customer",
+            "Supplier",
+            "Item",
+            "BOM",
+            "Workstation",
+            "Operation",
+            "Stock Entry",
+            "Purchase Order",
+            "Quotation",
+            "Material Request",
+            "Sales Order",
+            "Work Order",
+            "AI Task Type",
+            "Flow Model",
+        )
+    }
+
+
+start = counts()
+apps = frappe.get_installed_apps()
+ok(
+    "四个应用已加载",
+    set(["smart_sched", "ai_tasks", "ai_guard", "cashmere_hub"]) <= set(apps),
+)
+ok(
+    "样厂工作区和采购工作台",
+    len(frappe.get_doc("Workspace", "绒序样厂").shortcuts) == 11
+    and frappe.db.exists("Workspace", "采购工作台"),
+)
+q = "QUO-26-00001"
+mr = "MR-26-00001"
+po = "PO-26-00001"
+oat = "C01-纱-燕麦"
+grey = "C01-纱-灰"
+
+
+def revision(n):
+    return frappe.get_doc("Cashmere Revision", "C01-V" + str(n))
+
+
+v1, v2 = revision(1), revision(2)
+ok(
+    "两版尺码和来源",
+    v1.length_mm == 620
+    and v2.length_mm == 640
+    and v2.previous_revision == v1.name
+    and not v2.image_path
+    and v1.docstatus == v2.docstatus == 0,
+)
+blocked("原版禁止覆盖", "冻结", lambda: revision(1).update(dict(length_mm=640)).save())
+blocked(
+    "改版禁用旧商品图",
+    "旧版附件",
+    lambda: revision(2).update(dict(image_path=v1.image_path)).save(),
+)
+blocked("无图无意见不可封样", "封样须", lambda: revision(2).submit())
+blocked("旧报价不能套新版本", "款版不符", lambda: preview(q, v2.name))
+data = api.load()
+ok(
+    "库存与在途",
+    data["库存"] == {oat: 20, grey: 15}
+    and data["在途"] == {oat: [(po, 5, "2026-12-14")]},
+)
+ok(
+    "六份生效 BOM 含工序",
+    len(data["清单"]) == 6 and all(len(b["工序"]) == 5 for b in data["清单"].values()),
+)
+ok(
+    "原报价数量与金额",
+    sum(i.qty for i in frappe.get_doc("Quotation", q).items) == 240
+    and frappe.get_doc("Quotation", q).total == 115200,
+)
+normal = preview(q, v1.name)
+ok(
+    "采购草稿与缺口相符",
+    {i.item_code: i.qty for i in frappe.get_doc("Material Request", mr).items}
+    == normal["kg"],
+)
+rush = preview(q, v1.name, ("燕麦", "灰"))
+partial = preview(q, v1.name, ("燕麦",))
+ok(
+    "240 件整单算料排产",
+    normal["finish"] == "2026-12-30"
+    and normal["kg"] == {oat: 15, grey: 5}
+    and normal["minutes"] == [7200, 2400, 720, 960, 480]
+    and len(normal["orders"]) == 6
+    and sum(normal["orders"].values()) == 240
+    and not normal["review"],
+)
+ok("两色加急", rush["finish"] == "2026-12-26" and rush["kg"] == normal["kg"])
+ok("仅燕麦加急不能提前交齐", partial["finish"] == normal["finish"])
+code = "C01-燕麦-M-V1"
+bulk = api.promise(item_code=code, qty=300, today="2026-12-12")
+ok(
+    "300 件大宗单",
+    bulk["最早交齐日"] == "2027-01-04" and bulk["建议采购"][0]["数量"] == 50,
+)
+ok(
+    "跟催任务要求事前批准",
+    any(t.name == "chase" and t.approval_mode == "Ask" for t in tasks.types())
+    and bool(frappe.db.get_value("Flow Skill", "buying-chase-m", "enabled")),
+)
+blocked(
+    "预计日期不能早于下单",
+    "比下单日期",
+    lambda: set_expected_date(po, oat, "2026-12-10"),
+)
+frappe.db.savepoint("changes")
+change = set_expected_date(po, oat, "2026-12-16")
+ok(
+    "跟催回填保留原要求日",
+    change["比要求晚几天"] == 2
+    and str(frappe.get_doc("Purchase Order", po).items[0].expected_delivery_date)
+    == "2026-12-16",
+)
+ok(
+    "在途晚到会推迟加急完工",
+    preview(q, v1.name, ("燕麦", "灰"))["finish"] > rush["finish"],
+)
+frappe.db.rollback(save_point="changes")
+
+
+def work():
+    wo = frappe.get_doc(
+        dict(
+            doctype="Work Order",
+            company="Huanyu Equipment",
+            production_item=code,
+            bom_no=data["清单"][code]["编号"],
+            qty=1,
+            planned_start_date="2026-12-17 08:00:00",
+            fg_warehouse="成品 - HYE",
+            wip_warehouse="进行中 - HYE",
+        )
+    )
+    wo.set_work_order_operations()
+    wo.insert()
+    wo.submit()
+
+
+blocked("未封样禁止直接下达工单", "未封样", work)
+
+
+def request():
+    return frappe.get_doc("Material Request", mr)
+
+
+blocked("ai_guard 拒绝直接提交采购申请", "不能把它直接提交", lambda: request().submit())
+apply_workflow(request(), "提交审批")
+ok(
+    "走审批后停在待审批",
+    request().workflow_state == "待审批" and request().docstatus == 0,
+)
+apply_workflow(request(), "批准")
+ok("审批通过后提交", request().docstatus == 1)
+
+
+def sales():
+    return frappe.get_doc(
+        dict(
+            doctype="Sales Order",
+            customer="云杉服饰（虚构）",
+            company="Huanyu Equipment",
+            transaction_date="2026-12-12",
+            delivery_date="2026-12-26",
+            currency="CNY",
+            selling_price_list="Standard Selling",
+            items=[
+                dict(
+                    item_code=code,
+                    qty=300,
+                    rate=480,
+                    warehouse="成品 - HYE",
+                    delivery_date="2026-12-26",
+                )
+            ],
+        )
+    ).insert()
+
+
+blocked("未封样不允许销售订单生效", "未封样", lambda: sales().submit())
+revision(1).update(dict(review_note="事务回滚测试，仅模拟封样")).submit()
+so = sales().submit()
+parts = api.make_orders(so.name, today="2026-12-12")
+ok(
+    "模拟封样后单款拆单",
+    len(parts["工单（草稿）"]) == 1 and parts["采购申请（草稿）"]["行"][0][1] == 50,
+)
+wo = frappe.get_doc("Work Order", parts["工单（草稿）"][0]["工单"])
+ok(
+    "已建工单仍为草稿且带五道工序",
+    wo.docstatus == 0 and wo.qty == 300 and len(wo.operations) == 5,
+)
+blocked(
+    "同一订单不能重复拆单",
+    "已经落过单",
+    lambda: api.make_orders(so.name, today="2026-12-12"),
+)
+frappe.db.rollback()
+ok(
+    "回滚后无测试单据残留",
+    counts() == start
+    and revision(1).docstatus == 0
+    and request().docstatus == 0
+    and request().workflow_state == "草稿"
+    and frappe.get_doc("Quotation", q).docstatus == 0
+    and preview(q, v1.name) == normal,
+)
+print(
+    "RESULT="
+    + json.dumps(
+        dict(
+            site=frappe.local.site,
+            as_of="2026-12-12",
+            apps=apps,
+            counts=start,
+            passed=tests,
+            normal=normal,
+            rush=rush["finish"],
+            partial=partial["finish"],
+            bulk=bulk["最早交齐日"],
+        ),
+        ensure_ascii=False,
+    )
+)

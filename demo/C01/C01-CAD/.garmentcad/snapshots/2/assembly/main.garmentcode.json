@@ -1,0 +1,31 @@
+{
+  "components": {},
+  "engine": "GarmentCode",
+  "instance_definitions": {},
+  "interfaces": {},
+  "native_pattern": {
+    ".interfaces": {},
+    ".panel_sources": {},
+    ".production_pieces": null,
+    "parameter_order": [],
+    "parameters": {},
+    "pattern": {
+      "panels": {},
+      "stitches": []
+    },
+    "properties": {
+      "curvature_coords": "relative",
+      "normalize_panel_translation": false,
+      "normalized_edge_loops": true,
+      "units_in_meter": 100
+    }
+  },
+  "panels": {},
+  "production_pieces": null,
+  "schema_version": "2.0",
+  "source_pattern_hash": null,
+  "source_project_id": null,
+  "source_revision": null,
+  "stitches": {},
+  "units": "mm"
+}

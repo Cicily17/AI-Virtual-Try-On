@@ -1,0 +1,55 @@
+0.05 200 127.0.0.1 /api/start
+2.88 200 127.0.0.1 /api/open
+2.89 STATE sdk Idle
+2.89 STATE sdk Preparing
+3.13 STATE 正在连接试衣镜
+3.14 正在连接试衣镜
+6.65 [ undefined, undefined, [ 4, 480, 3.515573 ] ]
+9.90 STATE sdk Connecting
+9.90 STATE 正在建立实时连接
+10.15 [ undefined, undefined, [ 4, 480, 7.016178 ] ]
+11.57 200 cloud.xmax.22duck.cn /open/api/v1/session
+13.65 [ undefined, undefined, [ 4, 480, 10.519033 ] ]
+14.64 STATE sdk Connected
+14.64 STATE sdk Starting
+14.64 STATE 等待第一帧
+15.58 200 cloud.xmax.22duck.cn /open/api/v1/client-event
+17.16 [ undefined, undefined, [ 4, 480, 14.020257 ] ]
+19.51 STATE sdk Starting
+19.51 STATE 等待第一帧
+19.52 STATE 试穿中 · 燕麦圆领
+19.52 STATE sdk Generating
+19.53 /tmp/ord-evidence-F1EuAR
+20.65 [
+  '/16//1002.676',
+  undefined,
+  [ 4, 684, 1.137569 ],
+  [ 4, 684, 1.137417 ],
+  [ 4, 480, 17.519266 ]
+]
+20.97 200 cloud.xmax.22duck.cn /open/api/v1/session
+22.01 STATE 正在切换至 雾蓝开衫
+22.01 STATE 已切换 · 雾蓝开衫
+22.43 200 cloud.xmax.22duck.cn /open/api/v1/client-event
+24.15 [
+  '/20//1431.158',
+  '12',
+  [ 4, 684, 4.637936 ],
+  [ 4, 684, 4.637764 ],
+  [ 4, 480, 21.019613 ]
+]
+27.66 [
+  '/20//1302.635',
+  '10',
+  [ 4, 684, 8.138997 ],
+  [ 4, 684, 8.138826 ],
+  [ 4, 480, 24.520675 ]
+]
+29.11 STATE 已关闭摄像头
+31.15 200 cloud.xmax.22duck.cn /open/api/v1/session
+31.16 [ '/20//1359.808', '15' ]
+34.18 200 127.0.0.1 /api/end
+34.18 STATE 已关闭摄像头
+34.18 end { ended: true, spent: 7 }
+34.20 本次平台记录 7 积分。 ended
+34.20 已关闭摄像头

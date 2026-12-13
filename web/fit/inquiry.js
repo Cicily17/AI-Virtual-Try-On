@@ -1,0 +1,4 @@
+$('#matrix').innerHTML='<span>件数</span><span>S</span><span>M</span><span>L</span>'+['燕麦','灰色'].map(c=>'<span>'+c+'</span>'+['S','M','L'].map(s=>'<input type="number" aria-label="'+c+s+'" min="0" max="9999" value="0">').join('')).join('')
+let type=0,id=crypto.randomUUID().replaceAll('-','')
+;[...$('#types').children].forEach((b,i)=>b.onclick=()=>{type=i;select('#types',i);$('#request').hidden=!i;$('#matrix').hidden=i!==1;$('#hint').textContent=i===1?'期望交期与城市':'希望调整的尺寸、领型或颜色';msg.value='';$('#note').value='';id=crypto.randomUUID().replaceAll('-','')})
+$('#request').onsubmit=async e=>{e.preventDefault();let counts=[...document.querySelectorAll('#matrix input')].map(x=>+x.value);if(type===1&&!counts.some(Boolean))return msg.value='请至少填写一件';try{const x=await post('inquiry',{kind:type===1?'批发':'定制',counts,note:$('#note').value,id});msg.value='已登记 · '+x.id.slice(0,8)+'，待销售复核。'}catch{msg.value='请检查需求，修改后请重新选择需求类型。'}}

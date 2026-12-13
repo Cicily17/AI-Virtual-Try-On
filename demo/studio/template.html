@@ -1,0 +1,44 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>绒序 · C01 联调工作台</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f3ec;color:#233832;font:16px/1.75 system-ui,sans-serif}main{max-width:1140px;margin:auto;padding:24px}header,nav,.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{border-bottom:1px solid #d7d9cf;padding-bottom:20px}strong{font-size:23px}small,label{color:#69786e}h1,h2{font-family:Georgia,Songti SC,serif;line-height:1.3}h1{font-size:clamp(28px,4vw,46px);margin:32px 0 8px}nav{margin:22px 0;justify-content:start}button,select{font:inherit;color:inherit;border:1px solid #cdd4ca;border-radius:7px;background:transparent;padding:8px 15px;cursor:pointer}button.on,.primary{background:#214f43;color:white}article{display:grid;grid-template-columns:1.1fr 1fr;background:white;border-radius:16px;overflow:hidden}section{padding:clamp(20px,3vw,42px)}img,video{width:100%;max-height:535px;object-fit:contain;display:block;align-self:center}aside{background:#f5e7cf;color:#774e26;padding:14px 18px;border-radius:8px;margin:16px 0}a{color:#17614f;text-underline-offset:5px}td{border-bottom:1px solid #e6e7e1;padding:10px 0}td:last-child{text-align:right}table{width:100%;margin-bottom:18px}footer{margin-top:22px;color:#69786e;font-size:14px}p{margin:12px 0 19px}b{color:#986238}section+section{background:#e7ede6}button:disabled{opacity:.45;cursor:default}@media(max-width:760px){main{padding:14px}article{grid-template-columns:1fr}nav{gap:5px}button{font-size:14px;padding:7px 10px}img{max-height:340px}}
+</style>
+<main><header><strong>绒序　<small>羊绒经营工作台</small></strong><label>款版　<select id="rev"><option value="V1">C01-V1　62 cm</option><option value="V2">C01-V2　64 cm</option></select></label></header>
+<h1>一件燕麦色圆领衫，能否按期交付？</h1>
+<small>青川羊绒样厂 · 虚构业务　 /　12 月 12 日联调回放　 /　不会发送订单</small>
+<nav></nav><div id="notice"></div><article></article>
+<footer>本地测试快照　·　<a href="run.json">完整记录</a>　·　<a href="design.json">设计输入</a>　·　<a href="../../项目设计与联调.md">项目设计</a>　·　影像仅供内部验证</footer></main>
+<script>
+const d=/*RUN*/,t=d.tests,sel=document.querySelector('select'),steps=['选题','设计与制版','顾客试穿','询单排产','ERP 复核']
+let i=0,fast=false
+function go(n){i=n;render()}
+function btn(n,s){return '<button class="primary" onclick="go('+n+')">'+s+' →</button>'}
+function table(rows){return '<table>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</table>'}
+function render(){
+const v=sel.value,r=d.records[v],ok=r.可试算,p=fast?t.加急:t.补货,e=r.ERP,l=r.衣长mm
+document.querySelector('nav').innerHTML=steps.map((x,j)=>'<button class="'+(i===j?'on':'')+'" onclick="go('+j+')">0'+(j+1)+'　'+x+'</button>').join('')
+document.querySelector('#notice').innerHTML=ok?'':'<aside>V2 已改长 2 cm。商品图、试穿视频、用纱和报价仍属 V1，需重新确认。</aside>'
+let a='',b=''
+if(i===0){
+a='<section><small>01　/　视频号模拟样本 · 6 条</small><h2>先拍通勤配色</h2>'+table([['角度','账号','复投','互动'],...t.内容.模拟榜.map(x=>[x.选题,x.账号,x.复投,x.互动])])+'两位作者都在推，其中一位重复发布。围巾虽有 8,900 次互动，但与本款不匹配。互动不能证明销量。</section>'
+b='<h2>同一件外套，换两种内搭</h2><p>抖音先展示两色切换，视频号再讲通勤场合和领口细节。内容审核前需补灰色实物图、授权模特与商品入口。</p><aside>当前只有燕麦色素材，暂不发布。</aside>'+btn(1,'查看款式')
+}else if(i===1){
+a=ok?'<img src="../C01/C01-jimeng.png" alt="即梦平铺图">':'<section><h2>待重新出图</h2>'+r.即梦提示草稿+'</section>'
+b='<small>Valentina · M 码 · 四片闭合轮廓</small><h2>'+r.款版+'　基础纸样</h2>'+table([['衣长',l+' mm'],['半胸宽','560 mm'],['袖长 / 袖顶宽','480 / 400 mm']])+'<a href="../C01/C01-'+l+'.val">VAL</a>　<a href="../C01/C01-'+l+'.dxf">DXF</a>　<a href="'+v+'.json">工艺草稿</a><aside>未封样。尚缺洗缩、罗纹和横机验证。</aside>'+btn(2,'查看试穿')
+}else if(!ok){
+a='<section><h2>等待版师与运营复核</h2>改长后不能沿用旧素材、克重和交期。</section>';b='<h2>下一步</h2><p>重生成商品图与试穿，核定分码用纱后再报价。</p>'+btn(1,'返回制版')
+}else if(i===2){
+a='<video controls muted playsinline loop src="../xmax/C01-compare.mp4"></video>'
+b='<small>Xmax X2.2 Flash · 录像回放</small><h2>左侧原片，右侧换装</h2><p>内领有残留，不能据此判断合身。<a href="../C01/C01-model.png">即梦模特图</a></p><button onclick="document.querySelector(\'#msg\').textContent=t.零售抖音.模拟路径">个人购买</button> <button onclick="go(1)">商家改款</button><p id="msg">两家小店均未绑定商品。</p>'+btn(3,'批发询价 · 240 件')
+}else if(i===3){
+a='<section><small>RFQ-01　/　目标 12 月 26 日完工</small><h2>两色三尺码 · 240 件</h2>'+table([['颜色','S','M','L','补纱'],...Object.entries(d.matrix).map(([c,q])=>[c,q.S,q.M,q.L,p.新购kg[c]+' kg'])])+'总耗纱 60 kg，库存 35 kg，在途 5 kg。<p><button onclick="fast=!fast;render()">'+(fast?'恢复普通采购':'模拟两色加急')+'</button></p></section>'
+b='<small>采购提前期 '+(fast?'2':'5')+' 天 · 不含打样和运输</small><h2>'+p.结论.replace('交齐','完工')+'</h2>'+table(p.排期.map(x=>[x[0],x[2].slice(5)+' → '+x[3].slice(5)]))+btn(4,'核对草稿')
+}else{
+let url='http://c01-ordos-7b29.lab.localhost:8190/desk/'
+a='<section><small>ERPNext　/　独立比赛站 · 需登录</small><h2>两张草稿，均未提交</h2><p><a href="'+url+'quotation/'+e.quotation+'">报价单 '+e.quotation+'</a>　6 行</p><p><a href="'+url+'material-request/'+e.request+'">采购申请 '+e.request+'</a>　2 行</p>每件 480 元为演示价。采购申请按普通到料日保存，加急仅作试算。</section>'
+b='<h2>暂不承诺交期</h2><p>请版师确认样衣、采购核实两色纱线到货、销售另算运输。封样和签约前不下达工单。</p><aside>切换右上角到 V2，验证改版后旧报价被拦截。</aside>'+btn(0,'返回选题')
+}
+document.querySelector('article').innerHTML=a+'<section>'+b+'</section>'
+}
+sel.onchange=()=>{fast=false;render()};render()
+</script></html>

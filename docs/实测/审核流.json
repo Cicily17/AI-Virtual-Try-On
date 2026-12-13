@@ -1,0 +1,81 @@
+{
+  "marker": "【回归测试】a9d51ad4",
+  "events": [
+    {
+      "ticket": "RV-6edf8e3ddc3f-1-S",
+      "todo": "8v6b4boovf",
+      "stage": "脚本",
+      "state": "待专家审核",
+      "opinion": "",
+      "by": "planner@ordos.example",
+      "version": 1
+    },
+    {
+      "ticket": "RV-6edf8e3ddc3f-1-S",
+      "todo": "8v6b4boovf",
+      "stage": "脚本",
+      "state": "退回修改",
+      "opinion": "测试退回，请补充来源",
+      "by": "review@ordos.example",
+      "version": 1,
+      "todoClosed": true
+    },
+    {
+      "ticket": "RV-6edf8e3ddc3f-2-S",
+      "todo": "8vl7e3ekhk",
+      "stage": "脚本",
+      "state": "待专家审核",
+      "opinion": "",
+      "by": "planner@ordos.example",
+      "version": 2
+    },
+    {
+      "ticket": "RV-6edf8e3ddc3f-2-S",
+      "todo": "8vl7e3ekhk",
+      "stage": "脚本",
+      "state": "专家通过",
+      "opinion": "测试复审，来源已补",
+      "by": "review@ordos.example",
+      "version": 2,
+      "todoClosed": true
+    },
+    {
+      "ticket": "RV-6edf8e3ddc3f-2-V",
+      "todo": "91uj8nctpp",
+      "stage": "成片",
+      "state": "待专家审核",
+      "opinion": "",
+      "by": "planner@ordos.example",
+      "version": 2
+    },
+    {
+      "ticket": "RV-6edf8e3ddc3f-2-V",
+      "todo": "91uj8nctpp",
+      "stage": "成片",
+      "state": "专家通过",
+      "opinion": "测试成片已核对",
+      "by": "review@ordos.example",
+      "version": 2,
+      "todoClosed": true
+    },
+    {
+      "ticket": "RV-6edf8e3ddc3f-2-P",
+      "todo": "92h7uc4a09",
+      "stage": "工艺",
+      "state": "待专家审核",
+      "opinion": "",
+      "by": "planner@ordos.example",
+      "version": 2
+    },
+    {
+      "ticket": "RV-6edf8e3ddc3f-2-P",
+      "todo": "92h7uc4a09",
+      "stage": "工艺",
+      "state": "专家通过",
+      "opinion": "测试工艺已核对，未封样",
+      "by": "review@ordos.example",
+      "version": 2,
+      "todoClosed": true
+    }
+  ]
+}

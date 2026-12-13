@@ -1,0 +1,804 @@
+{
+  "schema_version": "1.0",
+  "id": "c6d173da-3834-4e70-a571-75e8067c7cbb",
+  "project_id": "a4079b9a-db24-4ff5-bb49-942e7bd5fbeb",
+  "base_revision": 2,
+  "base_content_hash": "7d3459ecb86d2483872bd38813a9b382b821133f25ec21485aa0ddbff7e574fa",
+  "preview_content_hash": "0aba0fc5c0b6cc142e57d6c91b02b1f1f6ec7018a493c5d06853fc229a04ac63",
+  "created_at": "2026-12-12T18:28:47.699232Z",
+  "author": "agent",
+  "message": "Back",
+  "operations": [
+    {
+      "id": "632e757e-d4e1-4f49-b4f0-bb812bd66618",
+      "domain": "pattern",
+      "action": "pattern.end_line",
+      "target": null,
+      "arguments": {
+        "alias": "Back.O",
+        "base_point": {
+          "alias": "A"
+        },
+        "angle_deg": 0,
+        "formula_length": "65"
+      }
+    },
+    {
+      "id": "a4b30eee-036d-4463-8ba6-694a136aec1e",
+      "domain": "pattern",
+      "action": "pattern.end_line",
+      "target": null,
+      "arguments": {
+        "alias": "Back.L",
+        "base_point": {
+          "alias": "Back.O"
+        },
+        "angle_deg": 270,
+        "formula_length": "2"
+      }
+    },
+    {
+      "id": "3b2d8a45-39fb-4ddb-bf9f-c4f4dc57376f",
+      "domain": "pattern",
+      "action": "pattern.end_line",
+      "target": null,
+      "arguments": {
+        "alias": "Back.N0X",
+        "base_point": {
+          "alias": "Back.O"
+        },
+        "angle_deg": 0,
+        "formula_length": "19.0"
+      }
+    },
+    {
+      "id": "3d8dc478-bb67-4635-8912-eaf889c1ab7a",
+      "domain": "pattern",
+      "action": "pattern.end_line",
+      "target": null,
+      "arguments": {
+        "alias": "Back.N1X",
+        "base_point": {
+          "alias": "Back.O"
+        },
+        "angle_deg": 0,
+        "formula_length": "19.30667"
+      }
+    },
+    {
+      "id": "6ee283f6-c15d-4030-9755-7b35efcae3d0",
+      "domain": "pattern",
+      "action": "pattern.end_line",
+      "target": null,
+      "arguments": {
+        "alias": "Back.N1",
+        "base_point": {
+          "alias": "Back.N1X"
+        },
+        "angle_deg": 270,
+        "formula_length": "0.64705"
+      }
+    },
+    {
+      "id": "148621ce-03f4-4f6b-be55-ac458c1f0b0f",
+      "domain": "pattern",
+      "action": "pattern.end_line",
+      "target": null,
+      "arguments": {
+        "alias": "Back.N2X",
+        "base_point": {
+          "alias": "Back.O"
+        },
+        "angle_deg": 0,
+        "formula_length": "20.20577"
+      }
+    },
+    {
+      "id": "ee389dfd-64e6-41b4-afa3-437db57710cc",
+      "domain": "pattern",
+      "action": "pattern.end_line",
+      "target": null,
+      "arguments": {
+        "alias": "Back.N2",
+        "base_point": {
+          "alias": "Back.N2X"
+        },
+        "angle_deg": 270,
+        "formula_length": "1.25"
+      }
+    },
+    {
+      "id": "e33d88ad-9c25-4773-9cfd-0be25248eb09",
+      "domain": "pattern",
+      "action": "pattern.end_line",
+      "target": null,
+      "arguments": {
+        "alias": "Back.N3X",
+        "base_point": {
+          "alias": "Back.O"
+        },
+        "angle_deg": 0,
+        "formula_length": "21.63604"
+      }
+    },
+    {
+      "id": "ca267e61-1294-45b0-9351-520baf8bbba4",
+      "domain": "pattern",
+      "action": "pattern.end_line",
+      "target": null,
+      "arguments": {
+        "alias": "Back.N3",
+        "base_point": {
+          "alias": "Back.N3X"
+        },
+        "angle_deg": 270,
+        "formula_length": "1.76777"
+      }
+    },
+    {
+      "id": "dae6df21-bd3e-41fb-bad3-bcd285d4d0d9",
+      "domain": "pattern",
+      "action": "pattern.end_line",
+      "target": null,
+      "arguments": {
+        "alias": "Back.N4X",
+        "base_point": {
+          "alias": "Back.O"
+        },
+        "angle_deg": 0,
+        "formula_length": "23.5"
+      }
+    },
+    {
+      "id": "dcff2587-89f6-4f46-a01b-9e8e2e5524fd",
+      "domain": "pattern",
+      "action": "pattern.end_line",
+      "target": null,
+      "arguments": {
+        "alias": "Back.N4",
+        "base_point": {
+          "alias": "Back.N4X"
+        },
+        "angle_deg": 270,
+        "formula_length": "2.16506"
+      }
+    },
+    {
+      "id": "0a8c22a8-8313-4f11-b8a3-53222ce787b5",
+      "domain": "pattern",
+      "action": "pattern.end_line",
+      "target": null,
+      "arguments": {
+        "alias": "Back.N5X",
+        "base_point": {
+          "alias": "Back.O"
+        },
+        "angle_deg": 0,
+        "formula_length": "25.67063"
+      }
+    },
+    {
+      "id": "9e1a7043-622c-48ed-b42c-8b7d73261340",
+      "domain": "pattern",
+      "action": "pattern.end_line",
+      "target": null,
+      "arguments": {
+        "alias": "Back.N5",
+        "base_point": {
+          "alias": "Back.N5X"
+        },
+        "angle_deg": 270,
+        "formula_length": "2.41481"
+      }
+    },
+    {
+      "id": "ae66aba2-cebd-4d66-837d-2e3c2338f2f5",
+      "domain": "pattern",
+      "action": "pattern.end_line",
+      "target": null,
+      "arguments": {
+        "alias": "Back.N6X",
+        "base_point": {
+          "alias": "Back.O"
+        },
+        "angle_deg": 0,
+        "formula_length": "28.0"
+      }
+    },
+    {
+      "id": "06f3a061-125e-4e74-bfe7-484fe2bf4115",
+      "domain": "pattern",
+      "action": "pattern.end_line",
+      "target": null,
+      "arguments": {
+        "alias": "Back.N6",
+        "base_point": {
+          "alias": "Back.N6X"
+        },
+        "angle_deg": 270,
+        "formula_length": "2.5"
+      }
+    },
+    {
+      "id": "8aec026c-fd8a-46bf-aa9a-b35a06090780",
+      "domain": "pattern",
+      "action": "pattern.end_line",
+      "target": null,
+      "arguments": {
+        "alias": "Back.N7X",
+        "base_point": {
+          "alias": "Back.O"
+        },
+        "angle_deg": 0,
+        "formula_length": "30.32937"
+      }
+    },
+    {
+      "id": "1ee9d223-4fb6-475a-b988-cc4673a75e15",
+      "domain": "pattern",
+      "action": "pattern.end_line",
+      "target": null,
+      "arguments": {
+        "alias": "Back.N7",
+        "base_point": {
+          "alias": "Back.N7X"
+        },
+        "angle_deg": 270,
+        "formula_length": "2.41481"
+      }
+    },
+    {
+      "id": "d4b1cd45-311e-417d-b05a-be7bb40736b0",
+      "domain": "pattern",
+      "action": "pattern.end_line",
+      "target": null,
+      "arguments": {
+        "alias": "Back.N8X",
+        "base_point": {
+          "alias": "Back.O"
+        },
+        "angle_deg": 0,
+        "formula_length": "32.5"
+      }
+    },
+    {
+      "id": "b9a37cc2-570e-4996-9ef0-8825c9a96c53",
+      "domain": "pattern",
+      "action": "pattern.end_line",
+      "target": null,
+      "arguments": {
+        "alias": "Back.N8",
+        "base_point": {
+          "alias": "Back.N8X"
+        },
+        "angle_deg": 270,
+        "formula_length": "2.16506"
+      }
+    },
+    {
+      "id": "4a7da943-ebb9-4186-b15c-73c585aa68fa",
+      "domain": "pattern",
+      "action": "pattern.end_line",
+      "target": null,
+      "arguments": {
+        "alias": "Back.N9X",
+        "base_point": {
+          "alias": "Back.O"
+        },
+        "angle_deg": 0,
+        "formula_length": "34.36396"
+      }
+    },
+    {
+      "id": "7482d83a-4975-45db-9033-c023c4b0141c",
+      "domain": "pattern",
+      "action": "pattern.end_line",
+      "target": null,
+      "arguments": {
+        "alias": "Back.N9",
+        "base_point": {
+          "alias": "Back.N9X"
+        },
+        "angle_deg": 270,
+        "formula_length": "1.76777"
+      }
+    },
+    {
+      "id": "6c524b33-4f8b-4715-9c89-be850068f3dc",
+      "domain": "pattern",
+      "action": "pattern.end_line",
+      "target": null,
+      "arguments": {
+        "alias": "Back.N10X",
+        "base_point": {
+          "alias": "Back.O"
+        },
+        "angle_deg": 0,
+        "formula_length": "35.79423"
+      }
+    },
+    {
+      "id": "09ec22dd-3191-4e65-a549-f3f7d6423632",
+      "domain": "pattern",
+      "action": "pattern.end_line",
+      "target": null,
+      "arguments": {
+        "alias": "Back.N10",
+        "base_point": {
+          "alias": "Back.N10X"
+        },
+        "angle_deg": 270,
+        "formula_length": "1.25"
+      }
+    },
+    {
+      "id": "9096f9d9-4e36-408d-8f1a-34ff8c5bb4e0",
+      "domain": "pattern",
+      "action": "pattern.end_line",
+      "target": null,
+      "arguments": {
+        "alias": "Back.N11X",
+        "base_point": {
+          "alias": "Back.O"
+        },
+        "angle_deg": 0,
+        "formula_length": "36.69333"
+      }
+    },
+    {
+      "id": "1ec7f044-0a92-41dc-bc30-5a227606bede",
+      "domain": "pattern",
+      "action": "pattern.end_line",
+      "target": null,
+      "arguments": {
+        "alias": "Back.N11",
+        "base_point": {
+          "alias": "Back.N11X"
+        },
+        "angle_deg": 270,
+        "formula_length": "0.64705"
+      }
+    },
+    {
+      "id": "0f3bcd9c-08ce-4027-8027-1f572af10073",
+      "domain": "pattern",
+      "action": "pattern.end_line",
+      "target": null,
+      "arguments": {
+        "alias": "Back.N12X",
+        "base_point": {
+          "alias": "Back.O"
+        },
+        "angle_deg": 0,
+        "formula_length": "37.0"
+      }
+    },
+    {
+      "id": "d701a50c-f53c-45fa-a6b4-3e76ab09e7e2",
+      "domain": "pattern",
+      "action": "pattern.end_line",
+      "target": null,
+      "arguments": {
+        "alias": "Back.RX",
+        "base_point": {
+          "alias": "Back.O"
+        },
+        "angle_deg": 0,
+        "formula_length": "56"
+      }
+    },
+    {
+      "id": "f4dc73af-d677-485e-acd5-f666f6b2d195",
+      "domain": "pattern",
+      "action": "pattern.end_line",
+      "target": null,
+      "arguments": {
+        "alias": "Back.R",
+        "base_point": {
+          "alias": "Back.RX"
+        },
+        "angle_deg": 270,
+        "formula_length": "2"
+      }
+    },
+    {
+      "id": "1af18e9f-5a59-4495-8976-21dd82f3a38c",
+      "domain": "pattern",
+      "action": "pattern.end_line",
+      "target": null,
+      "arguments": {
+        "alias": "Back.RAX",
+        "base_point": {
+          "alias": "Back.O"
+        },
+        "angle_deg": 0,
+        "formula_length": "56"
+      }
+    },
+    {
+      "id": "8d8ac3d9-4e45-4769-a624-f2487153d776",
+      "domain": "pattern",
+      "action": "pattern.end_line",
+      "target": null,
+      "arguments": {
+        "alias": "Back.RA",
+        "base_point": {
+          "alias": "Back.RAX"
+        },
+        "angle_deg": 270,
+        "formula_length": "22"
+      }
+    },
+    {
+      "id": "34eca517-5cab-4986-a2a6-5bc51ff1cbcc",
+      "domain": "pattern",
+      "action": "pattern.end_line",
+      "target": null,
+      "arguments": {
+        "alias": "Back.RHX",
+        "base_point": {
+          "alias": "Back.O"
+        },
+        "angle_deg": 0,
+        "formula_length": "56"
+      }
+    },
+    {
+      "id": "7361c12f-96be-4e7e-93a7-fe322f10dd93",
+      "domain": "pattern",
+      "action": "pattern.end_line",
+      "target": null,
+      "arguments": {
+        "alias": "Back.RH",
+        "base_point": {
+          "alias": "Back.RHX"
+        },
+        "angle_deg": 270,
+        "formula_length": "#BodyLength"
+      }
+    },
+    {
+      "id": "885a629c-891e-480c-a26c-b8a0a4f5f548",
+      "domain": "pattern",
+      "action": "pattern.end_line",
+      "target": null,
+      "arguments": {
+        "alias": "Back.LH",
+        "base_point": {
+          "alias": "Back.O"
+        },
+        "angle_deg": 270,
+        "formula_length": "#BodyLength"
+      }
+    },
+    {
+      "id": "c8d4685b-0dcb-4f90-828e-ac6ee7a2822e",
+      "domain": "pattern",
+      "action": "pattern.end_line",
+      "target": null,
+      "arguments": {
+        "alias": "Back.LA",
+        "base_point": {
+          "alias": "Back.O"
+        },
+        "angle_deg": 270,
+        "formula_length": "22"
+      }
+    },
+    {
+      "id": "1f61da45-2eae-4ec6-8220-67f68395a203",
+      "domain": "pattern",
+      "action": "pattern.piece",
+      "target": null,
+      "arguments": {
+        "alias": "Back",
+        "name": "Back",
+        "short_name": "Back",
+        "seam_allowance": false,
+        "nodes": [
+          {
+            "object": {
+              "alias": "Back.L"
+            },
+            "type": "point"
+          },
+          {
+            "object": {
+              "alias": "Back.N0X"
+            },
+            "type": "point"
+          },
+          {
+            "object": {
+              "alias": "Back.N1"
+            },
+            "type": "point"
+          },
+          {
+            "object": {
+              "alias": "Back.N2"
+            },
+            "type": "point"
+          },
+          {
+            "object": {
+              "alias": "Back.N3"
+            },
+            "type": "point"
+          },
+          {
+            "object": {
+              "alias": "Back.N4"
+            },
+            "type": "point"
+          },
+          {
+            "object": {
+              "alias": "Back.N5"
+            },
+            "type": "point"
+          },
+          {
+            "object": {
+              "alias": "Back.N6"
+            },
+            "type": "point"
+          },
+          {
+            "object": {
+              "alias": "Back.N7"
+            },
+            "type": "point"
+          },
+          {
+            "object": {
+              "alias": "Back.N8"
+            },
+            "type": "point"
+          },
+          {
+            "object": {
+              "alias": "Back.N9"
+            },
+            "type": "point"
+          },
+          {
+            "object": {
+              "alias": "Back.N10"
+            },
+            "type": "point"
+          },
+          {
+            "object": {
+              "alias": "Back.N11"
+            },
+            "type": "point"
+          },
+          {
+            "object": {
+              "alias": "Back.N12X"
+            },
+            "type": "point"
+          },
+          {
+            "object": {
+              "alias": "Back.R"
+            },
+            "type": "point"
+          },
+          {
+            "object": {
+              "alias": "Back.RA"
+            },
+            "type": "point"
+          },
+          {
+            "object": {
+              "alias": "Back.RH"
+            },
+            "type": "point"
+          },
+          {
+            "object": {
+              "alias": "Back.LH"
+            },
+            "type": "point"
+          },
+          {
+            "object": {
+              "alias": "Back.LA"
+            },
+            "type": "point"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": {
+    "created": [
+      {
+        "uuid": "bc0d9015-693a-470f-9ef4-d52fc5fec830",
+        "alias": "Back.O",
+        "native_id": null
+      },
+      {
+        "uuid": "287dbcc3-9023-472e-8819-cee1a6a0a4ba",
+        "alias": "Back.L",
+        "native_id": null
+      },
+      {
+        "uuid": "c996b3b9-b681-452c-9854-cba91f2c873a",
+        "alias": "Back.N0X",
+        "native_id": null
+      },
+      {
+        "uuid": "edd07246-b842-4410-babf-eb1b43c7de90",
+        "alias": "Back.N1X",
+        "native_id": null
+      },
+      {
+        "uuid": "19a23e5b-a450-4ec8-a369-ac235430b60c",
+        "alias": "Back.N1",
+        "native_id": null
+      },
+      {
+        "uuid": "1f814c12-e7af-4f0f-8744-f9c51b39d6ff",
+        "alias": "Back.N2X",
+        "native_id": null
+      },
+      {
+        "uuid": "57c50adc-a7ec-4274-bd12-290e0704618e",
+        "alias": "Back.N2",
+        "native_id": null
+      },
+      {
+        "uuid": "d306d3b1-0ddd-4b59-b5a0-0871e0508715",
+        "alias": "Back.N3X",
+        "native_id": null
+      },
+      {
+        "uuid": "75c75915-5ba3-484b-b493-19758e9a2295",
+        "alias": "Back.N3",
+        "native_id": null
+      },
+      {
+        "uuid": "7e955a22-21d8-4c13-8062-6ed0475aa0e9",
+        "alias": "Back.N4X",
+        "native_id": null
+      },
+      {
+        "uuid": "f2715649-1d82-4011-b63c-ef2c4ddf8d3b",
+        "alias": "Back.N4",
+        "native_id": null
+      },
+      {
+        "uuid": "e456746c-764d-4f76-9b84-6e8c15fe2b00",
+        "alias": "Back.N5X",
+        "native_id": null
+      },
+      {
+        "uuid": "63ec371e-8d94-4e91-b92f-b66cedb0dcca",
+        "alias": "Back.N5",
+        "native_id": null
+      },
+      {
+        "uuid": "fb1ef94e-790c-42b7-9f6e-09637642fe2c",
+        "alias": "Back.N6X",
+        "native_id": null
+      },
+      {
+        "uuid": "4ffb4cb8-c30d-42a5-ade2-f4a362b71b8e",
+        "alias": "Back.N6",
+        "native_id": null
+      },
+      {
+        "uuid": "3f92eeba-89eb-4ca3-936a-8f771cbcdb55",
+        "alias": "Back.N7X",
+        "native_id": null
+      },
+      {
+        "uuid": "dcbee483-0e93-49fe-a240-c8e7b4e8a9d3",
+        "alias": "Back.N7",
+        "native_id": null
+      },
+      {
+        "uuid": "a33c16ba-dd60-4f93-a910-810c4ec8ea44",
+        "alias": "Back.N8X",
+        "native_id": null
+      },
+      {
+        "uuid": "4e171971-5bef-4d53-a0f4-94467359b4b3",
+        "alias": "Back.N8",
+        "native_id": null
+      },
+      {
+        "uuid": "8dc45c89-8830-4024-89e0-dcb37e699a09",
+        "alias": "Back.N9X",
+        "native_id": null
+      },
+      {
+        "uuid": "c6335cf5-40be-4c0c-a817-290218dae337",
+        "alias": "Back.N9",
+        "native_id": null
+      },
+      {
+        "uuid": "78316e14-69af-4749-be62-a971ab2f8836",
+        "alias": "Back.N10X",
+        "native_id": null
+      },
+      {
+        "uuid": "81a51c2d-4be7-4c98-9fc3-6dd369070d0d",
+        "alias": "Back.N10",
+        "native_id": null
+      },
+      {
+        "uuid": "ac3d8bbc-af88-4078-9914-37e7e824b343",
+        "alias": "Back.N11X",
+        "native_id": null
+      },
+      {
+        "uuid": "e3f9e1f8-0ed6-4195-b5a6-7f819f10c310",
+        "alias": "Back.N11",
+        "native_id": null
+      },
+      {
+        "uuid": "454193bd-8e22-4d31-b8de-cdb7aea43467",
+        "alias": "Back.N12X",
+        "native_id": null
+      },
+      {
+        "uuid": "7c133e8b-e0c3-4b1e-bb9b-c6844e2ae292",
+        "alias": "Back.RX",
+        "native_id": null
+      },
+      {
+        "uuid": "807cc94b-756f-4766-a1c4-96822a6d9545",
+        "alias": "Back.R",
+        "native_id": null
+      },
+      {
+        "uuid": "315b4be0-0006-43ad-9680-4e7c485314fa",
+        "alias": "Back.RAX",
+        "native_id": null
+      },
+      {
+        "uuid": "1edd9001-d7e8-4ec4-a509-fcb9ffbea9a5",
+        "alias": "Back.RA",
+        "native_id": null
+      },
+      {
+        "uuid": "a6d0f4a3-c7f1-4e78-b7b3-64409dc44f9d",
+        "alias": "Back.RHX",
+        "native_id": null
+      },
+      {
+        "uuid": "f55b0a52-9042-46db-8640-01ff9450a5d1",
+        "alias": "Back.RH",
+        "native_id": null
+      },
+      {
+        "uuid": "34e31354-2ce3-44aa-aa01-bd8530a6291b",
+        "alias": "Back.LH",
+        "native_id": null
+      },
+      {
+        "uuid": "91cf8e86-f5d2-46aa-9c73-46e9367a11f6",
+        "alias": "Back.LA",
+        "native_id": null
+      },
+      {
+        "uuid": "443854dc-709c-490e-921c-7c5798a9e079",
+        "alias": "Back",
+        "native_id": null
+      }
+    ],
+    "changed": [],
+    "deleted": [],
+    "measurements": {},
+    "issues": []
+  },
+  "preview_resources": [
+    "garment://project/a4079b9a-db24-4ff5-bb49-942e7bd5fbeb/changeset/c6d173da-3834-4e70-a571-75e8067c7cbb/thumbnail"
+  ],
+  "status": "committed"
+}

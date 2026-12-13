@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>绒序经营看板</title>
+<style>
+/* Theme variables: active when opened standalone; Mira injects overrides at runtime. */
+:where(:root) {
+  color-scheme: light dark;
+  --background: light-dark(#ffffff, #1c1b19); --foreground: light-dark(#1a1c1f, #f5f4f0);
+  --card: color-mix(in oklab, var(--foreground) 5%, var(--background));
+  --muted: color-mix(in srgb, var(--foreground) 10%, transparent);
+  --muted-foreground: color-mix(in srgb, var(--foreground) 55%, transparent);
+  --border: color-mix(in srgb, var(--foreground) 10%, transparent);
+  --primary: light-dark(#186c8e, #74d1fd); --primary-foreground: light-dark(#ffffff, #0d0d0d);
+  --accent: color-mix(in oklab, var(--primary) 14%, var(--background));
+  --destructive: light-dark(#c2410c, #fb923c);
+  --viz-series-1: light-dark(#2f7cd6, #74b6ff); --viz-series-2: light-dark(#d9640a, #fb8a3c);
+  --viz-series-3: light-dark(#0f8a44, #4ccb7a); --viz-series-4: light-dark(#7c4dd6, #b18cf7);
+  --viz-series-5: light-dark(#d22d2a, #ff6b68); --viz-series-6: light-dark(#b98400, #ffd24a);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{
+  --ink:var(--foreground); --paper:var(--background);
+  --quiet:color-mix(in srgb,var(--ink) 68%,var(--paper));
+  --jade:color-mix(in oklab,var(--viz-series-3) 50%,var(--ink));
+  --tint:color-mix(in oklab,var(--jade) 8%,var(--paper));
+  --warm:color-mix(in oklab,var(--viz-series-2) 67%,var(--ink));
+  margin:auto;max-width:1080px;padding:clamp(14px,3vw,30px);
+  color:var(--ink);background:var(--paper);font:14px/1.5 system-ui,"PingFang SC",sans-serif;
+  font-variant-numeric:tabular-nums;
+}
+h1,h2,p{margin:0} h1{font:600 clamp(19px,3.2vw,27px)/1.45 "Songti SC",serif}
+h2{font-size:16px}small,.sub,footer{color:var(--quiet);font-size:12px}
+.row,header{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+header{margin-bottom:15px;color:var(--quiet);font-size:12px}
+.tag{background:var(--tint);color:var(--jade);border-radius:6px;font-weight:600;padding:4px 9px}
+.hero{display:flex;align-items:center;gap:16px;margin-bottom:16px}
+.hero img{width:clamp(78px,16vw,116px);border-radius:15px}
+.code{color:var(--jade);font-size:12px;font-weight:650;letter-spacing:1.2px}
+.warn{font-size:13px;color:var(--warm);margin-top:5px}
+.tiles{display:grid;grid-template-columns:repeat(5,1fr);padding:14px 0;background:var(--tint);border-radius:14px}
+.tiles div{text-align:center;border-left:1px solid var(--border)}
+.tiles div:first-child{border:0}
+.tiles b{display:block;color:var(--jade);font:600 clamp(21px,3vw,30px)/1.3 Georgia,serif}
+.tiles small{font-size:clamp(11px,2.3vw,13px)}
+.metrics{margin:8px 0 18px}
+.grid{display:grid;gap:14px}
+section{padding:clamp(13px,2.2vw,22px);border-radius:16px;border:1px solid var(--border)}
+.big{font:600 32px/1.45 Georgia,serif;color:var(--jade)}
+.total{margin:10px 0 13px}
+.yarn+.yarn{margin-top:13px}
+.track{background:var(--muted);border-radius:8px;overflow:hidden;height:8px;margin-top:6px}
+.track i{background:var(--viz-series-1);display:block;height:100%}
+details{border-top:1px solid var(--border);margin-top:16px;padding-top:12px}
+summary{cursor:pointer;color:var(--quiet);font-size:13px}
+table{width:100%;text-align:right;font-size:13px;margin-top:8px}
+td,th{padding:4px}td:first-child,th:first-child{text-align:left}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:14px 0}
+button{cursor:pointer;font:inherit;color:inherit;background:transparent;border-radius:11px;border:1px solid var(--border);padding:9px 11px;text-align:left}
+button[aria-pressed=true]{border-color:var(--jade);background:var(--tint);color:var(--jade)}
+button:hover{border-color:var(--jade)}button b{display:block;font-size:19px}
+button span{font-size:13px}
+.stage{display:grid;grid-template-columns:34px 1fr 86px;align-items:center;gap:8px;font-size:13px;margin:8px 0}
+.stage span:last-child{text-align:right;color:var(--quiet);font-size:12px}
+.axis{background:var(--muted);border-radius:6px;height:9px}
+.axis i{display:block;height:100%;border-radius:6px;background:var(--jade)}
+footer{margin:14px 0 0;line-height:1.8}
+#status{background:var(--tint);padding:18px;border-radius:12px;margin-bottom:8px}
+@media(min-width:760px){.grid{grid-template-columns:1fr 1.17fr}.hero{gap:22px}.stage{margin:11px 0}.yarn+.yarn{margin-top:23px}details{margin-top:22px}}
+@media(max-width:350px){.tiles{grid-template-columns:repeat(3,1fr);row-gap:10px}.hero{gap:10px}.warn{font-size:12px}}
+</style>
+</head>
+<body>
+<header><span class="tag">模拟数据 · 只读</span><span id="base"></span></header>
+<p id="status" role="status">正在读取样厂快照…</p>
+<button id="retry" hidden>重试</button>
+<main hidden>
+  <div class="hero">
+    <img src="c01.jpg" alt="燕麦色羊绒衫 AI 效果图">
+    <div><div class="code" id="code"></div><h1>圆领羊绒衫 · 补货试算</h1><p class="warn" id="seal"></p></div>
+  </div>
+  <div class="tiles" id="tiles"></div>
+  <p class="sub metrics" id="metrics"></p>
+  <div class="grid">
+    <section>
+      <div class="row"><h2>补纱缺口</h2><small id="qty"></small></div>
+      <div class="row total"><div><span class="big" id="need"></span> kg 待补</div><small id="demand"></small></div>
+      <div id="materials"></div>
+      <details><summary>查看模拟配比（件）</summary>
+        <table><thead><tr><th>颜色</th><th>S</th><th>M</th><th>L</th><th>合计</th></tr></thead><tbody id="sizes"></tbody></table>
+      </details>
+    </section>
+    <section>
+      <div class="row"><h2>模拟完工日</h2><span class="tag" id="diff"></span></div>
+      <div class="choices" id="choices"></div>
+      <div id="stages" aria-live="polite"></div>
+    </section>
+  </div>
+  <footer id="foot"></footer>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+function add(parent,tag,text,cls){
+  const node=document.createElement(tag);
+  if(cls)node.className=cls;
+  if(text!=null)node.textContent=text;
+  parent.append(node);
+  return node;
+}
+const sum=nums=>nums.reduce((a,b)=>a+b,0);
+const day=s=>Date.parse(s)/86400000;
+function render(m,p){
+  el('base').textContent='业务基准日 '+p.业务基准日;
+  el('code').textContent=p.款版+'   /   '+p.询单;
+  el('seal').textContent=p.封样状态;
+  el('tiles').replaceChildren();
+  for(const [label,n] of [['试衣访问',m.事件次数.访问],['回放',m.事件次数.回放],['批发询价',m.询单.批发],['定制意向',m.询单.定制],['净成交','¥'+m.净成交元]]){
+    const tile=add(el('tiles'),'div');
+    add(tile,'b',n);add(tile,'small',label);
+  }
+  el('metrics').textContent='已导入订单 '+m.已导入订单+' 笔 · 回放和询单均不计成交';
+  const colors=p.配比;
+  el('qty').textContent='模拟询单 '+sum(colors.map(c=>sum(c.件数)))+' 件';
+  el('need').textContent=sum(colors.map(c=>c.补纱kg));
+  el('demand').textContent='总需求 '+sum(colors.map(c=>c.需求kg))+' kg';
+  el('materials').replaceChildren();el('sizes').replaceChildren();
+  for(const c of colors){
+    const group=add(el('materials'),'div',null,'yarn');
+    const row=add(group,'div',null,'row');
+    add(row,'b',c.颜色+'色');
+    add(row,'span','补 '+c.补纱kg+' / 需求 '+c.需求kg+' kg');
+    add(add(group,'div',null,'track'),'i').style.width=c.补纱kg/c.需求kg*100+'%';
+    const tr=add(el('sizes'),'tr');
+    for(const value of [c.颜色,...c.件数,sum(c.件数)])add(tr,'td',value);
+  }
+  const plans=p.方案;
+  const first=Math.min(...plans.map(a=>day(a.工序[0][1])));
+  const span=Math.max(...plans.map(a=>day(a.完工)))-first+1;
+  el('diff').textContent='加急提前 '+(day(plans[0].完工)-day(plans[1].完工))+' 天';
+  el('choices').replaceChildren();
+  function show(i){
+    Array.from(el('choices').children).forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
+    el('stages').replaceChildren();
+    for(const [name,start,end] of plans[i].工序){
+      const row=add(el('stages'),'div',null,'stage');
+      add(row,'span',name);
+      const bar=add(add(row,'div',null,'axis'),'i');
+      bar.style.marginLeft=(day(start)-first)/span*100+'%';
+      bar.style.width=(day(end)-day(start)+1)/span*100+'%';
+      add(row,'span',start.slice(5).replace('-','/')+(end===start?'':' – '+end.slice(5).replace('-','/')));
+    }
+  }
+  plans.forEach((a,i)=>{
+    const b=add(el('choices'),'button');
+    add(b,'span',a.名称+' · 采购 '+a.采购天数+' 天');
+    add(b,'b',a.完工.slice(5).replace('-',' 月 ')+' 日');
+    b.onclick=()=>show(i);
+  });
+  show(0);
+  el('foot').textContent=p.说明+' 数据来自绒序样厂模拟快照。';
+}
+async function load(){
+  el('retry').hidden=true;
+  el('status').textContent='正在读取样厂快照…';
+  try{
+    if(typeof space==='undefined')throw Error('请在 Mira 应用中打开绒序经营看板。');
+    const [m,p]=await Promise.all([space.fn('overview',{}),space.fn('schedule',{})]);
+    if(!m||!p?.配比?.length||!p.方案?.length)throw Error('暂无样厂快照');
+    render(m,p);
+    el('status').hidden=true;
+    document.querySelector('main').hidden=false;
+  }catch(error){
+    el('status').textContent=error.message||error.code||String(error);
+    el('retry').hidden=false;
+  }
+}
+el('retry').onclick=load;
+load();
+</script>
+</body></html>

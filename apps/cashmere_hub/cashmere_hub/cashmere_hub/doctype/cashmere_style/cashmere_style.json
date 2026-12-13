@@ -1,0 +1,70 @@
+{
+  "doctype": "DocType",
+  "name": "Cashmere Style",
+  "module": "Cashmere Hub",
+  "engine": "InnoDB",
+  "autoname": "field:style_code",
+  "field_order": [
+    "style_code",
+    "style_name",
+    "factory",
+    "company"
+  ],
+  "fields": [
+    {
+      "fieldname": "style_code",
+      "label": "款号",
+      "fieldtype": "Data",
+      "reqd": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "style_name",
+      "label": "款名",
+      "fieldtype": "Data",
+      "reqd": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "factory",
+      "label": "样厂",
+      "fieldtype": "Data",
+      "reqd": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "company",
+      "label": "账套",
+      "fieldtype": "Link",
+      "reqd": 1,
+      "in_list_view": 0,
+      "options": "Company"
+    }
+  ],
+  "track_changes": 1,
+  "is_submittable": 0,
+  "permissions": [
+    {
+      "role": "System Manager",
+      "read": 1,
+      "write": 1,
+      "create": 1,
+      "submit": 0
+    },
+    {
+      "role": "Manufacturing Manager",
+      "read": 1,
+      "write": 1,
+      "create": 1,
+      "submit": 0
+    },
+    {
+      "role": "Manufacturing User",
+      "read": 1
+    },
+    {
+      "role": "Sales User",
+      "read": 1
+    }
+  ]
+}

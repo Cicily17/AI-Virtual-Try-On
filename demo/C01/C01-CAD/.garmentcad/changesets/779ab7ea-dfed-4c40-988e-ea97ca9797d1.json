@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0",
+  "id": "779ab7ea-dfed-4c40-988e-ea97ca9797d1",
+  "project_id": "a4079b9a-db24-4ff5-bb49-942e7bd5fbeb",
+  "base_revision": 6,
+  "base_content_hash": "cb185e1cc5854d828c0738c0a5f08f882817b93ffa11b9c7b3b5459a6f79d8d8",
+  "preview_content_hash": "532cac3b08066258cb15d1d7eb701db4b9ff5adcd16aea9fd9d0e0f616ebfc73",
+  "created_at": "2026-12-12T18:28:50.436984Z",
+  "author": "agent",
+  "message": "",
+  "operations": [
+    {
+      "id": "6a5fc550-8bfc-4dcd-b99f-1b5e6727e9d2",
+      "domain": "measurements",
+      "action": "measurement.increment_set",
+      "target": null,
+      "arguments": {
+        "name": "#BodyLength",
+        "formula": "64",
+        "description": "C01 revision 2"
+      }
+    }
+  ],
+  "summary": {
+    "created": [],
+    "changed": [],
+    "deleted": [],
+    "measurements": {
+      "#BodyLength": 640.0
+    },
+    "issues": []
+  },
+  "preview_resources": [
+    "garment://project/a4079b9a-db24-4ff5-bb49-942e7bd5fbeb/changeset/779ab7ea-dfed-4c40-988e-ea97ca9797d1/thumbnail"
+  ],
+  "status": "committed"
+}

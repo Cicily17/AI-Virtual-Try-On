@@ -1,0 +1,15 @@
+# 运行数据、虚拟环境与缓存
+var/
+node_modules/
+__pycache__/
+*.pyc
+.ruff_cache/
+.DS_Store
+
+# 自带仓库的第三方 CAD 工程（约 2.2 GB）
+demo/garment-cad-mcp/
+
+# 含账号令牌的导出文件，禁止入库
+gpt账号消息输出.md
+.env
+.env.*

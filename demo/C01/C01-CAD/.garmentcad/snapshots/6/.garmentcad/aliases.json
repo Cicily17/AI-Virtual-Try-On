@@ -1,0 +1,677 @@
+{
+    "objects": {
+        "06ca4785-2395-461a-931c-ae241eac20d4": {
+            "alias": "Front.N1",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "EndLine",
+            "native_id": 6,
+            "uuid": "06ca4785-2395-461a-931c-ae241eac20d4"
+        },
+        "08da896c-68d7-47ed-aeae-51284b7d837e": {
+            "alias": "Front.N12X",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "EndLine",
+            "native_id": 27,
+            "uuid": "08da896c-68d7-47ed-aeae-51284b7d837e"
+        },
+        "09086b5f-5458-4881-b7ad-3b169a8f8c8f": {
+            "alias": "Front.RA",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "EndLine",
+            "native_id": 31,
+            "uuid": "09086b5f-5458-4881-b7ad-3b169a8f8c8f"
+        },
+        "0c47cda4-8b8b-4d21-8aa6-8b20c60a1ce5": {
+            "alias": "LeftSleeve.RX",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "EndLine",
+            "native_id": 111,
+            "uuid": "0c47cda4-8b8b-4d21-8aa6-8b20c60a1ce5"
+        },
+        "0d1bbe1d-2029-4630-8127-ce68f1306648": {
+            "alias": "Front.L",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "EndLine",
+            "native_id": 3,
+            "uuid": "0d1bbe1d-2029-4630-8127-ce68f1306648"
+        },
+        "0fc2311e-bafb-48ee-ae50-60e70c14e5dc": {
+            "alias": "RightSleeve.LH",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "EndLine",
+            "native_id": 126,
+            "uuid": "0fc2311e-bafb-48ee-ae50-60e70c14e5dc"
+        },
+        "1210b8da-4686-462c-858b-5120ec7eeee6": {
+            "alias": "Front.RH",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "EndLine",
+            "native_id": 33,
+            "uuid": "1210b8da-4686-462c-858b-5120ec7eeee6"
+        },
+        "17417bf7-34cf-418d-bc08-9dcccf23058d": {
+            "alias": "RightSleeve",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "Piece",
+            "native_id": 131,
+            "uuid": "17417bf7-34cf-418d-bc08-9dcccf23058d"
+        },
+        "19139a52-b0f1-4c69-a313-ee614865fc43": {
+            "alias": "Front.N6",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "EndLine",
+            "native_id": 16,
+            "uuid": "19139a52-b0f1-4c69-a313-ee614865fc43"
+        },
+        "19a23e5b-a450-4ec8-a369-ac235430b60c": {
+            "alias": "Back.N1",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "EndLine",
+            "native_id": 60,
+            "uuid": "19a23e5b-a450-4ec8-a369-ac235430b60c"
+        },
+        "1b29550f-a37f-4ad6-8d75-f499f3d24c7d": {
+            "alias": "Front.N9",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "EndLine",
+            "native_id": 22,
+            "uuid": "1b29550f-a37f-4ad6-8d75-f499f3d24c7d"
+        },
+        "1edd9001-d7e8-4ec4-a509-fcb9ffbea9a5": {
+            "alias": "Back.RA",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "EndLine",
+            "native_id": 85,
+            "uuid": "1edd9001-d7e8-4ec4-a509-fcb9ffbea9a5"
+        },
+        "1f814c12-e7af-4f0f-8744-f9c51b39d6ff": {
+            "alias": "Back.N2X",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "EndLine",
+            "native_id": 61,
+            "uuid": "1f814c12-e7af-4f0f-8744-f9c51b39d6ff"
+        },
+        "212120c1-0cf3-41ec-99d0-046857e1e5e5": {
+            "alias": "Front.N7",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "EndLine",
+            "native_id": 18,
+            "uuid": "212120c1-0cf3-41ec-99d0-046857e1e5e5"
+        },
+        "25b2951a-9d3a-41b1-927b-7e9495a2f743": {
+            "alias": "Front.N0X",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "EndLine",
+            "native_id": 4,
+            "uuid": "25b2951a-9d3a-41b1-927b-7e9495a2f743"
+        },
+        "287dbcc3-9023-472e-8819-cee1a6a0a4ba": {
+            "alias": "Back.L",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "EndLine",
+            "native_id": 57,
+            "uuid": "287dbcc3-9023-472e-8819-cee1a6a0a4ba"
+        },
+        "292934d6-ffb9-496c-8361-d355796546d2": {
+            "alias": "RightSleeve.RHX",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "EndLine",
+            "native_id": 123,
+            "uuid": "292934d6-ffb9-496c-8361-d355796546d2"
+        },
+        "2af1b9ee-8348-4553-a90d-46f0c7163cc2": {
+            "alias": "Front.N1X",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "EndLine",
+            "native_id": 5,
+            "uuid": "2af1b9ee-8348-4553-a90d-46f0c7163cc2"
+        },
+        "2cca1909-f6bd-4500-9fe5-109d1ae10483": {
+            "alias": "Front.RX",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "EndLine",
+            "native_id": 28,
+            "uuid": "2cca1909-f6bd-4500-9fe5-109d1ae10483"
+        },
+        "315b4be0-0006-43ad-9680-4e7c485314fa": {
+            "alias": "Back.RAX",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "EndLine",
+            "native_id": 84,
+            "uuid": "315b4be0-0006-43ad-9680-4e7c485314fa"
+        },
+        "31bd6e07-0d88-4104-a03c-31400b89dc1f": {
+            "alias": "Front.N8",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "EndLine",
+            "native_id": 20,
+            "uuid": "31bd6e07-0d88-4104-a03c-31400b89dc1f"
+        },
+        "34e31354-2ce3-44aa-aa01-bd8530a6291b": {
+            "alias": "Back.LH",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "EndLine",
+            "native_id": 88,
+            "uuid": "34e31354-2ce3-44aa-aa01-bd8530a6291b"
+        },
+        "36f9e961-2ca1-4cba-8837-f0e926ad72d5": {
+            "alias": "Front.LA",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "EndLine",
+            "native_id": 35,
+            "uuid": "36f9e961-2ca1-4cba-8837-f0e926ad72d5"
+        },
+        "3f92eeba-89eb-4ca3-936a-8f771cbcdb55": {
+            "alias": "Back.N7X",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "EndLine",
+            "native_id": 71,
+            "uuid": "3f92eeba-89eb-4ca3-936a-8f771cbcdb55"
+        },
+        "443854dc-709c-490e-921c-7c5798a9e079": {
+            "alias": "Back",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "Piece",
+            "native_id": 109,
+            "uuid": "443854dc-709c-490e-921c-7c5798a9e079"
+        },
+        "454193bd-8e22-4d31-b8de-cdb7aea43467": {
+            "alias": "Back.N12X",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "EndLine",
+            "native_id": 81,
+            "uuid": "454193bd-8e22-4d31-b8de-cdb7aea43467"
+        },
+        "4c6bd72e-4355-464b-bbf1-0a6b5af6db1f": {
+            "alias": "RightSleeve.RH",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "EndLine",
+            "native_id": 124,
+            "uuid": "4c6bd72e-4355-464b-bbf1-0a6b5af6db1f"
+        },
+        "4d4deab1-b387-43f8-8535-335c160513be": {
+            "alias": "LeftSleeve.LHX",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "EndLine",
+            "native_id": 114,
+            "uuid": "4d4deab1-b387-43f8-8535-335c160513be"
+        },
+        "4e171971-5bef-4d53-a0f4-94467359b4b3": {
+            "alias": "Back.N8",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "EndLine",
+            "native_id": 74,
+            "uuid": "4e171971-5bef-4d53-a0f4-94467359b4b3"
+        },
+        "4f63f7e3-5c64-4529-8a8a-cda3662a541f": {
+            "alias": "Front.N10X",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "EndLine",
+            "native_id": 23,
+            "uuid": "4f63f7e3-5c64-4529-8a8a-cda3662a541f"
+        },
+        "4ffb4cb8-c30d-42a5-ade2-f4a362b71b8e": {
+            "alias": "Back.N6",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "EndLine",
+            "native_id": 70,
+            "uuid": "4ffb4cb8-c30d-42a5-ade2-f4a362b71b8e"
+        },
+        "57c50adc-a7ec-4274-bd12-290e0704618e": {
+            "alias": "Back.N2",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "EndLine",
+            "native_id": 62,
+            "uuid": "57c50adc-a7ec-4274-bd12-290e0704618e"
+        },
+        "5b3b86d9-9625-4dcc-a38a-9e7374c6c505": {
+            "alias": "Front.N5",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "EndLine",
+            "native_id": 14,
+            "uuid": "5b3b86d9-9625-4dcc-a38a-9e7374c6c505"
+        },
+        "63ec371e-8d94-4e91-b92f-b66cedb0dcca": {
+            "alias": "Back.N5",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "EndLine",
+            "native_id": 68,
+            "uuid": "63ec371e-8d94-4e91-b92f-b66cedb0dcca"
+        },
+        "69b95c28-cd03-412f-a42d-626fa73d436f": {
+            "alias": "Front.N3X",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "EndLine",
+            "native_id": 9,
+            "uuid": "69b95c28-cd03-412f-a42d-626fa73d436f"
+        },
+        "6d366770-3f72-41e5-9d10-f216fddbe54e": {
+            "alias": "Front.N11",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "EndLine",
+            "native_id": 26,
+            "uuid": "6d366770-3f72-41e5-9d10-f216fddbe54e"
+        },
+        "6d38b8fe-052e-40be-93f3-aff5d242e51d": {
+            "alias": "Front.RAX",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "EndLine",
+            "native_id": 30,
+            "uuid": "6d38b8fe-052e-40be-93f3-aff5d242e51d"
+        },
+        "6ff4c5fe-a201-4a44-8e64-a43c8a9a64ed": {
+            "alias": "LeftSleeve.RH",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "EndLine",
+            "native_id": 113,
+            "uuid": "6ff4c5fe-a201-4a44-8e64-a43c8a9a64ed"
+        },
+        "75c75915-5ba3-484b-b493-19758e9a2295": {
+            "alias": "Back.N3",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "EndLine",
+            "native_id": 64,
+            "uuid": "75c75915-5ba3-484b-b493-19758e9a2295"
+        },
+        "77fa7354-a052-4d93-9d6b-8ed88c489eb7": {
+            "alias": "Front.N2",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "EndLine",
+            "native_id": 8,
+            "uuid": "77fa7354-a052-4d93-9d6b-8ed88c489eb7"
+        },
+        "78316e14-69af-4749-be62-a971ab2f8836": {
+            "alias": "Back.N10X",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "EndLine",
+            "native_id": 77,
+            "uuid": "78316e14-69af-4749-be62-a971ab2f8836"
+        },
+        "794b6e5e-c54c-41d2-9ad0-5e0f305aaec4": {
+            "alias": "Front.R",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "EndLine",
+            "native_id": 29,
+            "uuid": "794b6e5e-c54c-41d2-9ad0-5e0f305aaec4"
+        },
+        "7c133e8b-e0c3-4b1e-bb9b-c6844e2ae292": {
+            "alias": "Back.RX",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "EndLine",
+            "native_id": 82,
+            "uuid": "7c133e8b-e0c3-4b1e-bb9b-c6844e2ae292"
+        },
+        "7e4cfdf7-775f-4961-8a28-d8be076677de": {
+            "alias": "Front.O",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "EndLine",
+            "native_id": 2,
+            "uuid": "7e4cfdf7-775f-4961-8a28-d8be076677de"
+        },
+        "7e955a22-21d8-4c13-8062-6ed0475aa0e9": {
+            "alias": "Back.N4X",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "EndLine",
+            "native_id": 65,
+            "uuid": "7e955a22-21d8-4c13-8062-6ed0475aa0e9"
+        },
+        "7efa078a-a58a-4946-8aa8-1c895a9a2a0b": {
+            "alias": "Front.N11X",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "EndLine",
+            "native_id": 25,
+            "uuid": "7efa078a-a58a-4946-8aa8-1c895a9a2a0b"
+        },
+        "807cc94b-756f-4766-a1c4-96822a6d9545": {
+            "alias": "Back.R",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "EndLine",
+            "native_id": 83,
+            "uuid": "807cc94b-756f-4766-a1c4-96822a6d9545"
+        },
+        "81a51c2d-4be7-4c98-9fc3-6dd369070d0d": {
+            "alias": "Back.N10",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "EndLine",
+            "native_id": 78,
+            "uuid": "81a51c2d-4be7-4c98-9fc3-6dd369070d0d"
+        },
+        "83650ce1-d642-44c9-bf26-6824a4023028": {
+            "alias": "Front.N7X",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "EndLine",
+            "native_id": 17,
+            "uuid": "83650ce1-d642-44c9-bf26-6824a4023028"
+        },
+        "8dc45c89-8830-4024-89e0-dcb37e699a09": {
+            "alias": "Back.N9X",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "EndLine",
+            "native_id": 75,
+            "uuid": "8dc45c89-8830-4024-89e0-dcb37e699a09"
+        },
+        "91cf8e86-f5d2-46aa-9c73-46e9367a11f6": {
+            "alias": "Back.LA",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "EndLine",
+            "native_id": 89,
+            "uuid": "91cf8e86-f5d2-46aa-9c73-46e9367a11f6"
+        },
+        "936d3b28-5161-404e-bf78-874d3e4410db": {
+            "alias": "Front.RHX",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "EndLine",
+            "native_id": 32,
+            "uuid": "936d3b28-5161-404e-bf78-874d3e4410db"
+        },
+        "9dbe4264-a093-4029-a2f6-7dc89488e02e": {
+            "alias": "Front.N6X",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "EndLine",
+            "native_id": 15,
+            "uuid": "9dbe4264-a093-4029-a2f6-7dc89488e02e"
+        },
+        "a33c16ba-dd60-4f93-a910-810c4ec8ea44": {
+            "alias": "Back.N8X",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "EndLine",
+            "native_id": 73,
+            "uuid": "a33c16ba-dd60-4f93-a910-810c4ec8ea44"
+        },
+        "a4e65e19-6501-479d-b4e7-53c83d425186": {
+            "alias": "RightSleeve.O",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "EndLine",
+            "native_id": 121,
+            "uuid": "a4e65e19-6501-479d-b4e7-53c83d425186"
+        },
+        "a655afc6-dba8-41f4-803f-cfbadd38562b": {
+            "alias": "LeftSleeve.LH",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "EndLine",
+            "native_id": 115,
+            "uuid": "a655afc6-dba8-41f4-803f-cfbadd38562b"
+        },
+        "a6d0f4a3-c7f1-4e78-b7b3-64409dc44f9d": {
+            "alias": "Back.RHX",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "EndLine",
+            "native_id": 86,
+            "uuid": "a6d0f4a3-c7f1-4e78-b7b3-64409dc44f9d"
+        },
+        "a73c7bf1-197b-41e2-91b2-443fd19b6bb3": {
+            "alias": "Front.N2X",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "EndLine",
+            "native_id": 7,
+            "uuid": "a73c7bf1-197b-41e2-91b2-443fd19b6bb3"
+        },
+        "ac3d8bbc-af88-4078-9914-37e7e824b343": {
+            "alias": "Back.N11X",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "EndLine",
+            "native_id": 79,
+            "uuid": "ac3d8bbc-af88-4078-9914-37e7e824b343"
+        },
+        "b2aa13d7-113d-461c-aa6a-7ff4c569c460": {
+            "alias": "LeftSleeve",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "Piece",
+            "native_id": 120,
+            "uuid": "b2aa13d7-113d-461c-aa6a-7ff4c569c460"
+        },
+        "b8def08e-1632-48cc-b57c-f1ee50257c13": {
+            "alias": "LeftSleeve.RHX",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "EndLine",
+            "native_id": 112,
+            "uuid": "b8def08e-1632-48cc-b57c-f1ee50257c13"
+        },
+        "b91c4e09-97ae-4f57-a59b-dfc4ffabf1a7": {
+            "alias": "LeftSleeve.O",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "EndLine",
+            "native_id": 110,
+            "uuid": "b91c4e09-97ae-4f57-a59b-dfc4ffabf1a7"
+        },
+        "ba45c233-9259-4766-a97d-ad2fa3938b55": {
+            "alias": "Front.N5X",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "EndLine",
+            "native_id": 13,
+            "uuid": "ba45c233-9259-4766-a97d-ad2fa3938b55"
+        },
+        "bc0d9015-693a-470f-9ef4-d52fc5fec830": {
+            "alias": "Back.O",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "EndLine",
+            "native_id": 56,
+            "uuid": "bc0d9015-693a-470f-9ef4-d52fc5fec830"
+        },
+        "bf6a8d83-8b98-45a6-b052-ac58d32d99cc": {
+            "alias": "Front",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "Piece",
+            "native_id": 55,
+            "uuid": "bf6a8d83-8b98-45a6-b052-ac58d32d99cc"
+        },
+        "c3f52fb5-a7d4-4dac-b3f4-93231d782acf": {
+            "alias": "Front.N3",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "EndLine",
+            "native_id": 10,
+            "uuid": "c3f52fb5-a7d4-4dac-b3f4-93231d782acf"
+        },
+        "c6335cf5-40be-4c0c-a817-290218dae337": {
+            "alias": "Back.N9",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "EndLine",
+            "native_id": 76,
+            "uuid": "c6335cf5-40be-4c0c-a817-290218dae337"
+        },
+        "c996b3b9-b681-452c-9854-cba91f2c873a": {
+            "alias": "Back.N0X",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "EndLine",
+            "native_id": 58,
+            "uuid": "c996b3b9-b681-452c-9854-cba91f2c873a"
+        },
+        "d0336b46-82cb-40a7-b672-7ce4df446879": {
+            "alias": "RightSleeve.LHX",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "EndLine",
+            "native_id": 125,
+            "uuid": "d0336b46-82cb-40a7-b672-7ce4df446879"
+        },
+        "d306d3b1-0ddd-4b59-b5a0-0871e0508715": {
+            "alias": "Back.N3X",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "EndLine",
+            "native_id": 63,
+            "uuid": "d306d3b1-0ddd-4b59-b5a0-0871e0508715"
+        },
+        "d8f4ea09-7cf8-4022-bc4b-936ae8f76787": {
+            "alias": "Front.N4",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "EndLine",
+            "native_id": 12,
+            "uuid": "d8f4ea09-7cf8-4022-bc4b-936ae8f76787"
+        },
+        "dcbee483-0e93-49fe-a240-c8e7b4e8a9d3": {
+            "alias": "Back.N7",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "EndLine",
+            "native_id": 72,
+            "uuid": "dcbee483-0e93-49fe-a240-c8e7b4e8a9d3"
+        },
+        "de113573-5313-4146-89e0-7a9a8d5ae52a": {
+            "alias": "Front.LH",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "EndLine",
+            "native_id": 34,
+            "uuid": "de113573-5313-4146-89e0-7a9a8d5ae52a"
+        },
+        "de93911b-5a65-4c5c-a663-1f92e7493971": {
+            "alias": "Front.N8X",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "EndLine",
+            "native_id": 19,
+            "uuid": "de93911b-5a65-4c5c-a663-1f92e7493971"
+        },
+        "e13629ca-dfd0-400a-83fa-3dddf8421014": {
+            "alias": "Front.N10",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "EndLine",
+            "native_id": 24,
+            "uuid": "e13629ca-dfd0-400a-83fa-3dddf8421014"
+        },
+        "e3f9e1f8-0ed6-4195-b5a6-7f819f10c310": {
+            "alias": "Back.N11",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "EndLine",
+            "native_id": 80,
+            "uuid": "e3f9e1f8-0ed6-4195-b5a6-7f819f10c310"
+        },
+        "e456746c-764d-4f76-9b84-6e8c15fe2b00": {
+            "alias": "Back.N5X",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "EndLine",
+            "native_id": 67,
+            "uuid": "e456746c-764d-4f76-9b84-6e8c15fe2b00"
+        },
+        "e4b50a18-82cd-4e9e-9c25-373d2d2eaf9b": {
+            "alias": "Front.N9X",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "EndLine",
+            "native_id": 21,
+            "uuid": "e4b50a18-82cd-4e9e-9c25-373d2d2eaf9b"
+        },
+        "edd07246-b842-4410-babf-eb1b43c7de90": {
+            "alias": "Back.N1X",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "EndLine",
+            "native_id": 59,
+            "uuid": "edd07246-b842-4410-babf-eb1b43c7de90"
+        },
+        "f22551b1-6b86-4539-89b3-ea1d238b5e87": {
+            "alias": "RightSleeve.RX",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "EndLine",
+            "native_id": 122,
+            "uuid": "f22551b1-6b86-4539-89b3-ea1d238b5e87"
+        },
+        "f2715649-1d82-4011-b63c-ef2c4ddf8d3b": {
+            "alias": "Back.N4",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "EndLine",
+            "native_id": 66,
+            "uuid": "f2715649-1d82-4011-b63c-ef2c4ddf8d3b"
+        },
+        "f4abf8b4-bf43-499c-856e-d1f67301ffed": {
+            "alias": "Front.N4X",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "EndLine",
+            "native_id": 11,
+            "uuid": "f4abf8b4-bf43-499c-856e-d1f67301ffed"
+        },
+        "f55b0a52-9042-46db-8640-01ff9450a5d1": {
+            "alias": "Back.RH",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "EndLine",
+            "native_id": 87,
+            "uuid": "f55b0a52-9042-46db-8640-01ff9450a5d1"
+        },
+        "fb1ef94e-790c-42b7-9f6e-09637642fe2c": {
+            "alias": "Back.N6X",
+            "deleted": false,
+            "domain": "pattern",
+            "kind": "EndLine",
+            "native_id": 69,
+            "uuid": "fb1ef94e-790c-42b7-9f6e-09637642fe2c"
+        }
+    },
+    "schema_version": "2.0"
+}
