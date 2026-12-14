@@ -134,6 +134,10 @@ def execute(
             opinion=doc.opinion or "",
             by=doc.modified_by,
         )
+    if action == "studio":
+        from cashmere_hub.studio import routes
+
+        return dict(routes(revision), next=base["next"])
     if action == "revision":
         return base
     if action == "capacity":

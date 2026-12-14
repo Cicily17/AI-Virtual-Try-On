@@ -3,7 +3,8 @@ const catalog=[
  {label:'燕麦圆领',src:'/goods',desc:'C01-V1 · M 码样版　衣长 62 cm　半胸宽 56 cm　袖长 48 cm'},
  {label:'雾蓝开衫',src:'/fit/catalog/image6.png',desc:'Xmax 示范款 · 雾蓝渐变开衫与浅色衬衣'},
  {label:'珍珠白衫',src:'/fit/catalog/image7.png',desc:'Xmax 示范款 · 高领系带衬衫'},
- {label:'可可大衣',src:'/fit/catalog/real_image4.png',desc:'Xmax 示范款 · 棕色外套配浅色内搭'}
+ {label:'可可大衣',src:'/fit/catalog/real_image4.png',desc:'Xmax 示范款 · 棕色外套配浅色内搭'},
+ {label:'岩灰半拉链',src:'/fit/catalog/graphite.svg',desc:'男装设计示意 · 立领与罗纹袖口，仅供试穿'}
 ]
 let current=0,room,config={},busy=false
 const label=$('#state'),status=$('#status'),clock=$('#clock'),local=$('#local'),remote=$('#remote'),badge=$('#badge')
@@ -14,26 +15,34 @@ function still(i){
  if(i===2){$('#film').src='/example';$('#film').play().catch(()=>{});post('play')}
  else $('#hero').src=i===0?'/model':catalog[current].src
  badge.textContent=['AI 模特展示 · C01','所选参考图','录制示例 · C01　左原片 / 右换装'][i]
+ $('#hero').classList.toggle('flat',i===1)
  select('#views',i)
 }
-$('#model').onclick=()=>{choose(0);still(0)}
+$('#model').onclick=()=>{group=0;choose(0);still(0)}
 $('#flat').onclick=()=>still(1)
 $('#play').onclick=()=>still(2)
+const collections=[[0,1,2,3],[4,1]]
+let group=0
 function rack(){
  const row=$('#rack')
- row.innerHTML=catalog.map((item,i)=>'<button aria-pressed="'+(i===current)+'" class="'+(i===current?'on':'')+'"><img alt="" src="'+item.src+'">'+item.label+'</button>').join('')+'<label class="upload"><b>＋</b>自选衣服<input type="file" accept="image/jpeg,image/png,image/webp" id="clip"></label>'
- row.querySelectorAll('button').forEach((el,i)=>el.onclick=()=>choose(i))
+ row.replaceChildren()
+ for(const i of collections[group]){
+  const item=catalog[i],btn=document.createElement('button')
+  btn.setAttribute('aria-pressed',i===current)
+  btn.classList.toggle('on',i===current)
+  btn.innerHTML='<img alt="" src="'+item.src+'">'+item.label
+  btn.onclick=()=>choose(i)
+  row.append(btn)
+ }
+ select('#collections',group)
  $('#styleName').textContent=catalog[current].label
  $('#caption').textContent=catalog[current].desc
- $('#clip').onchange=async e=>{
- const file=e.target.files[0]
- if(!file)return
- if(!/^image\/(png|jpeg|webp)$/.test(file.type)||file.size>10000000)return status.textContent='请选择 10 MB 以内的 JPG、PNG 或 WebP 服装图'
- try{const img=await createImageBitmap(file);img.close()}catch{return status.textContent='图片无法读取，请重新选择'}
- catalog.push({src:URL.createObjectURL(file),label:'我的衣服 '+(catalog.length-3),desc:'本次选择的服装图 · 实时试穿期间自动发送给 Xmax'})
- choose(catalog.length-1);row.scrollLeft=row.scrollWidth
- }
 }
+;[...$('#collections').children].forEach((b,j)=>b.onclick=()=>{
+ if(group===j)return
+ group=j;choose(collections[j][0])
+ if(!room&&!current)still(0)
+})
 function choose(i){
  if(current===i)return
  current=i;rack()
@@ -62,7 +71,7 @@ async function stop(reason='已关闭摄像头'){
  if(r.player){r.player.srcObject=null;r.player.remove()}
  r.stream?.getTracks().forEach(track=>track.stop())
  r.input?.videoTrack?.mediaStreamTrack?.stop()
- controls();still(1);text(reason,'正在释放会话…')
+ controls();still(current?1:0);text(reason,'正在释放会话…')
  try{await r.rt?.close()}catch{}
  const result=await end
  busy=false;controls()
@@ -75,11 +84,11 @@ function bindVideo(track,node){
 async function upload(r,i){
  if(i>0&&i<4)return 'https://cdn.22duck.cn/images/playground/clothx/clothx_'+catalog[i].src.split('/').pop()+'?v=32&presetVersion=20261030'
  if(!r.refs[i]){
- const img=await createImageBitmap(await (await fetch(catalog[i].src)).blob())
+ const img=new Image(); img.src=catalog[i].src; await img.decode()
  const canvas=document.createElement('canvas')
  const ratio=Math.min(1,1024/Math.max(img.width,img.height))
  canvas.width=img.width*ratio;canvas.height=img.height*ratio
- const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);img.close()
+ const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height)
  const data=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.93))
  if(room!==r)return
  r.refs[i]=(await r.storage.uploadImage({data,fileName:'garment-'+i+'.jpg',contentType:'image/jpeg'})).url
@@ -118,7 +127,7 @@ async function apply(r){
  const ref=await upload(r,i)
  if(room!==r)return
  if(i!==r.desired)continue
- const context=new sdk.RealtimeContext({referencePath:ref,prompt:'仅将视频中人物的上衣替换成参考图中的'+(i<4?catalog[i].label:'衣服')+'，还原参考图颜色、领型、材质和剪裁，保持脸部、发型、动作和背景不变。'})
+ const context=new sdk.RealtimeContext({referencePath:ref,prompt:'仅将视频中人物的上衣替换成参考图中的'+catalog[i].label+'，还原参考图颜色、领型、材质和剪裁，保持脸部、发型、动作和背景不变。'})
  // SDK 2.2 updates change_condition on an active generation; keep the same local stream.
  const stream=await r.rt.startGeneration({localStream:r.input,context})
  if(room!==r)return

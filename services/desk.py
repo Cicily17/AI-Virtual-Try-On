@@ -42,6 +42,8 @@ def dispatch(key, data):
         if key == "history":
             result = content.history()
             result["invalid"] = [p.name for p in (store.DATA / "inbox").glob("*.json")]
+        elif key == "terms":
+            result = content.track.plan(data["query"].strip()[:55])
         elif key == "study":
             result = content.study(**data)
         elif key == "detail":
@@ -50,7 +52,7 @@ def dispatch(key, data):
             result = analyze.analyze(ident)
         elif key == "choose":
             result = content.choose(ident, data["tag"], segments=data.get("segments"))
-        elif key in ("send", "pack", "sync", "save"):
+        elif key in ("send", "pack", "sync", "save", "finish"):
             result = production.update(
                 key,
                 ident,
@@ -86,6 +88,8 @@ def explain(exc):
 
 
 def execute(key, ident):
+    if key == "studio":
+        return JSONResponse(erp.call("studio", revision=erp.CFG["revision"]))
     if key == "overview":
         return JSONResponse(
             dict(m=store.metrics(), items=store.leads(), approvals=store.approvals())

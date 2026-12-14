@@ -63,7 +63,8 @@ ok(
 )
 ok(
     "样厂工作区和采购工作台",
-    len(frappe.get_doc("Workspace", "绒序样厂").shortcuts) == 11
+    # 十一个单据入口，加上工艺台页面和专家审核。
+    len(frappe.get_doc("Workspace", "绒序样厂").shortcuts) == 13
     and frappe.db.exists("Workspace", "采购工作台"),
 )
 q = "QUO-26-00001"

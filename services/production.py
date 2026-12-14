@@ -9,12 +9,32 @@ lock = Lock()
 
 def run(*args):
     return subprocess.check_output(
-        list(map(str, args)), text=True, timeout=150, stderr=subprocess.PIPE
+        list(map(str, args)), text=True, timeout=900, stderr=subprocess.PIPE
     ).strip()
 
 
 def folder(ep):
     return store.DATA / "episodes" / ep["id"] / str(ep["version"])
+
+
+def segments(script):
+    return {
+        f"S{i+1}-"
+        + ("开场" if i == 0 else "收尾" if i == len(script) - 1 else "讲解"): line
+        for i, line in enumerate(script)
+    }
+
+
+def direction(i, total):
+    if not i:
+        return "中近景固定，直视镜头，稍作停顿，轻轻点头。"
+    if i == total - 1:
+        return "目光回到镜头，语气放缓，镜头缓慢拉远。"
+    return (
+        "自然讲述，双手轻做示意，句末停顿。"
+        if i % 2
+        else "稍侧身，视线回到镜头，强调细节。"
+    )
 
 
 def compose(ep):
@@ -34,21 +54,32 @@ def compose(ep):
         "".join(ep["script"]),
     ]
     # 收尾画面跟着选题走：讲版型放三维样衣，讲工艺放平铺，其余放上身图。
-    still = c.ROOT / "demo/C01" / {
-        "版型": "C01-preview.png",
-        "工艺": "C01-jimeng.png",
-    }.get(ep.get("tag"), "C01-model.png")
+    still = (
+        c.ROOT
+        / "demo/C01"
+        / {
+            "版型": "C01-preview.png",
+            "工艺": "C01-jimeng.png",
+        }.get(ep.get("tag"), "C01-model.png")
+    )
     custom = root.parent / "xmax.mp4"
-    material = custom if custom.exists() else c.ROOT / "demo/xmax/result.webm"
-    for i, line in enumerate(ep["script"]):
-        name = ["S1-开场", "S2-收尾"][i]
+    material = custom if custom.exists() else c.ROOT / "demo/C01/C01-model.png"
+    shots = [
+        still,
+        c.ROOT / "demo/C01/C01-model.png",
+        c.ROOT / "demo/C01/C01-jimeng.png",
+        c.ROOT / "demo/C01/C01-preview.png",
+    ]
+    plates = ["织片", "套口", "缩绒", "整烫", "检验"]
+    if ep["tag"] == "工艺" or ep["script"][1:-1] == c.track.CRAFT[1:-1]:
+        run("node", c.ROOT / "services/craft.mjs", root / "broll")
+    timeline = []
+    for i, (name, line) in enumerate(segments(ep["script"]).items()):
         doc.extend(
             [
                 "## " + name,
                 line,
-                "固定机位，目视镜头自然讲述，轻微点头。"
-                if not i
-                else "缓慢拉远，自然收尾。",
+                direction(i, len(ep["script"])),
             ]
         )
         audio = root / "audio" / name
@@ -60,6 +91,10 @@ def compose(ep):
             "-y",
             "-i",
             audio.with_suffix(".aiff"),
+            "-af",
+            "silenceremove=start_periods=1:start_threshold=-48dB:start_silence=0.06,"
+            "areverse,silenceremove=start_periods=1:start_threshold=-48dB:start_silence=0.10,"
+            "areverse,highpass=f=65,loudnorm=I=-16:TP=-1.5:LRA=9,apad=pad_dur=0.18",
             "-ar",
             44100,
             "-ac",
@@ -84,10 +119,21 @@ def compose(ep):
         (root / "srt" / (name + ".srt")).write_text(
             f"1\n00:00:00,000 --> 00:00:{dur:06.3f}\n{line}\n".replace(".", ",", 1)
         )
+        shot = shots[(i - 1) % len(shots)] if i else material
+        if (root / "broll/织片.png").exists() and i:
+            found = [x for x in plates if x in line]
+            if len(found) == 1:
+                shot = root / "broll" / (found[0] + ".png")
+        timeline.append(dict(segment=name, seconds=dur, source=shot.name))
         src = (
-            ["-loop", 1, "-i", still]
-            if i
-            else ["-stream_loop", -1, "-i", material]
+            ["-stream_loop", -1, "-i", shot]
+            if shot == custom
+            else ["-loop", 1, "-framerate", 1, "-i", shot]
+        )
+        crop = (
+            "crop=iw:trunc(ih*.91/2)*2:0:ih-oh,"
+            if shot.name in ("C01-model.png", "C01-jimeng.png")
+            else ""
         )
         run(
             "ffmpeg",
@@ -102,7 +148,8 @@ def compose(ep):
             "-map",
             "1:a",
             "-vf",
-            "scale=832:1120:force_original_aspect_ratio=decrease,pad=832:1120:(ow-iw)/2:(oh-ih)/2:color=0x292821,setsar=1",
+            crop
+            + "scale=832:1120:force_original_aspect_ratio=decrease,pad=832:1120:(ow-iw)/2:(oh-ih)/2:color=0x18332e,setsar=1,fps=30",
             "-t",
             dur,
             "-r",
@@ -117,6 +164,7 @@ def compose(ep):
             "aac",
             root / "预览分段" / (name + ".mp4"),
         )
+    (root / "剪辑表.json").write_text(c.dump(timeline))
     (root / "文案与分镜.md").write_text("\n\n".join(doc))
     (root / "来源.json").write_text(
         c.dump(
@@ -128,46 +176,65 @@ def compose(ep):
             )
         )
     )
-    (root / "分段文案.json").write_text(
-        c.dump(dict(zip(["S1-开场", "S2-收尾"], ep["script"])))
-    )
+    (root / "分段文案.json").write_text(c.dump(segments(ep["script"])))
     for wav in (root / "audio").glob("S*.wav"):
         run("ffmpeg", "-loglevel", "error", "-y", "-i", wav, wav.with_suffix(".mp3"))
     py = os.getenv("ORDOS_COMPOSE_PY", c.ROOT / "var/voice-env/bin/python")
     with zipfile.ZipFile(skill) as z:
-        code = z.read(
-            next(n for n in z.namelist() if n.endswith("/scripts/compose.py"))
-        ).decode()
         sub = z.read(
             next(n for n in z.namelist() if n.endswith("/scripts/make_subtitles.py"))
         ).decode()
     subtitle = root / "make_subtitles.py"
     subtitle.write_text(sub.replace("去水印的视频", "预览分段"))
     run(py, subtitle, root)
-    adapter = root / "compose_preview.py"
-    adapter.write_text(
-        code.replace("去水印的视频", "预览分段").replace(
-            "x={W - 210}:y=54", "x=W-w-24:y=100"
+    return render(root, ep)
+
+
+def render(root, ep):
+    # Single video stream avoids a framesync stall with long looped PNG overlays.
+    target = root / "成片"
+    target.mkdir(exist_ok=True)
+    ass = root / "字幕.ass"
+    with ass.open("a") as f:
+        f.write(
+            "\n"
+            + r"Dialogue: 1,0:00:00.00,9:59:59.00,Main,,0,0,0,,{\an9\pos(805,36)\fs26\bord2}AI 生成 · 内部小样"
+            + "\n"
         )
+        f.write(
+            r"Dialogue: 1,0:00:00.10,0:00:03.40,Title,,0,0,0,,{\fad(300,500)\fs52}绒序  /  "
+            + erp.CFG["style_name"]
+            + "\n"
+        )
+    manifest = root / "镜头顺序.txt"
+    manifest.write_text(
+        "".join(f"file '预览分段/{n}.mp4'\n" for n in segments(ep["script"]))
     )
     run(
-        py,
-        adapter,
-        root,
-        "--title",
-        erp.CFG["style_name"],
-        "--sub",
-        erp.CFG["style"]
-        + "  /  "
-        + (
-            ep["tag"]
-            if ep.get("tag") in [a[0] for a in c.ANGLES]
-            else erp.CFG["colors"][0] + "色"
-        ),
-        "--brand",
-        "AI 生成 · 内部小样",
-        "--out",
-        "preview.mp4",
+        "ffmpeg",
+        "-nostdin",
+        "-y",
+        "-v",
+        "error",
+        "-f",
+        "concat",
+        "-safe",
+        "0",
+        "-i",
+        manifest,
+        "-vf",
+        f"subtitles='{ass}'",
+        "-c:v",
+        "libx264",
+        "-preset",
+        "veryfast",
+        "-crf",
+        "19",
+        "-c:a",
+        "aac",
+        "-movflags",
+        "+faststart",
+        target / "preview.mp4",
     )
     return root / "成片/preview.mp4"
 
@@ -192,10 +259,10 @@ def version_record(ep):
 def new_draft(ep, script, title, notes):
     if (
         not isinstance(script, list)
-        or len(script) != 2
+        or not 1 <= len(script) <= 32
         or any(not isinstance(x, str) or not 1 <= len(x.strip()) <= 95 for x in script)
     ):
-        raise ValueError("请填写两段口播，每段限 95 字")
+        raise ValueError("请填写 1 至 32 段口播，每段限 95 字")
     title = (title or ep["title"]).strip()
     if not 1 <= len(title) <= 60:
         raise ValueError("请输入 60 字以内的标题")
@@ -204,24 +271,14 @@ def new_draft(ep, script, title, notes):
     ep.update(
         script=script, title=title, notes=notes[:500], version=ep.get("version", 0) + 1
     )
-    for k in ("path", "digest", "kind"):
+    for k in ("path", "digest", "kind", "timeline"):
         ep.pop(k, None)
     root = folder(ep)
     root.mkdir(exist_ok=True, parents=True)
-    (root / "分段文案.json").write_text(
-        c.dump(dict(zip(["S1-开场", "S2-收尾"], script)))
-    )
+    (root / "分段文案.json").write_text(c.dump(segments(script)))
     (root / "动作描述.json").write_text(
         c.dump(
-            dict(
-                zip(
-                    ["S1-开场", "S2-收尾"],
-                    [
-                        "中近景固定，直视镜头，稍作停顿，轻轻点头。",
-                        "目光回到镜头，语气放缓，镜头缓慢拉远。",
-                    ],
-                )
-            )
+            {name: direction(i, len(script)) for i, name in enumerate(segments(script))}
         )
     )
     (root / "稿件.json").write_text(
@@ -261,8 +318,20 @@ def update(
                 ep.update(
                     path=str(path),
                     digest=hashlib.sha256(path.read_bytes()).hexdigest(),
-                    kind="本机配音小样",
+                    kind="本机配音小样 · 静音修剪 / 响度均衡",
+                    timeline=json.loads((folder(ep) / "剪辑表.json").read_text()),
                 )
+        elif action == "finish":
+            from .avatar_import import process_draft
+
+            if (
+                not ep.get("version")
+                or script != ep["script"]
+                or title != ep["title"]
+                or notes != ep["notes"]
+            ):
+                raise ValueError("请先保存当前稿件并准备对应的数字人分段")
+            process_draft(ep)
         elif action == "send":
             if stage not in ("脚本", "成片", "工艺"):
                 raise ValueError("请选择送审环节")
@@ -333,6 +402,8 @@ def update(
                 ]
             r = erp.call(
                 "expert",
+                # 审核单记在这条内容自己的款版上，封样时按款版核对。
+                revision=ep.get("revision") or erp.CFG["revision"],
                 request=dict(ticket=ticket, stage=stage, brief="\n".join(lines)),
             )
             reviews.append(dict(r, version=v))

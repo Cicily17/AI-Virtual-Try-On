@@ -20,3 +20,4 @@ for app in ai_guard ai_tasks smart_sched cashmere_hub; do
 done
 docker exec "$erp" bench --site "$site" clear-cache
 ../erpnext-lab/lab.sh run "$PWD/scenarios/cashmere_factory/reviews.py" "$site"
+../erpnext-lab/lab.sh run "$PWD/scenarios/cashmere_factory/studio.py" "$site"
