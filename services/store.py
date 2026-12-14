@@ -1,4 +1,5 @@
 from .erp import ROOT, CFG, STYLES, call, plan, matrix, asof, skus, style, clock, need_by as due
+from . import factories
 from pathlib import Path
 import sqlite3, os, uuid, json, csv, re, subprocess, datetime, threading, time
 from urllib.parse import urlsplit
@@ -13,9 +14,18 @@ create table if not exists leads(id text primary key,kind text,summary text,stat
 create table if not exists sales(channel text,order_id text,click text,paid integer,refund integer,primary key(channel,order_id));
 create table if not exists demand(id text primary key, counts text);
 create table if not exists approvals(id integer primary key autoincrement,action text,target text,note text,status text default '待批',result text,created text default current_timestamp);
-create table if not exists tryon(session text primary key,day text,points integer);"""
+create table if not exists tryon(session text primary key,day text,points integer);
+create table if not exists merchants(code text primary key,name text unique,styles text,created text default current_timestamp);"""
 # 只在表尾加列，旧进程按列名写入不受影响。
-COLUMNS = (("events", "source"), ("leads", "source"), ("leads", "need_by"), ("leads", "style"))
+COLUMNS = (
+    ("events", "source"),
+    ("leads", "source"),
+    ("leads", "need_by"),
+    ("leads", "style"),
+    ("events", "merchant"),
+    ("leads", "merchant"),
+    ("leads", "factory"),
+)
 ready = set()
 opening = threading.Lock()
 # 审批执行超过这么久仍未结束，视为进程中断，允许重新处理（ERP 调用自身 55 秒超时）。
@@ -58,6 +68,67 @@ def source(src):
     return src["ch"] + ("/" + ep if re.fullmatch("[a-f0-9]{12}", str(ep)) else "")
 
 
+def member(src):
+    """链接里的商户代号（/?m=<代号>）只认已入驻的，其余当作没有。"""
+    code = src.get("m") if isinstance(src, dict) else None
+    if not isinstance(code, str) or not re.fullmatch("[a-f0-9]{6}", code):
+        return None
+    with db() as c:
+        row = c.execute(
+            "select code,name,styles from merchants where code=?", (code,)
+        ).fetchone()
+    return dict(code=row[0], name=row[1], styles=json.loads(row[2])) if row else None
+
+
+def enroll(name, styles):
+    """商户入驻：只登记店名和选的款，货、素材和产能用产区的。同名再登记是改选款。"""
+    name = str(name or "").strip()
+    picked = [s["style"] for s in STYLES if s["style"] in (styles or [])]
+    if not 1 <= len(name) <= 20 or not picked:
+        raise ValueError("请填写 20 字以内的店名，并至少选一款")
+    with db() as c:
+        row = c.execute("select code from merchants where name=?", (name,)).fetchone()
+        code = row[0] if row else uuid.uuid4().hex[:6]
+        c.execute(
+            "insert into merchants(code,name,styles) values(?,?,?) on conflict(code) do update set styles=excluded.styles",
+            (code, name, json.dumps(picked)),
+        )
+    return dict(code=code, name=name, styles=picked)
+
+
+def merchants():
+    """入驻商户和各自名下的访问、试穿、询单数。"""
+    with db() as c:
+        rows = [
+            dict(code=code, name=name, styles=json.loads(picked), created=at)
+            for code, name, picked, at in c.execute(
+                "select code,name,styles,datetime(created,'+8 hours') from merchants order by rowid"
+            )
+        ]
+        for r in rows:
+            for kind in ("访问", "试穿完成"):
+                r[kind] = c.execute(
+                    "select count(*) from events where merchant=? and kind=?", (r["code"], kind)
+                ).fetchone()[0]
+            r["询单"] = c.execute(
+                "select count(*) from leads where merchant=?", (r["code"],)
+            ).fetchone()[0]
+    return rows
+
+
+def mine(code):
+    """一个商户名下的询单，给商户台看进度。"""
+    names = {f["id"]: f["name"] for f in factories.every()}
+    with db() as c:
+        return [
+            dict(id=i[:8], summary=text, status=status, factory=names.get(f or "", ""), source=src or "", created=at)
+            for i, text, status, f, src, at in c.execute(
+                "select id,summary,status,factory,source,datetime(created,'+8 hours') from leads where merchant=? order by rowid desc limit 25",
+                (str(code),),
+            )
+        ]
+
+
 def shop(channel):
     url = os.environ.get(
         {"抖音": "ORDOS_DOUYIN_URL", "微信小店": "ORDOS_WECHAT_URL"}[channel], ""
@@ -83,10 +154,11 @@ def event(kind, channel="试衣间", src=None):
     if kind not in ("访问", "回放", "试穿完成", "商品点击"):
         raise ValueError()
     ident = uuid.uuid4().hex
+    who = member(src)
     with db() as c:
         c.execute(
-            "insert into events(id,kind,channel,source) values(?,?,?,?)",
-            (ident, kind, channel, source(src)),
+            "insert into events(id,kind,channel,source,merchant) values(?,?,?,?,?)",
+            (ident, kind, channel, source(src), who["code"] if who else ""),
         )
     return ident
 
@@ -134,10 +206,11 @@ def inquiry(data):
         summary = "待版师复核，定制意向 " + name + note + other
     else:
         raise ValueError()
+    who = member(data.get("src"))
     with db() as c:
         c.execute(
-            "insert or ignore into leads(id,kind,summary,status,source,need_by,style) values(?,?,?,?,?,?,?)",
-            (ident, kind, summary, "待跟进", source(data.get("src")), need_by, own["style"]),
+            "insert or ignore into leads(id,kind,summary,status,source,need_by,style,merchant) values(?,?,?,?,?,?,?,?)",
+            (ident, kind, summary, "待跟进", source(data.get("src")), need_by, own["style"], who["code"] if who else ""),
         )
         if (
             c.execute("select summary from leads where id=?", (ident,)).fetchone()[0]
@@ -201,7 +274,50 @@ def quote(ident):
         result = {key: f.result() for key, f in futures.items()}
     if others:
         result["叠加"]["with"] = len(others)
+    # 产区里没有 ERP 的厂按产能表各估一遍，和 ERP 实算的放在一起比。
+    own = style(which)
+    tables = factories.tables(own["style"])
+    if tables:
+        with db() as c:
+            held = c.execute(
+                "select l.factory,l.style,d.counts from demand d join leads l on l.id=d.id where l.status='已分配' and l.id<>?",
+                (ident,),
+            ).fetchall()
+        result["工厂"] = []
+        for f in tables:
+            ahead = [(style(code or None), codes(raw)) for fid, code, raw in held if fid == f["id"]]
+            result["工厂"].append(
+                dict(
+                    id=f["id"],
+                    name=f["name"],
+                    demo=bool(f.get("demo")),
+                    普通=factories.estimate(f, own, mine, (), need_by, today(), ahead),
+                    加急=factories.estimate(f, own, mine, own["colors"], need_by, today(), ahead),
+                )
+            )
+        result["主厂"] = factories.main()["name"]
     return result
+
+
+def allot(ident, factory):
+    """把批发询单分给一家没有 ERP 的厂：只记分配，不写 ERP。接了 ERP 的厂走交销售和接单排产。"""
+    f = factories.get(factory)
+    if f.get("erp"):
+        raise ValueError("这家厂接了 ERP，请用「交给销售」或「接单排产」")
+    with db() as c:
+        row = c.execute("select kind,style,status from leads where id=?", (ident,)).fetchone()
+        if not row or row[0] != "批发":
+            raise ValueError("只有批发询单可以分配")
+        if (row[1] or STYLES[0]["style"]) not in f.get("styles", []):
+            raise ValueError("这家厂不做这一款")
+        if row[2] == "已接单":
+            raise ValueError("这张单已在 ERP 接单，不能再分给别的厂")
+        c.execute("update leads set status='已分配',factory=? where id=?", (f["id"], ident))
+    return {
+        "状态": "已分配",
+        "工厂": f["name"],
+        "说明": "这家厂没有接 ERP，只记分配；完工日是按产能表估的，排产由工厂自己执行",
+    }
 
 
 def review(ident, status):
@@ -216,14 +332,21 @@ def review(ident, status):
 
 
 def leads():
-    keys = ["id", "kind", "summary", "status", "created", "source", "need_by"]
+    keys = ["id", "kind", "summary", "status", "created", "source", "need_by", "factory", "merchant"]
     with db() as c:
-        return [
+        rows = [
             dict(zip(keys, r))
             for r in c.execute(
                 f"select {','.join(keys)} from leads order by rowid desc limit 25"
             )
         ]
+        shops = dict(c.execute("select code,name from merchants"))
+    # 工厂和商户存的是代号，给人看的时候换成名字。
+    plants = {f["id"]: f["name"] for f in factories.every()}
+    for r in rows:
+        r["factory"] = plants.get(r["factory"] or "", "")
+        r["merchant"] = shops.get(r["merchant"] or "", "")
+    return rows
 
 
 def handoff(ident):
@@ -281,7 +404,10 @@ def accept(ident):
         today=asof(),
     )
     with db() as c:
-        c.execute("update leads set status='已接单' where id=?", (ident,))
+        c.execute(
+            "update leads set status='已接单',factory=? where id=?",
+            (factories.main()["id"], ident),
+        )
     return dict(result, 方案="加急" if rush else "普通")
 
 
@@ -309,7 +435,7 @@ def propose(action, target="", note=""):
     return {
         "状态": "已排入人工待批，批准前不会执行",
         "审批号": ident,
-        "去处": "经营工作台 · 待批事项",
+        "去处": "组织者台（原经营工作台）· 待批事项",
     }
 
 
@@ -434,6 +560,7 @@ def metrics():
         return dict(
             款版=CFG["revision"],
             基准日=today(),
+            入驻商户=c.execute("select count(*) from merchants").fetchone()[0],
             事件次数=dict(c.execute("select kind,count(*) from events group by kind")),
             询单=dict(c.execute("select kind,count(*) from leads group by kind")),
             来源=origin,

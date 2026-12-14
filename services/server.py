@@ -96,13 +96,17 @@ async def api(req):
         if action == "catalog":
             keys = ("style", "style_name", "revision", "colors", "pictured", "sizes")
             # 衣柜里的本厂款、询单表的颜色尺码和默认交期都从款式配置来。
+            # 从商户链接（/?m=代号）进来的，只摆这个商户选的款。
+            who = store.member(data.get("src"))
+            own = [s for s in STYLES if not who or s["style"] in who["styles"]] or STYLES
             return JSONResponse(
                 dict(
                     {k: CFG[k] for k in keys},
                     need_by=need_by(),
+                    merchant=who["name"] if who else "",
                     styles=[
                         {k: s.get(k) for k in keys + ("group", "image", "desc", "demo")}
-                        for s in STYLES
+                        for s in own
                     ],
                 )
             )

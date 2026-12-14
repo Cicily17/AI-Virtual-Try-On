@@ -2,7 +2,7 @@ from starlette.applications import Starlette
 from starlette.responses import FileResponse, JSONResponse, Response
 from starlette.routing import Route
 from starlette.middleware.trustedhost import TrustedHostMiddleware
-from . import store, erp, content, production, analyze
+from . import store, erp, content, production, analyze, materials, factories
 import os, json, subprocess, uvicorn
 
 
@@ -42,6 +42,17 @@ def dispatch(key, data):
         if key == "history":
             result = content.history()
             result["invalid"] = [p.name for p in (store.DATA / "inbox").glob("*.json")]
+            # 商户台要用的：入驻商户、可选的款、试衣间的对外地址。
+            host = os.getenv("ORDOS_PUBLIC_HOST", "")
+            result.update(
+                merchants=store.merchants(),
+                styles=[{k: s[k] for k in ("style", "style_name")} for s in erp.STYLES],
+                room="https://" + host if host else "http://127.0.0.1:" + os.getenv("ORDOS_PORT", "18765"),
+            )
+        elif key == "enroll":
+            result = store.enroll(data.get("name"), data.get("styles"))
+        elif key == "mine":
+            result = store.mine(ident)
         elif key == "terms":
             result = content.track.plan(data["query"].strip()[:55])
         elif key == "study":
@@ -62,11 +73,18 @@ def dispatch(key, data):
                 data.get("title"),
                 data.get("expected"),
             )
+        elif key == "materials":
+            own = erp.style()
+            result = dict(
+                revision=own["revision"],
+                style_name=own["style_name"],
+                rows=materials.library(),
+            )
         elif key == "feedback":
             content.init()
             result = {"count": content.feedback(data["rows"])}
         else:
-            return execute(key, ident)
+            return execute(key, ident, data)
         return JSONResponse(result)
     except Exception as exc:
         return JSONResponse(dict(error=explain(exc)), status_code=400)
@@ -89,12 +107,30 @@ def explain(exc):
     return "未完成，请检查服务与输入（可运行 python -m services.preflight 自检）"
 
 
-def execute(key, ident):
+def execute(key, ident, data=None):
+    if key == "reviews":
+        # 审核队列只读：通过和退回由专家在 ERP 里做。
+        titles = {e["id"]: e["title"] for e in content.history()["episodes"]}
+        return JSONResponse(
+            [
+                dict(t, title=titles.get(t["ticket"].split("-")[1], ""))
+                for t in erp.call("tickets", role="review")
+                if not t["test"]
+            ][-30:]
+        )
+    if key == "allot":
+        return JSONResponse(store.allot(ident, (data or {}).get("factory")))
     if key == "studio":
         return JSONResponse(erp.call("studio", revision=erp.CFG["revision"]))
     if key == "overview":
         return JSONResponse(
-            dict(m=store.metrics(), items=store.leads(), approvals=store.approvals())
+            dict(
+                m=store.metrics(),
+                items=store.leads(),
+                approvals=store.approvals(),
+                merchants=store.merchants(),
+                plants=[factories.label(f) + ("　ERP 实算" if f.get("erp") else "　按表估算") for f in factories.every()],
+            )
         )
     if key in ("approve", "reject"):
         return JSONResponse(store.decide(int(ident), key == "approve"))

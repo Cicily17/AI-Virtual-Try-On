@@ -97,6 +97,16 @@ frappe.ui.form.on('Ordos Review', {
    const box=$('<div class="ordos-evidence"></div>').prependTo(field);
    const url=(frm.doc.brief||'').match(/^http:\/\/127\.0\.0\.1:18766\/draft\/[a-f0-9]{12}\/\d+$/m);
    if(url) $('<video controls playsinline preload="metadata" style="max-height:390px;max-width:100%"></video>').attr('src',url[0]).appendTo(box);
+   // 送审单里一句一段：S1　原句，下一行是〔素材编号〕和这条素材写了什么。排成表给专家逐句对。
+   const lines=[...(frm.doc.brief||'').matchAll(/^(S\d+)　(.*)\n　　〔([^〕\n]*)〕(.*)$/mg)];
+   if(lines.length){
+     const table=$('<table class="table table-bordered" style="font-size:13px"><thead><tr><th style="width:3.5em">句</th><th>口播原句</th><th style="width:8em">素材编号</th><th>这条素材写了什么</th></tr></thead><tbody></tbody></table>').appendTo(box);
+     for(const [,n,text,ids,fact] of lines){
+       const weak=ids==='过渡'||ids==='原片选段'||fact.includes('演示占位');
+       $('<tr>').css('background',weak?'#fff6e0':'').append($('<td>').text(n),$('<td>').text(text),$('<td>').text(ids),$('<td>').text(fact)).appendTo(table.find('tbody'));
+     }
+     $('<p class="text-muted small">逐句核对：左边的说法要能在右边的素材里找到。浅黄色是过渡句、他人原片或演示占位，重点看。</p>').appendTo(box);
+   }
    if(frm.doc.stage==='工艺') frm.add_custom_button('查看款版',()=>frappe.set_route('Form','Cashmere Revision',frm.doc.revision));
    if(!pending||!frappe.user.has_role('Ordos Expert')||frm.doc.owner===frappe.session.user)return;
    frm.set_intro('填写意见后选择通过或退回。退回时请注明需要补拍或核对的内容。','blue');

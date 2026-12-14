@@ -1,5 +1,5 @@
 """在本机生成带标识的小样，保留每轮分镜、配音和审核依据。"""
-from . import content as c, store, erp
+from . import content as c, store, erp, materials
 from pathlib import Path
 from threading import Lock
 import os, subprocess, json, zipfile, hashlib
@@ -20,7 +20,7 @@ def folder(ep):
 def segments(script):
     return {
         f"S{i+1}-"
-        + ("开场" if i == 0 else "收尾" if i == len(script) - 1 else "讲解"): line
+        + ("开场" if i == 0 else "收尾" if i == len(script) - 1 else "讲解"): materials.spoken(line)
         for i, line in enumerate(script)
     }
 
@@ -51,7 +51,7 @@ def compose(ep):
         "# " + ep["title"],
         ep["revision"] + " · 内部样片",
         ep["notes"],
-        "".join(ep["script"]),
+        "".join(map(materials.spoken, ep["script"])),
     ]
     # 收尾画面跟着选题走：讲版型放三维样衣，讲工艺放平铺，其余放上身图。
     still = (
@@ -71,7 +71,7 @@ def compose(ep):
         c.ROOT / "demo/C01/C01-preview.png",
     ]
     plates = ["织片", "套口", "缩绒", "整烫", "检验"]
-    if ep["tag"] == "工艺" or ep["script"][1:-1] == c.track.CRAFT[1:-1]:
+    if ep["tag"] in ("工艺", "素材") or ep["script"][1:-1] == c.track.CRAFT[1:-1]:
         run("node", c.ROOT / "services/craft.mjs", root / "broll")
     timeline = []
     for i, (name, line) in enumerate(segments(ep["script"]).items()):
@@ -260,9 +260,14 @@ def new_draft(ep, script, title, notes):
     if (
         not isinstance(script, list)
         or not 1 <= len(script) <= 32
-        or any(not isinstance(x, str) or not 1 <= len(x.strip()) <= 95 for x in script)
+        or any(
+            not isinstance(x, str)
+            or not 1 <= len(materials.spoken(x)) <= 95
+            or len(x) > 140
+            for x in script
+        )
     ):
-        raise ValueError("请填写 1 至 32 段口播，每段限 95 字")
+        raise ValueError("请填写 1 至 32 段口播，每段限 95 字（句尾的素材编号不计）")
     title = (title or ep["title"]).strip()
     if not 1 <= len(title) <= 60:
         raise ValueError("请输入 60 字以内的标题")
@@ -365,8 +370,26 @@ def update(
             ):
                 raise ValueError("请先完成本版脚本审核")
             ticket = f"RV-{ident}-{v}-" + {"脚本": "S", "成片": "V", "工艺": "P"}[stage]
+            # 每句口播都要有依据：素材编号、过渡句，或逐字引用的原片选段。缺了不送审。
+            rows = materials.basis(
+                ep["script"],
+                ep.get("excerpts") or [],
+                materials.code_of(ep.get("revision")),
+            )
             source = c.detail(ep["study"])
-            lines = [ep["title"], *ep["script"], ep["notes"], "依据"] + [
+            # 审核单上一句一段：上面是口播原句，下面是它的素材编号和这条素材写了什么，专家逐句对。
+            lines = [ep["title"], "口播逐句与依据（〔〕里是素材编号）"]
+            for r in rows:
+                lines += [
+                    f'S{r["n"]}　{" ".join(r["text"].split())}',
+                    f'　　〔{"、".join(r["ids"])}〕' + "；".join(r["facts"]),
+                ]
+            loose = [f'S{r["n"]}' for r in rows if r["demo"]]
+            if loose:
+                lines.append(
+                    "注意：" + "、".join(loose) + " 引用的素材是演示占位，没有原件，补件前不能对外发布。"
+                )
+            lines += ["备注　" + ep["notes"], "调研依据"] + [
                 x["title"] + " " + x["url"]
                 for x in source["evidence"]
                 if x["ref"] in ep["refs"]

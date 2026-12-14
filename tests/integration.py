@@ -2,7 +2,7 @@ import asyncio, json, os, sys, tempfile, zipfile
 from pathlib import Path
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
-from services import store, erp
+from services import store, erp, content, production, materials
 
 # 排期断言按固定基准日复测；平时不设 ORDOS_ASOF 时以 ERP 当天为准。
 os.environ["ORDOS_ASOF"] = "2026-12-12"
@@ -201,6 +201,89 @@ async def test():
             check("已处理的审批不能再批", True)
         else:
             raise AssertionError("重复审批未拦截")
+        # 素材起稿与逐句依据。送审那一步换成假的，只看送审单内容，不往 ERP 写审核单。
+        content.init()
+        batch = content.study("羊绒工艺", channels=["抖音"])
+        ep = content.choose(batch["id"], "素材")
+        check(
+            "素材起稿每句带编号，数字取自 ERP",
+            all(materials.split(x)[1] for x in ep["script"])
+            and "每件30分钟" in ep["script"][2],
+        )
+        sent, real = {}, erp.call
+
+        def fake(action, role=None, **kw):
+            if action != "expert":
+                return real(action, role, **kw)
+            sent.update(kw["request"])
+            return dict(ticket=sent["ticket"], todo="T", stage=sent["stage"], state="待专家审核", opinion="", by="")
+
+        erp.call = fake
+        try:
+            production.update("send", ep["id"], ep["script"], ep["notes"], "脚本", ep["title"])
+            check(
+                "送审单逐句列出依据",
+                "口播逐句与依据" in sent["brief"]
+                and "S3　第一步，织片。" in sent["brief"]
+                and "　　〔织片〕织片：标准工时 30 分/件" in sent["brief"],
+            )
+            other_ep = content.choose(batch["id"], "素材")
+            claim = other_ep["script"][:-1] + ["这件衣服是百分之百山羊绒。"]
+            try:
+                production.update("send", other_ep["id"], claim, other_ep["notes"], "脚本", other_ep["title"])
+            except ValueError as exc:
+                check("没标依据的句子不能送审", "第 9 段" in str(exc))
+            else:
+                raise AssertionError("没标依据也送审了")
+            claim[-1] += "〔质检-01〕"
+            production.update("send", other_ep["id"], claim, other_ep["notes"], "脚本", other_ep["title"])
+            check(
+                "引用演示占位素材时送审单会标出",
+                "S9 引用的素材是演示占位" in sent["brief"],
+            )
+        finally:
+            erp.call = real
+        # 商户入驻与归属
+        keeper = store.enroll("回归商户", ["C01", "C99"])
+        check(
+            "商户入驻只留有效的款，同名不重复登记",
+            keeper["styles"] == ["C01"]
+            and store.enroll("回归商户", ["C01", "C02"])["code"] == keeper["code"],
+        )
+        store.event("访问", src={"m": keeper["code"]})
+        store.event("访问", src={"m": "zzzzzz"})
+        store.inquiry(dict(row, id="9" * 32, need_by="2026-12-26", src={"m": keeper["code"]}, counts=[40, 80, 40, 20, 40, 20]))
+        mine = store.merchants()[0]
+        check(
+            "商户链接带来的访问和询单记在商户名下",
+            (mine["访问"], mine["询单"]) == (1, 1)
+            and store.leads()[0]["merchant"] == "回归商户"
+            and len(store.mine(keeper["code"])) == 1,
+        )
+        # 没有 ERP 的厂按产能表估算，和 ERP 实算并排；分出去的单占那家厂的产能和纱
+        plants = {f["id"]: f for f in store.quote("9" * 32)["工厂"]}
+        check(
+            "没有 ERP 的厂按产能表估算",
+            plants["F2"]["普通"]["finish"] == "2026-12-26"
+            and plants["F2"]["普通"]["on_time"] is True
+            and plants["F2"]["普通"]["kg"] == {}
+            and plants["F3"]["普通"]["on_time"] is False
+            and plants["F2"]["普通"]["cost"]["material"] == 64800,
+        )
+        store.allot("9" * 32, "F2")
+        lead = store.leads()[0]
+        check("分给按表估算的厂只记分配", lead["status"] == "已分配" and "东胜" in lead["factory"])
+        later = {f["id"]: f for f in store.quote(due["id"])["工厂"]}["F2"]["普通"]
+        check(
+            "已分出去的单排在前面并先占用纱",
+            later["finish"] > "2026-12-26" and later["kg"] == {"燕麦": 10.0, "灰": 15.0},
+        )
+        try:
+            store.allot(due["id"], "F1")
+        except ValueError:
+            check("接了 ERP 的厂不走分配", True)
+        else:
+            raise AssertionError("ERP 工厂被直接分配")
         left = store.tryon_left()[0]
         store.tryon_log("s1", 60)
         store.tryon_log("s1", 12)

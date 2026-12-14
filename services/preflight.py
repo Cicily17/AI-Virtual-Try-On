@@ -79,7 +79,7 @@ def main():
     check("媒体比赛库", (ROOT / "var/research/workbench.db").is_file(), "没有就只剩历史素材线索", need=False)
     print("三　服务")
     check("试衣间 18765", listening(int(os.getenv("ORDOS_PORT", "18765"))), "./services/start.sh", need=False)
-    check("经营工作台 18766", listening(int(os.getenv("ORDOS_DESK_PORT", "18766"))), "./services/start.sh", need=False)
+    check("组织者台与商户台 18766", listening(int(os.getenv("ORDOS_DESK_PORT", "18766"))), "./services/start.sh", need=False)
     check("Mira 4970", listening(4970), "需要 AI 问答时再开", need=False)
     print("四　ERP")
     try:

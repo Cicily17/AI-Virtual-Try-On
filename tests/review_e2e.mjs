@@ -16,7 +16,11 @@ const click=async name=>page.getByRole('button',{name,exact:true}).first().click
 await page.locator('#go').waitFor()
 await page.locator('#q').fill('通勤保暖')
 await page.locator('#go').click()
+// 原句默认不勾选：第一次点会展开选段，勾三句再采用。
 await click('采用选中原句')
+const card=page.locator('article',{has:page.locator('.seg')}).first()
+for(const i of [0,1,2])await card.locator('.seg input').nth(i).check()
+await card.getByRole('button',{name:'采用选中原句'}).click()
 await page.locator('#title').fill(marker+'通勤羊绒')
 const submitted=async stage=>{
  const promise=page.waitForResponse(r=>r.url().endsWith('/api/send'))
@@ -39,6 +43,7 @@ try:
     d=frappe.get_doc("Ordos Review",${JSON.stringify(ticket)})
     assert d.brief.startswith("${marker}") and d.workflow_state=="待专家审核"
     if d.ticket.endswith("-2-S"):assert "补充来源" in d.brief
+    assert "口播逐句与依据" in d.brief
     if d.stage=="成片":assert "/draft/" in d.brief
     if d.stage=="工艺":assert "620" in d.brief
     task=frappe.db.get_value("ToDo",{"reference_type":"Ordos Review","reference_name":d.name,"allocated_to":frappe.session.user},"name")
@@ -61,7 +66,7 @@ finally:
 }
 await decide(await submitted('脚本'),'退回修改','测试退回，请补充来源')
 await page.locator('.warning').waitFor()
-await page.locator('textarea').last().fill('测试已补充来源与时间码')
+await page.locator('textarea').last().fill('测试已补充来源与时间码〔过渡〕')
 await click('另存新版')
 await page.getByText(/第 2 版　·/).first().waitFor()
 await decide(await submitted('脚本'),'审核通过','测试复审，来源已补')

@@ -19,6 +19,9 @@ case "${1:-}" in
     # 回到存档时的状态：封样、销售订单、工单、审核结论都退回去。会重启 ERP 网页进程。
     "$lab" snapshot restore "$name" "$site"
     [ -f "$store/pre-demo.db" ] && cp "$store/pre-demo.db" "$store/shop.db"
+    # 存档可能早于后来加的表和列（商户、分配的工厂）：用新进程打开一次补齐，运行中的服务不用重启。
+    ORDOS_DATA="$store" python3 -B -c 'from services import store
+with store.db(): pass'
     python3 -B scenarios/cashmere_factory/run.py --roll
     echo "已还原到存档"
     ;;

@@ -21,7 +21,8 @@ server=$!
 for port in "$ORDOS_PORT" "$ORDOS_DESK_PORT"; do
   curl --retry 6 --retry-delay 1 --retry-connrefused -sf "http://127.0.0.1:$port/" >/dev/null
 done
-python3 -B -c 'from services.store import inquiry;inquiry(dict(id="c01a"*8,note="模拟 RFQ-01",kind="批发",counts=[40,80,40,20,40,20]))'
+# 一张模拟询单，加一个入驻商户：试衣间从商户链接进，组织者台按商户分开数。
+export ORDOS_TEST_MERCHANT="$(python3 -B -c 'from services.store import inquiry,enroll;inquiry(dict(id="c01a"*8,note="模拟 RFQ-01",kind="批发",counts=[40,80,40,20,40,20]));print(enroll("回归商户",["C01","C02"])["code"])')"
 node tests/shop.mjs
 node tests/desk.mjs
 node tests/studio.mjs

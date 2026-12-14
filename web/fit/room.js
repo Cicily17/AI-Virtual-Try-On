@@ -122,7 +122,7 @@ function ready(r,i){
  if(room!==r)return
  r.shown=i;r.waiting=false;clearTimeout(r.watchdog)
  local.className='mini';remote.hidden=false;$('#compare').hidden=false
- badge.textContent='AI 实时 · 已选'+catalog[i].label
+ badge.textContent='AI 实时 · 仅供看款 · '+catalog[i].label
  $('#dot').className='green'
  text('试穿中 · '+catalog[i].label,'点选其他款式可直接换装，按住画面左下角对照原画。')
  if(r.desired!==i)queueMicrotask(()=>apply(r))
@@ -156,7 +156,7 @@ async function apply(r){
  check()
  }else{
  if(r.ai.track!==stream.videoTrack)r.ai.track=stream.videoTrack
- r.shown=i;badge.textContent='AI 实时 · 已选'+catalog[i].label
+ r.shown=i;badge.textContent='AI 实时 · 仅供看款 · '+catalog[i].label
  text('已选 · '+catalog[i].label,'新款已提交，画面更新需要几秒。按住左下角可看原画。')
  }
  }
@@ -221,11 +221,17 @@ function originalView(){
 compare.onpointerdown=e=>{compare.setPointerCapture(e.pointerId);originalView()}
 compare.onkeydown=e=>{if(e.code==='Space'||e.code==='Enter'){e.preventDefault();originalView()}}
 compare.onkeyup=compare.onblur=()=>compare.onlostpointercapture()
-compare.onlostpointercapture=()=>{if(room?.ai){local.className='mini';badge.textContent='AI 实时 · 已选'+catalog[room.shown].label}}
+compare.onlostpointercapture=()=>{if(room?.ai){local.className='mini';badge.textContent='AI 实时 · 仅供看款 · '+catalog[room.shown].label}}
 window.addEventListener('pagehide',()=>stop())
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop('页面离开，已关闭试穿')})
 rack()
-post('catalog').then(x=>{if(x.styles?.length&&!room)wardrobe(x.styles)}).catch(()=>{})
+post('catalog').then(x=>{
+ if(x.merchant)$('#brand').textContent=x.merchant+'　 /　 绒都商户'
+ if(!x.styles?.length||room)return
+ wardrobe(x.styles)
+ // 商户没选主款时，首屏不摆主款模特图，直接看他选的第一款。
+ if(x.styles[0].style!==x.style)still(1)
+}).catch(()=>{})
 post('start').then(x=>{
  config=x;controls()
  text(x.live?'可以开始试穿':'Xmax 暂未连接',x.live?'首次出画实测约 20 秒。本轮最多 '+x.seconds+' 秒，临时额度 '+x.points+' 积分。切到后台自动关闭。':'可预览镜头或查看录制示例。')

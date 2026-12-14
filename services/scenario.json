@@ -13,6 +13,26 @@
     "yarn_per_kg": 1100,
     "rates": {"织片": 45, "套口": 40, "缩绒": 36, "整烫": 36, "检验": 30}
   },
+  "factories_note": "第一家接了 ERP，照旧在 ERP 里实算。其余是没有 ERP 的厂，只填这张产能表，结果标「按表估算」。demo 为 true 的数字是编的，拿到真厂数据后替换。",
+  "factories": [
+    {"id": "F1", "name": "青川羊绒样厂（虚构）", "erp": true},
+    {
+      "id": "F2", "name": "东胜小厂（虚构）", "demo": true, "styles": ["C01", "C03"],
+      "day_minutes": 480,
+      "stations": {"织片": 3, "套口": 2, "缩绒": 1, "整烫": 1, "检验": 1},
+      "yarn_kg": {"燕麦": 70, "灰": 25, "驼色": 12},
+      "yarn_days": 6, "rush_days": 3, "yarn_per_kg": 1080,
+      "rates": {"织片": 40, "套口": 36, "缩绒": 32, "整烫": 32, "检验": 28}
+    },
+    {
+      "id": "F3", "name": "罕台作坊（虚构）", "demo": true, "styles": ["C01"],
+      "day_minutes": 540,
+      "stations": {"织片": 2, "套口": 1, "缩绒": 1, "整烫": 1, "检验": 1},
+      "yarn_kg": {"燕麦": 8, "灰": 0},
+      "yarn_days": 7, "rush_days": 3, "yarn_per_kg": 1120,
+      "rates": {"织片": 34, "套口": 30, "缩绒": 28, "整烫": 28, "检验": 24}
+    }
+  ],
   "styles": [
     {
       "style": "C01",
@@ -26,6 +46,7 @@
       "pictured": ["燕麦"],
       "sizes": ["S", "M", "L"],
       "grams": {"S": 230, "M": 250, "L": 270},
+      "minutes": {"织片": 30, "套口": 10, "缩绒": 3, "整烫": 4, "检验": 2},
       "price": 480,
       "quotation": "QUO-26-00001",
       "measure": {"size": "M", "length": 620, "width": 560, "sleeve": 480, "top": 400}
