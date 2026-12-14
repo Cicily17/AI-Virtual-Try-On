@@ -123,6 +123,35 @@ async def test():
         check("重复询价去重", len(store.leads()) == 1)
         plan = store.quote(row["id"])
         check("不同数量从 ERP 重新算料", plan["普通"]["kg"] == {"C01-纱-燕麦": 50})
+        cost = plan["普通"]["cost"]
+        check(
+            "试算给出材料、工费和毛利",
+            cost["material"] == 82500
+            and cost["labor"] > 0
+            and cost["margin"] == round(plan["普通"]["amount"] - cost["total"], 2),
+        )
+        other = dict(
+            id="d" * 32, kind="批发", counts=[0, 30, 0], note="验收样例", code="C02"
+        )
+        store.inquiry(other)
+        second = store.quote(other["id"])
+        check(
+            "第二个本厂款按自己的用纱和报价模板试算",
+            list(second["普通"]["orders"]) == ["C02-岩灰-L-V1"]
+            and second["普通"]["amount"] == 30 * 680
+            and "C02 岩灰半拉链" in store.leads()[0]["summary"]
+            and "叠加" not in second,
+        )
+        # 接单会写 ERP：隔离数据目录下必须被拦住，连报价草稿都不建。
+        os.environ["ORDOS_DATA"] = temp
+        try:
+            store.accept(other["id"])
+        except ValueError:
+            check("隔离数据目录不向 ERP 接单", True)
+        else:
+            raise AssertionError("测试目录写了 ERP")
+        finally:
+            del os.environ["ORDOS_DATA"]
         check(
             "单色询单也能试算加急，未填交期不下结论",
             plan["加急"]["finish"] < plan["普通"]["finish"]

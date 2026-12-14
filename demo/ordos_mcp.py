@@ -39,7 +39,7 @@ def preview_capacity(rfq: str, expedited: bool = False) -> dict:
     """RFQ-01 补货，RFQ-02 大宗，都按 ERP 当前台账试算。加急假设采购从5天缩至2天。仅模拟完工，未含运输、打样。"""
     if rfq not in erp.CFG["rfq"]:
         raise ValueError("未知询单")
-    need_by = erp.CFG["need_by"]
+    need_by = erp.need_by()
     row = erp.plan(
         erp.CFG["rfq"][rfq], erp.CFG["colors"] if expedited else (), need_by
     )

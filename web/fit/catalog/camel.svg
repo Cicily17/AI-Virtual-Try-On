@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="1024" viewBox="0 0 960 1024">
+<defs>
+<linearGradient id="body"><stop stop-color="#a9825a"/><stop offset=".1" stop-color="#c39a6d"/><stop offset=".45" stop-color="#cfa87b"/><stop offset=".8" stop-color="#c29a6e"/><stop offset="1" stop-color="#a17b55"/></linearGradient>
+<linearGradient id="sleeve"><stop stop-color="#b58c62"/><stop offset=".45" stop-color="#c9a174"/><stop offset=".85" stop-color="#a88059"/><stop offset="1" stop-color="#b88f65"/></linearGradient>
+<pattern id="rib" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#b88e63"/><path d="M1 0v8" stroke="#96704b" stroke-width="2"/><path d="M4 0v8" stroke="#dcb98f"/></pattern>
+<pattern id="knit" width="5" height="7" patternUnits="userSpaceOnUse"><path d="M0 0l2.5 6L5 0" stroke="#fff" stroke-opacity=".16" fill="none"/></pattern>
+<g id="arm"><path d="M270 150Q220 166 196 280L70 800 190 836 290 470Z" fill="url(#sleeve)"/><path d="M70 796l120 36-20 70-112-33Z" fill="url(#rib)"/><path d="M84 750l76 44-80-22M176 470l76-90-20-30" fill="#6d4f31" opacity=".14"/></g>
+<path id="main" d="M372 96L270 150Q232 262 262 440L250 842Q480 866 710 842L698 440Q728 262 690 150L588 96L480 430Z"/>
+</defs>
+<rect width="960" height="1024" fill="#fff"/><use href="#arm"/><use href="#arm" transform="translate(960) scale(-1 1)"/>
+<use href="#main" fill="url(#body)"/><use href="#main" fill="url(#knit)"/>
+<path d="M250 842Q480 862 710 842L707 916Q470 930 253 916Z" fill="url(#rib)"/>
+<path d="M372 96L480 430 458 452 340 112Z" fill="url(#rib)"/><path d="M588 96L480 430 502 452 620 112Z" fill="url(#rib)"/>
+<path d="M458 452L462 912 498 912 502 452 480 430Z" fill="url(#rib)"/>
+<g fill="#6f5236"><circle cx="480" cy="500" r="9"/><circle cx="480" cy="600" r="9"/><circle cx="480" cy="700" r="9"/><circle cx="480" cy="800" r="9"/><circle cx="480" cy="886" r="9"/></g>
+<g fill="#e9d2b3"><circle cx="477" cy="497" r="2"/><circle cx="477" cy="597" r="2"/><circle cx="477" cy="697" r="2"/><circle cx="477" cy="797" r="2"/><circle cx="477" cy="883" r="2"/></g>
+<path d="M300 640h110v70h-110zM550 640h110v70h-110z" fill="none" stroke="#8f6a45" stroke-width="5"/><path d="M300 640h110v14h-110zM550 640h110v14h-110z" fill="url(#rib)"/>
+</svg>

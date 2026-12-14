@@ -83,7 +83,9 @@ def explain(exc):
     if isinstance(exc, subprocess.CalledProcessError):
         return "本机工具执行失败：" + str(exc.cmd[0] if isinstance(exc.cmd, list) else exc.cmd)
     if isinstance(exc, RuntimeError):
-        return "ERP 未完成：" + str(exc)[:200]
+        # 去掉异常类名，只留 ERP 给人看的那句话。
+        text = str(exc).split("Error: ", 1)[-1] if "Error: " in str(exc) else str(exc)
+        return "ERP 未完成：" + text[:200]
     return "未完成，请检查服务与输入（可运行 python -m services.preflight 自检）"
 
 
@@ -104,6 +106,8 @@ def execute(key, ident):
         return JSONResponse(store.quote(ident))
     if key == "assign":
         return JSONResponse(store.handoff(ident))
+    if key == "accept":
+        return JSONResponse(store.accept(ident))
     if key == "done":
         return JSONResponse(store.review(ident, "已处理"))
     return Response(status_code=404)

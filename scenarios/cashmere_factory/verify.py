@@ -98,12 +98,13 @@ blocked("旧报价不能套新版本", "款版不符", lambda: preview(q, v2.nam
 data = api.load()
 ok(
     "库存与在途",
-    data["库存"] == {oat: 20, grey: 15}
+    {k: v for k, v in data["库存"].items() if k.startswith("C01-")} == {oat: 20, grey: 15}
     and data["在途"] == {oat: [(po, 5, "2026-12-14")]},
 )
 ok(
     "六份生效 BOM 含工序",
-    len(data["清单"]) == 6 and all(len(b["工序"]) == 5 for b in data["清单"].values()),
+    len([k for k in data["清单"] if k.startswith("C01-")]) == 6
+    and all(len(b["工序"]) == 5 for b in data["清单"].values()),
 )
 ok(
     "原报价数量与金额",
@@ -111,6 +112,12 @@ ok(
     and frappe.get_doc("Quotation", q).total == 115200,
 )
 normal = preview(q, v1.name)
+ok(
+    "试算带材料、工费和毛利",
+    normal["cost"]["material"] == 66000
+    and 8200 < normal["cost"]["labor"] < 8300
+    and normal["cost"]["margin"] == round(115200 - normal["cost"]["total"], 2),
+)
 ok(
     "采购草稿与缺口相符",
     {i.item_code: i.qty for i in frappe.get_doc("Material Request", mr).items}
@@ -219,6 +226,7 @@ def sales():
 
 
 blocked("未封样不允许销售订单生效", "未封样", lambda: sales().submit())
+blocked("未封样不能接单排产", "未封样", lambda: planning.accept(q, v1.name))
 ticket = "RV-" + "0" * 12 + "-1-P"
 frappe.get_doc(
     dict(
@@ -261,6 +269,55 @@ blocked(
     "已经落过单",
     lambda: api.make_orders(so.name, today="2026-12-12"),
 )
+# 试衣间询单的真实路径：线索客户的报价草稿，经固定入口由计划岗接单。
+from cashmere_hub.bridge import execute
+
+lead_id = "0" * 32
+party = frappe.get_doc(dict(doctype="Lead", lead_name="回滚测试询单")).insert().name
+frappe.set_user("planner@ordos.example")
+draft = frappe.copy_doc(frappe.get_doc("Quotation", q))
+draft.update(
+    dict(
+        title="询单 " + lead_id[:8] + " / " + v1.name,
+        quotation_to="Lead",
+        party_name=party,
+        payment_schedule=[],
+        payment_terms_template=None,
+    )
+)
+draft.insert()
+order = dict(
+    revision=v1.name,
+    early=["燕麦", "灰"],
+    request={"id": lead_id, "need_by": "2026-12-26"},
+    today="2026-12-12",
+)
+got = execute("order", **order)
+first = frappe.get_doc("Work Order", got["work_orders"][0]["工单"])
+ok(
+    "询单接单后落成销售订单、六张工单草稿和补纱申请",
+    frappe.db.get_value("Sales Order", got["sales_order"], "docstatus") == 1
+    and frappe.db.get_value("Customer", got["customer"], "lead_name") == party
+    and got["delivery"] == "2026-12-26"
+    and len(got["work_orders"]) == 6
+    and sum(w["数量"] for w in got["work_orders"]) == 240
+    and first.docstatus == 0
+    and len(first.operations) == 5
+    and frappe.db.get_value("Material Request", got["material_request"], "docstatus")
+    == 0,
+)
+ok(
+    "重复接单返回原单",
+    execute("order", **order)["sales_order"] == got["sales_order"],
+)
+frappe.set_user("sales@ordos.example")
+try:
+    execute("order", **order)
+except frappe.PermissionError:
+    tests.append("销售岗不能接单排产")
+else:
+    raise AssertionError("销售岗不能接单排产")
+frappe.set_user("Administrator")
 frappe.db.rollback()
 ok(
     "回滚后无测试单据残留",

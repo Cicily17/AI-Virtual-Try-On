@@ -2,12 +2,13 @@
 import re
 
 import frappe
-from cashmere_hub.planning import preview
+from cashmere_hub.planning import preview, accept, find
 from ai_tasks import api
 from ai_tasks.buying import set_expected_date
 
 SALES = "sales@ordos.example"
 DESIGNER = "designer@ordos.example"
+PLANNER = "planner@ordos.example"
 QA = "【回归测试】"
 
 
@@ -134,6 +135,28 @@ def execute(
             opinion=doc.opinion or "",
             by=doc.modified_by,
         )
+    if action == "order":
+        # 接单排产只给计划岗：报价生效、销售订单、工单草稿、采购申请草稿一次落齐。
+        if frappe.session.user != PLANNER:
+            frappe.throw("仅计划岗接单排产")
+        if not re.fullmatch("[a-f0-9]{32}", request["id"]):
+            frappe.throw("无效请求")
+        draft = frappe.db.get_value(
+            "Quotation", {"title": "询单 " + request["id"][:8] + " / " + revision}, "name"
+        )
+        if not draft:
+            frappe.throw("这条询单还没有报价草稿，先交给销售")
+        with frappe.cache.lock("ordos-order-" + request["id"], timeout=50):
+            return dict(
+                accept(
+                    draft,
+                    revision,
+                    early or [],
+                    today=today,
+                    need_by=request.get("need_by") or None,
+                ),
+                quotation=draft,
+            )
     if action == "studio":
         from cashmere_hub.studio import routes
 
@@ -184,7 +207,7 @@ def lead(revision, quotation, request):
                     frappe.get_doc(dict(doctype="Lead", lead_name=party)).insert().name
                 )
             day = frappe.utils.today()
-            q = frappe.copy_doc(frappe.get_doc("Quotation", quotation))
+            q = frappe.copy_doc(frappe.get_doc("Quotation", find(quotation)))
             q.update(
                 dict(
                     quotation_to="Lead",

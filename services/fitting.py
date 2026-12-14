@@ -44,7 +44,9 @@ def open_room():
         raise ValueError("试衣间还没有连接 Xmax")
     with lock:
         if active and active["expires"] > time.monotonic():
-            raise ValueError("已有试穿进行中，请先结束其他窗口的试穿")
+            # 同一时间只开一面镜子。告诉后来的人大概等多久，而不是只报错。
+            wait = max(5, int(active["expires"] - time.monotonic()) - 18)
+            raise ValueError(f"前面有人正在试穿，约 {wait} 秒后轮到你，可以先看换装回放")
         data = call(
             "POST",
             payload=dict(

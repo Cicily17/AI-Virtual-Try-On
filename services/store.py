@@ -1,4 +1,4 @@
-from .erp import ROOT, CFG, call, plan, matrix, asof, skus
+from .erp import ROOT, CFG, STYLES, call, plan, matrix, asof, skus, style, clock, need_by as due
 from pathlib import Path
 import sqlite3, os, uuid, json, csv, re, subprocess, datetime, threading, time
 from urllib.parse import urlsplit
@@ -15,7 +15,7 @@ create table if not exists demand(id text primary key, counts text);
 create table if not exists approvals(id integer primary key autoincrement,action text,target text,note text,status text default '待批',result text,created text default current_timestamp);
 create table if not exists tryon(session text primary key,day text,points integer);"""
 # 只在表尾加列，旧进程按列名写入不受影响。
-COLUMNS = (("events", "source"), ("leads", "source"), ("leads", "need_by"))
+COLUMNS = (("events", "source"), ("leads", "source"), ("leads", "need_by"), ("leads", "style"))
 ready = set()
 opening = threading.Lock()
 # 审批执行超过这么久仍未结束，视为进程中断，允许重新处理（ERP 调用自身 55 秒超时）。
@@ -43,12 +43,6 @@ def db():
             yield c
     finally:
         c.close()
-
-
-def clock():
-    """样厂所在时区的真实日期，不跟本机时区走。"""
-    zone = datetime.timezone(datetime.timedelta(hours=8))
-    return datetime.datetime.now(zone).date().isoformat()
 
 
 def today():
@@ -106,7 +100,9 @@ def inquiry(data):
     if not 1 <= len(note) <= 140:
         raise ValueError()
     counts = data["counts"]
-    colors, sizes = CFG["colors"], CFG["sizes"]
+    # 询单记在顾客当时选中的本厂款上；没带款号的旧页面按主款。
+    own = style(data.get("code") or None)
+    colors, sizes = own["colors"], own["sizes"]
     if len(counts) != len(colors) * len(sizes) or any(
         type(n) != int or not 0 <= n <= 9999 for n in counts
     ):
@@ -117,29 +113,31 @@ def inquiry(data):
     ):
         raise ValueError()
     # 顾客当时选中的衣服不是本厂款时如实记下，避免把别的款当成本厂款报价。
-    style = str(data.get("style") or "").strip()[:20]
+    tried = str(data.get("style") or "").strip()[:20]
     other = (
-        f"【试衣时选的是「{style}」，非本厂款，仅作参考】"
-        if style and CFG["style"] not in style and CFG["style_name"] not in style
+        f"【试衣时选的是「{tried}」，非本厂款，仅作参考】"
+        if tried and not any(x["style"] in tried or x["style_name"] in tried for x in STYLES)
         else ""
     )
+    # 主款的摘要保持原样，其余款写明款号款名。
+    name = "" if own is STYLES[0] else f"{own['style']} {own['style_name']}，"
     if kind == "批发" and sum(counts):
         n = len(sizes)
         rows = " ".join(f"{c} {counts[i * n:(i + 1) * n]}" for i, c in enumerate(colors))
         summary = (
-            f"批发 {sum(counts)} 件，{'/'.join(sizes)} {rows}，"
+            f"批发 {sum(counts)} 件，{name}{'/'.join(sizes)} {rows}，"
             + (f"期望交期 {need_by}，" if need_by else "")
             + note
             + other
         )
     elif kind == "定制":
-        summary = "待版师复核，定制意向 " + note + other
+        summary = "待版师复核，定制意向 " + name + note + other
     else:
         raise ValueError()
     with db() as c:
         c.execute(
-            "insert or ignore into leads(id,kind,summary,status,source,need_by) values(?,?,?,?,?,?)",
-            (ident, kind, summary, "待跟进", source(data.get("src")), need_by),
+            "insert or ignore into leads(id,kind,summary,status,source,need_by,style) values(?,?,?,?,?,?,?)",
+            (ident, kind, summary, "待跟进", source(data.get("src")), need_by, own["style"]),
         )
         if (
             c.execute("select summary from leads where id=?", (ident,)).fetchone()[0]
@@ -149,7 +147,12 @@ def inquiry(data):
         if kind == "批发":
             c.execute(
                 "insert or ignore into demand(id,counts) values(?,?)",
-                (ident, json.dumps({k: v for k, v in matrix(counts).items() if v})),
+                (
+                    ident,
+                    json.dumps(
+                        {k: v for k, v in matrix(counts, own["style"]).items() if v}
+                    ),
+                ),
             )
     return ident
 
@@ -163,18 +166,18 @@ def codes(raw):
 def quote(ident):
     with db() as c:
         row = c.execute(
-            "select d.counts,l.need_by from demand d join leads l on l.id=d.id where d.id=?",
+            "select d.counts,l.need_by,l.style from demand d join leads l on l.id=d.id where d.id=?",
             (ident,),
         ).fetchone()
         if not row:
             raise ValueError("仅支持有数量矩阵的新版批发询单")
         rows = c.execute(
-            "select d.counts from demand d join leads l on l.id=d.id where l.status='跟进中' and l.id<>?",
+            "select d.counts from demand d join leads l on l.id=d.id where l.status in ('跟进中','已接单') and l.id<>?",
             (ident,),
         ).fetchall()
-    mine, need_by = codes(row[0]), row[1] or None
-    # 换款之前留下的旧单料号对不上当前款，不参与叠加，也不拖垮这次试算。
-    current, others = set(skus()), []
+    mine, need_by, which = codes(row[0]), row[1] or None, row[2] or None
+    # 只叠加同一款的在跟单：别的款用另一张报价模板，换款前的旧单料号也对不上。
+    current, others = set(skus(which)), []
     for r in rows:
         try:
             other = codes(r[0])
@@ -182,7 +185,7 @@ def quote(ident):
             continue
         if set(other) <= current:
             others.append(other)
-    jobs = {"普通": (mine, ()), "加急": (mine, CFG["colors"])}
+    jobs = {"普通": (mine, ()), "加急": (mine, style(which)["colors"])}
     if others:
         # 已交给销售在跟的批发单会一起占产能，叠起来再算一遍这张单排在最后的完工日。
         total = dict(mine)
@@ -192,7 +195,7 @@ def quote(ident):
         jobs["叠加"] = (total, ())
     with ThreadPoolExecutor(len(jobs)) as pool:
         futures = {
-            key: pool.submit(plan, counts, early, need_by)
+            key: pool.submit(plan, counts, early, need_by, None, which)
             for key, (counts, early) in jobs.items()
         }
         result = {key: f.result() for key, f in futures.items()}
@@ -227,12 +230,13 @@ def handoff(ident):
     """批发交销售并在 ERP 建报价草稿，定制交版师。重复转交返回原待办。"""
     with db() as c:
         row = c.execute(
-            "select kind,summary,need_by from leads where id=?", (ident,)
+            "select kind,summary,need_by,style from leads where id=?", (ident,)
         ).fetchone()
         if not row:
             raise ValueError("没有这条询单")
         demand = c.execute("select counts from demand where id=?", (ident,)).fetchone()
-    kind, summary, need_by = row
+    kind, summary, need_by, code = row
+    own = style(code or None)
     request = {"id": ident, "summary": summary, "kind": kind}
     if demand:
         request.update(matrix=codes(demand[0]), need_by=need_by or "")
@@ -240,14 +244,45 @@ def handoff(ident):
     result = call(
         "lead",
         role="designer" if kind == "定制" else "sales",
-        revision=CFG["revision"],
-        quotation=CFG["quotation"],
+        revision=own["revision"],
+        quotation=own["quotation"],
         request=request,
     )
     with db() as c:
         # 只把待跟进的往前推，已处理的不被重复转交打回。
         c.execute("update leads set status='跟进中' where id=? and status='待跟进'", (ident,))
     return dict(result, 岗位=desk)
+
+
+def accept(ident):
+    """接单排产：报价生效，转销售订单，建工单草稿和补纱申请草稿。未封样时 ERP 会拒绝。
+
+    客户填了交期、普通赶不上而加急赶得上时按加急落单，其余按普通。
+    """
+    with db() as c:
+        row = c.execute(
+            "select kind,need_by,style from leads where id=?", (ident,)
+        ).fetchone()
+        if not row or row[0] != "批发":
+            raise ValueError("只有批发询单可以接单排产")
+        if not c.execute("select 1 from demand where id=?", (ident,)).fetchone():
+            raise ValueError("仅支持有数量矩阵的新版批发询单")
+    need, own = row[1] or None, style(row[2] or None)
+    handoff(ident)
+    rush = False
+    if need:
+        plans = quote(ident)
+        rush = plans["普通"]["on_time"] is False and plans["加急"]["on_time"] is True
+    result = call(
+        "order",
+        revision=own["revision"],
+        early=list(own["colors"]) if rush else [],
+        request={"id": ident, "need_by": need or ""},
+        today=asof(),
+    )
+    with db() as c:
+        c.execute("update leads set status='已接单' where id=?", (ident,))
+    return dict(result, 方案="加急" if rush else "普通")
 
 
 def propose(action, target="", note=""):
@@ -368,7 +403,7 @@ def ingest(path):
                 ch not in ("抖音", "微信小店")
                 or not 0 <= refund <= pay
                 or not r["order_id"]
-                or r["style"] != CFG["revision"]
+                or r["style"] not in [x["revision"] for x in STYLES]
             ):
                 raise ValueError("无效订单")
             c.execute(
@@ -413,7 +448,7 @@ def metrics():
 def report():
     with ThreadPoolExecutor(2) as pool:
         jobs = [
-            pool.submit(plan, None, early, CFG["need_by"])
+            pool.submit(plan, None, early, due())
             for early in ((), CFG["colors"])
         ]
         base, fast = [j.result() for j in jobs]
@@ -423,7 +458,7 @@ def report():
         f"{CFG['revision']}    ·    {CFG['factory']}模拟订单    ·    内部草稿",
         "",
         "一    销售复核    RFQ-01",
-        f"基准日 {base['as_of']}，客户期望 {CFG['need_by']}。数量 {sum(base['orders'].values())} 件。补购纱线 "
+        f"基准日 {base['as_of']}，客户期望 {due()}。数量 {sum(base['orders'].values())} 件。补购纱线 "
         + "、".join(f"{k} {v} kg" for k, v in base["kg"].items()),
         f"正常完工 {base['finish']}，{len(CFG['colors'])} 色加急 {fast['finish']}。不含打样和运输。",
         "封样状态    " + ("已封样" if base["sealed"] else "未封样，禁止放行"),

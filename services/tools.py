@@ -12,7 +12,7 @@ def register(server):
     @server.tool()
     def erp_schedule(early_colors: list[str], version: str = erp.CFG["revision"]) -> dict:
         """ERP 报价 RFQ-01。传 []、[燕麦] 或 [燕麦,灰] 试算，完工不含运输。返回 as_of 基准日和是否赶得上要货日。"""
-        return erp.plan(None, early_colors, erp.CFG["need_by"], revision=version)
+        return erp.plan(None, early_colors, erp.need_by(), revision=version)
 
     @server.tool()
     def flow_board() -> dict:

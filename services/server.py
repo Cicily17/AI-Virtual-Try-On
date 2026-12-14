@@ -5,7 +5,7 @@ from starlette.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.concurrency import run_in_threadpool
 from . import store, fitting
-from .erp import ROOT, CFG
+from .erp import ROOT, CFG, STYLES, need_by
 import os, math, secrets
 
 
@@ -94,8 +94,17 @@ async def api(req):
                 )
             )
         if action == "catalog":
+            keys = ("style", "style_name", "revision", "colors", "pictured", "sizes")
+            # 衣柜里的本厂款、询单表的颜色尺码和默认交期都从款式配置来。
             return JSONResponse(
-                {k: CFG[k] for k in ("style", "style_name", "revision", "colors", "pictured", "sizes")}
+                dict(
+                    {k: CFG[k] for k in keys},
+                    need_by=need_by(),
+                    styles=[
+                        {k: s.get(k) for k in keys + ("group", "image", "desc", "demo")}
+                        for s in STYLES
+                    ],
+                )
             )
         if action == "play":
             store.event("回放", src=data.get("src"))

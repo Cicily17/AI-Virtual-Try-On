@@ -1,10 +1,11 @@
 import * as sdk from '/sdk/index.js'
-const catalog=[
- {label:'燕麦圆领',src:'/goods',desc:'C01-V1 · M 码样版　衣长 62 cm　半胸宽 56 cm　袖长 48 cm'},
- {label:'雾蓝开衫',src:'/fit/catalog/image6.png',desc:'Xmax 示范款 · 雾蓝渐变开衫与浅色衬衣'},
- {label:'珍珠白衫',src:'/fit/catalog/image7.png',desc:'Xmax 示范款 · 高领系带衬衫'},
- {label:'可可大衣',src:'/fit/catalog/real_image4.png',desc:'Xmax 示范款 · 棕色外套配浅色内搭'},
- {label:'岩灰半拉链',src:'/fit/catalog/graphite.svg',desc:'男装设计示意 · 立领与罗纹袖口，仅供试穿'}
+// 本厂款由服务端的款式配置（services/scenario.json）给出，取不到时用下面这份；preset 是 Xmax 示范款。
+let catalog=[
+ {label:'燕麦圆领',src:'/goods',desc:'C01-V1 · M 码样版　衣长 62 cm　半胸宽 56 cm　袖长 48 cm',code:'C01',group:'女装'},
+ {label:'雾蓝开衫',src:'/fit/catalog/image6.png',desc:'Xmax 示范款 · 雾蓝渐变开衫与浅色衬衣',preset:1,group:'女装 男装'},
+ {label:'珍珠白衫',src:'/fit/catalog/image7.png',desc:'Xmax 示范款 · 高领系带衬衫',preset:1,group:'女装'},
+ {label:'可可大衣',src:'/fit/catalog/real_image4.png',desc:'Xmax 示范款 · 棕色外套配浅色内搭',preset:1,group:'女装'},
+ {label:'岩灰半拉链',src:'/fit/catalog/graphite.svg',desc:'男装设计示意 · 立领与罗纹袖口，仅供试穿',group:'男装'}
 ]
 let current=0,room,config={},busy=false
 const label=$('#state'),status=$('#status'),clock=$('#clock'),local=$('#local'),remote=$('#remote'),badge=$('#badge')
@@ -21,8 +22,14 @@ function still(i){
 $('#model').onclick=()=>{group=0;choose(0);still(0)}
 $('#flat').onclick=()=>still(1)
 $('#play').onclick=()=>still(2)
-const collections=[[0,1,2,3],[4,1]]
+let collections=[[0,1,2,3],[4,1]]
 let group=0
+function wardrobe(styles){
+ const own=styles.map(s=>({label:s.style_name,src:s.image,desc:s.revision+' · '+(s.desc||'')+(s.demo?'（演示数据，待换真款）':''),code:s.style,group:s.group||'女装'}))
+ catalog=[...own,...catalog.filter(x=>x.preset)]
+ collections=['女装','男装'].map(g=>catalog.flatMap((x,i)=>x.group.includes(g)?[i]:[]))
+ current=0;group=0;rack()
+}
 function rack(){
  const row=$('#rack')
  row.replaceChildren()
@@ -37,6 +44,9 @@ function rack(){
  select('#collections',group)
  $('#styleName').textContent=catalog[current].label
  $('#caption').textContent=catalog[current].desc
+ // 询单表跟着选中的本厂款换颜色和尺码；选的是示范款时款号为空。
+ $('#styleName').dataset.code=catalog[current].code||''
+ document.dispatchEvent(new CustomEvent('style',{detail:catalog[current].code||''}))
 }
 ;[...$('#collections').children].forEach((b,j)=>b.onclick=()=>{
  if(group===j)return
@@ -82,7 +92,7 @@ function bindVideo(track,node){
  v.attach(node);v.track=track;return v
 }
 async function upload(r,i){
- if(i>0&&i<4)return 'https://cdn.22duck.cn/images/playground/clothx/clothx_'+catalog[i].src.split('/').pop()+'?v=32&presetVersion=20261030'
+ if(catalog[i].preset)return 'https://cdn.22duck.cn/images/playground/clothx/clothx_'+catalog[i].src.split('/').pop()+'?v=32&presetVersion=20261030'
  if(!r.refs[i]){
  const img=new Image(); img.src=catalog[i].src; await img.decode()
  const canvas=document.createElement('canvas')
@@ -215,6 +225,7 @@ compare.onlostpointercapture=()=>{if(room?.ai){local.className='mini';badge.text
 window.addEventListener('pagehide',()=>stop())
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop('页面离开，已关闭试穿')})
 rack()
+post('catalog').then(x=>{if(x.styles?.length&&!room)wardrobe(x.styles)}).catch(()=>{})
 post('start').then(x=>{
  config=x;controls()
  text(x.live?'可以开始试穿':'Xmax 暂未连接',x.live?'首次出画实测约 20 秒。本轮最多 '+x.seconds+' 秒，临时额度 '+x.points+' 积分。切到后台自动关闭。':'可预览镜头或查看录制示例。')

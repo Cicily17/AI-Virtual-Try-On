@@ -86,6 +86,9 @@ def main():
         rev = erp.call("revision", revision=erp.CFG["revision"], today=erp.asof())
         check(f"{rev['revision']} 可读，基准日 {rev['as_of']}", True)
         print("        " + rev["next"])
+        # 演示单据的日期要跟着当天走：在途纱过了到货日，试算会一直提示逾期。
+        late = [x for x in erp.plan(None, (), erp.need_by())["review"] if "逾期" in x]
+        check("演示日期已拨到当天", not late, "python3 scenarios/cashmere_factory/run.py --roll", need=False)
         tickets = erp.call("tickets", role="review")
     except Exception as exc:
         check("ERP 连接", False, "../erpnext-lab/lab.sh up；详情：" + str(exc)[:160])

@@ -1,11 +1,20 @@
-import json, os, subprocess
+import datetime, json, os, subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 BENCH = "/home/frappe/frappe-bench"
 SITE = "c01-ordos-7b29.lab.localhost"
-# 换款只改这一份：款号、版次、颜色、尺码、报价模板、基准日。
+# 换款只改这一份：styles 里每款的款号、版次、图、颜色、尺码、用纱、单价，以及基准日和成本假设。
+# 改完跑 python3 scenarios/cashmere_factory/run.py --styles 把新款建进 ERP。
 CFG = json.loads((ROOT / "services/scenario.json").read_text())
+STYLES = CFG["styles"]
+# 第一款是主款：没指明款号的旧询单、AI 工具和内容制作都按它算。
+CFG.update(
+    {
+        k: STYLES[0][k]
+        for k in ("style", "style_name", "revision", "colors", "pictured", "sizes", "quotation")
+    }
+)
 QA = "【回归测试】"
 
 
@@ -15,37 +24,63 @@ def asof():
     return None if value == "today" else value
 
 
-def skus():
-    version = CFG["revision"].rsplit("-", 1)[1]
+def clock():
+    """样厂所在时区的真实日期，不跟本机时区走。"""
+    zone = datetime.timezone(datetime.timedelta(hours=8))
+    return datetime.datetime.now(zone).date().isoformat()
+
+
+def need_by():
+    """模拟订单的要货日。配置写 +15 表示基准日后第 15 天，演示数据不会过期。"""
+    value = str(CFG["need_by"])
+    if not value.startswith("+"):
+        return value
+    base = datetime.date.fromisoformat(asof() or clock())
+    return (base + datetime.timedelta(days=int(value))).isoformat()
+
+
+def style(code=None):
+    """按款号取款式配置，不给就是主款。"""
+    for s in STYLES:
+        if not code or s["style"] == code:
+            return s
+    raise ValueError("没有这个款")
+
+
+def skus(code=None):
+    s = style(code)
+    version = s["revision"].rsplit("-", 1)[1]
     return [
-        CFG["sku"].format(style=CFG["style"], color=c, size=s, version=version)
-        for c in CFG["colors"]
-        for s in CFG["sizes"]
+        CFG["sku"].format(style=s["style"], color=c, size=z, version=version)
+        for c in s["colors"]
+        for z in s["sizes"]
     ]
 
 
-def matrix(counts):
+def matrix(counts, code=None):
     """把 颜色×尺码 的件数列表或 {颜色:{尺码:件数}} 换成 {成品料号: 件数}。已是料号的原样返回。"""
     if isinstance(counts, dict) and not all(isinstance(v, dict) for v in counts.values()):
         return dict(counts)
+    s = style(code)
     if isinstance(counts, dict):
         counts = [
-            int(counts.get(c, {}).get(s, 0)) for c in CFG["colors"] for s in CFG["sizes"]
+            int(counts.get(c, {}).get(z, 0)) for c in s["colors"] for z in s["sizes"]
         ]
-    codes = skus()
+    codes = skus(code)
     if len(counts) != len(codes):
         raise ValueError("数量矩阵与当前款式的颜色、尺码不符")
     return dict(zip(codes, counts))
 
 
-def plan(counts=None, early=(), need_by=None, revision=None):
-    """按当前款式配置试算。counts 为空时用报价模板原数量。"""
+def plan(counts=None, early=(), need_by=None, revision=None, code=None):
+    """按款式配置试算。counts 为空时用报价模板原数量。"""
+    s = style(code)
     return call(
         "capacity",
-        revision=revision or CFG["revision"],
-        quotation=CFG["quotation"],
+        revision=revision or s["revision"],
+        quotation=s["quotation"],
         early=list(early),
-        request=matrix(counts) if counts else None,
+        request=matrix(counts, code) if counts else None,
         today=asof(),
         need_by=need_by,
     )
@@ -60,7 +95,7 @@ def call(action, role=None, **params):
     if os.getenv("ORDOS_DATA") and os.getenv("ORDOS_ERP_WRITE") != "1":
         req = params.get("request")
         brief = req.get("brief") if isinstance(req, dict) else None
-        if action in ("lead", "chase", "change") or (
+        if action in ("lead", "order", "chase", "change") or (
             action == "expert" and brief is not None and not brief.startswith(QA)
         ):
             raise ValueError("隔离数据目录只能向 ERP 写带" + QA + "标记的审核单")
@@ -71,7 +106,7 @@ try:
     frappe.set_user({(role+"@ordos.example")!r})
     from cashmere_hub.bridge import execute
     result=execute({action!r},**{params!r})
-    if {action in ("chase","change","board")!r}:frappe.db.commit()
+    if {action in ("chase","change","board","order")!r}:frappe.db.commit()
     print("REPLY="+json.dumps(result,default=str,ensure_ascii=False))
 finally:
     frappe.db.rollback()

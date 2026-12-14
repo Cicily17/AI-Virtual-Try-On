@@ -1,18 +1,72 @@
 {
   "factory": "青川羊绒样厂（虚构）",
-  "style": "C01",
-  "style_name": "燕麦圆领",
-  "revision": "C01-V1",
-  "colors": ["燕麦", "灰"],
-  "pictured": ["燕麦"],
-  "sizes": ["S", "M", "L"],
   "sku": "{style}-{color}-{size}-{version}",
-  "quotation": "QUO-26-00001",
   "asof": "today",
-  "need_by": "2026-12-26",
+  "need_by": "+15",
   "rfq": {
     "RFQ-01": null,
     "RFQ-02": {"燕麦": {"M": 300}}
   },
-  "tryon_budget": 600
+  "tryon_budget": 600,
+  "costs": {
+    "note": "演示假设。入企后按真实数字改，再跑 python3 scenarios/cashmere_factory/run.py --styles",
+    "yarn_per_kg": 1100,
+    "rates": {"织片": 45, "套口": 40, "缩绒": 36, "整烫": 36, "检验": 30}
+  },
+  "styles": [
+    {
+      "style": "C01",
+      "style_name": "燕麦圆领",
+      "revision": "C01-V1",
+      "group": "女装",
+      "image": "/goods",
+      "image_file": "demo/C01/C01-jimeng.png",
+      "desc": "M 码样版　衣长 62 cm　半胸宽 56 cm　袖长 48 cm",
+      "colors": ["燕麦", "灰"],
+      "pictured": ["燕麦"],
+      "sizes": ["S", "M", "L"],
+      "grams": {"S": 230, "M": 250, "L": 270},
+      "price": 480,
+      "quotation": "QUO-26-00001",
+      "measure": {"size": "M", "length": 620, "width": 560, "sleeve": 480, "top": 400}
+    },
+    {
+      "style": "C02",
+      "style_name": "岩灰半拉链",
+      "revision": "C02-V1",
+      "group": "男装",
+      "demo": true,
+      "image": "/fit/catalog/graphite.svg",
+      "image_file": "web/fit/catalog/graphite.svg",
+      "desc": "男装立领半拉链　衣长 68 cm　半胸宽 60 cm",
+      "colors": ["岩灰"],
+      "pictured": ["岩灰"],
+      "sizes": ["M", "L", "XL"],
+      "grams": {"M": 330, "L": 350, "XL": 370},
+      "minutes": {"织片": 36, "套口": 14, "缩绒": 3, "整烫": 5, "检验": 2},
+      "price": 680,
+      "stock_kg": {"岩灰": 30},
+      "quotation": "C02 报价模板 / 模拟",
+      "measure": {"size": "L", "length": 680, "width": 600, "sleeve": 520, "top": 440}
+    },
+    {
+      "style": "C03",
+      "style_name": "驼色开衫",
+      "revision": "C03-V1",
+      "group": "女装",
+      "demo": true,
+      "image": "/fit/catalog/camel.svg",
+      "image_file": "web/fit/catalog/camel.svg",
+      "desc": "女装 V 领开衫　衣长 58 cm　半胸宽 54 cm",
+      "colors": ["驼色"],
+      "pictured": ["驼色"],
+      "sizes": ["S", "M", "L"],
+      "grams": {"S": 280, "M": 300, "L": 320},
+      "minutes": {"织片": 34, "套口": 16, "缩绒": 3, "整烫": 5, "检验": 3},
+      "price": 560,
+      "stock_kg": {"驼色": 10},
+      "quotation": "C03 报价模板 / 模拟",
+      "measure": {"size": "M", "length": 580, "width": 540, "sleeve": 500, "top": 380}
+    }
+  ]
 }
