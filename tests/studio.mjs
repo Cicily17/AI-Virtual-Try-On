@@ -9,6 +9,9 @@ try{
   const errors=[]
   p.on('pageerror',e=>errors.push(e.message))
   await p.goto(base)
+  // 进门是内容库，调研在「选题」页签。页签要等页面初始化完才能点，不依赖内容库读没读出来。
+  await p.waitForFunction(()=>document.querySelector('[data-view="0"]')?.onclick)
+  await p.locator('[data-view="0"]').click()
   await p.locator('#q').fill('通勤叠穿')
   await p.locator('#go').click()
   await p.locator('[data-kind="卖货"]').click()

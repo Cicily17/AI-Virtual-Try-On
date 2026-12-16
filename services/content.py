@@ -427,6 +427,43 @@ def choose(ident, tag, notes="", segments=None):
     return ep
 
 
+def draft(title, script, notes="", source=None, tag="二创", revision=None):
+    """不经调研批次直接起一份稿：内容库二创用。source 记参考的原片，送审单会列出来。"""
+    init()
+    title = str(title or "").strip()
+    if not 1 <= len(title) <= 60:
+        raise ValueError("请给 60 字以内的标题")
+    if (
+        not isinstance(script, list)
+        or not 1 <= len(script) <= 32
+        or any(
+            not isinstance(x, str)
+            or not 1 <= len(materials.spoken(x)) <= 95
+            or len(x) > 140
+            for x in script
+        )
+    ):
+        raise ValueError("口播要 1 至 32 段，每段限 95 字（句尾的素材编号不计）")
+    ep = dict(
+        excerpts=[],
+        id=uuid.uuid4().hex[:12],
+        study="",
+        at=now(),
+        revision=revision or erp.CFG["revision"],
+        title=title,
+        tag=tag,
+        refs=[],
+        script=script,
+        notes=str(notes or "")[:500],
+        reviews=[],
+        state="待编辑",
+        source=source,
+    )
+    save("episodes", ep)
+    log("内容库", choice=ep["id"], tag=tag, vid=(source or {}).get("vid"))
+    return ep
+
+
 def record_ai(ident, analysis, refs, title=None, script=None):
     obj = get("studies", ident)
     if (

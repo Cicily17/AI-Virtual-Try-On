@@ -2,7 +2,11 @@
 from . import content as c, store, erp, materials
 from pathlib import Path
 from threading import Lock
-import os, subprocess, json, zipfile, hashlib
+import os, re, subprocess, json, zipfile, hashlib
+
+# 商户台送审的单号：RV-<12 位制作编号>-<版>-<环节>。不是这个样子的是 ERP 工艺台按款版发起的
+# （RV-C01-V2-1-P），没有本机制作记录。
+TICKET = re.compile(r"RV-([a-f0-9]{12})-\d+-[SVP]")
 
 lock = Lock()
 
@@ -340,6 +344,7 @@ def update(
         elif action == "send":
             if stage not in ("脚本", "成片", "工艺"):
                 raise ValueError("请选择送审环节")
+            code, rows = materials.code_of(ep.get("revision")), None
             if script is not None and (
                 script != ep["script"]
                 or title != ep["title"]
@@ -348,6 +353,9 @@ def update(
             ):
                 if stage == "成片":
                     raise ValueError("请先保存这版脚本")
+                # 先核依据再存稿：缺依据时不留新版本，页面上补完可以直接再送，不会撞上版本号。
+                if isinstance(script, list) and all(isinstance(x, str) for x in script):
+                    rows = materials.basis(script, ep.get("excerpts") or [], code)
                 new_draft(ep, script, title, notes)
                 ep["state"] = "草稿已保存"
                 c.save("episodes", ep)
@@ -371,14 +379,14 @@ def update(
                 raise ValueError("请先完成本版脚本审核")
             ticket = f"RV-{ident}-{v}-" + {"脚本": "S", "成片": "V", "工艺": "P"}[stage]
             # 每句口播都要有依据：素材编号、过渡句，或逐字引用的原片选段。缺了不送审。
-            rows = materials.basis(
-                ep["script"],
-                ep.get("excerpts") or [],
-                materials.code_of(ep.get("revision")),
-            )
-            source = c.detail(ep["study"])
+            if rows is None:
+                rows = materials.basis(ep["script"], ep.get("excerpts") or [], code)
+            # 从内容库二创来的稿没有调研批次，依据是它参考的那条原片。
+            source = c.detail(ep["study"]) if ep.get("study") else {"evidence": []}
             # 审核单上一句一段：上面是口播原句，下面是它的素材编号和这条素材写了什么，专家逐句对。
-            lines = [ep["title"], "口播逐句与依据（〔〕里是素材编号）"]
+            # 自由文本一律压成单行：换行会被审阅页当成新的一句，备注里能造出假的依据行。
+            one = lambda s: " ".join(str(s or "").split())
+            lines = [one(ep["title"]), "口播逐句与依据（〔〕里是素材编号）"]
             for r in rows:
                 lines += [
                     f'S{r["n"]}　{" ".join(r["text"].split())}',
@@ -389,14 +397,19 @@ def update(
                 lines.append(
                     "注意：" + "、".join(loose) + " 引用的素材是演示占位，没有原件，补件前不能对外发布。"
                 )
-            lines += ["备注　" + ep["notes"], "调研依据"] + [
-                x["title"] + " " + x["url"]
+            lines += ["备注　" + one(ep["notes"]), "调研依据"] + [
+                one(x["title"]) + " " + x["url"]
                 for x in source["evidence"]
                 if x["ref"] in ep["refs"]
             ]
+            if ep.get("source"):
+                lines.append(
+                    f'内容库 #{ep["source"]["vid"]}　{one(ep["source"].get("account"))}　'
+                    f'{one(ep["source"].get("text"))[:80]}（只借结构和节奏，原句不照搬）'
+                )
             if ep.get("excerpts"):
                 lines += ["选段依据"] + [
-                    f'{x["start"]}–{x["end"]} 秒　{x["text"]}' for x in ep["excerpts"]
+                    f'{x["start"]}–{x["end"]} 秒　{one(x["text"])}' for x in ep["excerpts"]
                 ]
                 if ep["script"] == [x["text"] for x in ep["excerpts"]]:
                     lines.append(
@@ -406,7 +419,7 @@ def update(
                 r for r in reviews if r["stage"] == stage and r["state"] == "退回修改"
             ]
             if prior:
-                lines += ["上次退回意见", prior[-1]["ticket"], prior[-1]["opinion"]]
+                lines += ["上次退回意见", prior[-1]["ticket"], one(prior[-1]["opinion"])]
             if ep.get("path"):
                 lines += [
                     ep.get("kind", "预览"),

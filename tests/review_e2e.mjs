@@ -13,6 +13,9 @@ const page=await browser.newPage({viewport:{width:1280,height:950}})
 page.setDefaultTimeout(30000)
 await page.goto('http://127.0.0.1:'+port)
 const click=async name=>page.getByRole('button',{name,exact:true}).first().click()
+// 进门是内容库，调研在「选题」页签。
+await page.locator('.funnel').waitFor()
+await click('选题')
 await page.locator('#go').waitFor()
 await page.locator('#q').fill('通勤保暖')
 await page.locator('#go').click()
@@ -66,7 +69,7 @@ finally:
 }
 await decide(await submitted('脚本'),'退回修改','测试退回，请补充来源')
 await page.locator('.warning').waitFor()
-await page.locator('textarea').last().fill('测试已补充来源与时间码〔过渡〕')
+await page.locator('textarea').last().fill('测试已补充来源与时间码')
 await click('另存新版')
 await page.getByText(/第 2 版　·/).first().waitFor()
 await decide(await submitted('脚本'),'审核通过','测试复审，来源已补')

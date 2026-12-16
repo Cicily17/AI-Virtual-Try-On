@@ -61,7 +61,9 @@ def route(code=None):
             of(r),
             round(sum(y["qty"] for y in r["yarn"] if y["unit"].lower() == "kg") * 1000),
         )
-    base = next((r for r in d["rows"] if of(r) == size), d["rows"][0])
+    # 出处写主色那张用纱清单：口播讲的是主色，专家对着看才对得上。各色克数相同。
+    sized = [r for r in d["rows"] if of(r) == size] or d["rows"]
+    base = next((r for r in sized if f'-{s["colors"][0]}-' in r["item"]), sized[0])
     return dict(
         style=s,
         revision=d["revision"],
@@ -198,7 +200,12 @@ def basis(script, excerpts=(), code=None):
                     text=text,
                     ids=ids,
                     demo=any(lib[x]["demo"] for x in ids),
-                    facts=[lib[x]["fact"] + "（" + lib[x]["source"] + "）" for x in ids],
+                    facts=[
+                        lib[x]["fact"]
+                        + "（" + lib[x]["source"] + "）"
+                        + ("（演示占位）" if lib[x]["demo"] and "演示占位" not in lib[x]["fact"] else "")
+                        for x in ids
+                    ],
                 )
             )
     if missing:
