@@ -13,3 +13,7 @@ demo/garment-cad-mcp/
 gpt账号消息输出.md
 .env
 .env.*
+
+# 部署笔记（含服务器地址和口令）与云环境编号，禁止入库
+.workbuddy/
+cloudbaserc.json
