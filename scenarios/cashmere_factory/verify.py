@@ -63,8 +63,9 @@ ok(
 )
 ok(
     "样厂工作区和采购工作台",
-    # 十一个单据入口，加上工艺台页面和专家审核。
-    len(frappe.get_doc("Workspace", "绒序样厂").shortcuts) == 13
+    # 十一个单据入口，加上专家审核。工艺管理是侧栏里单独的工作区。
+    len(frappe.get_doc("Workspace", "绒序样厂").shortcuts) == 12
+    and frappe.db.exists("Workspace", "工艺管理")
     and frappe.db.exists("Workspace", "采购工作台"),
 )
 q = "QUO-26-00001"
@@ -227,6 +228,33 @@ def sales():
 
 blocked("未封样不允许销售订单生效", "未封样", lambda: sales().submit())
 blocked("未封样不能接单排产", "未封样", lambda: planning.accept(q, v1.name))
+# 封样按工艺台六关检查。回归不依赖本机制版服务：图纸记录在事务里补一份，不连工程核对。
+frappe.flags.ordos_cad_offline = True
+from cashmere_hub import craft
+
+# 先清掉打样实测：有人在工作台录过数时，下面几条拦截照样测得到。
+frappe.db.set_value(
+    "Cashmere Revision",
+    "C01-V1",
+    dict(sample_length_mm=0, sample_width_mm=0, sample_weight_g=0, sample_cad_hash=None),
+)
+if not v1.cad_hash:
+    frappe.db.set_value(
+        "Cashmere Revision",
+        "C01-V1",
+        dict(
+            cad_hash="回滚测试图纸",
+            cad_revision=1,
+            cad_record=json.dumps(
+                dict(
+                    spec=craft.spec(v1),
+                    checks=[dict(name="衣片数", target=4, actual=4, ok=True)],
+                ),
+                ensure_ascii=False,
+            ),
+        ),
+    )
+drawing = frappe.db.get_value("Cashmere Revision", "C01-V1", "cad_hash")
 ticket = "RV-" + "0" * 12 + "-1-P"
 frappe.get_doc(
     dict(
@@ -234,7 +262,7 @@ frappe.get_doc(
         ticket=ticket,
         stage="工艺",
         revision="C01-V1",
-        brief="事务回滚测试",
+        brief="事务回滚测试　图纸校验值 " + drawing + "　" + craft.bom_mark(v1),
     )
 ).insert()
 blocked(
@@ -249,10 +277,35 @@ frappe.db.set_value(
     ticket,
     {"workflow_state": "专家通过", "docstatus": 1, "opinion": "回滚测试"},
 )
-frappe.set_user("designer@ordos.example")
-revision(1).update(dict(review_note=f"依据 {ticket}。事务回滚测试，仅模拟封样")).submit()
-frappe.set_user("Administrator")
-ok("版师凭已通过的工艺审核封样", revision(1).docstatus == 1)
+
+
+def seal(**sample):
+    if sample:
+        sample["sample_cad_hash"] = frappe.db.get_value("Cashmere Revision", "C01-V1", "cad_hash")
+        frappe.db.set_value("Cashmere Revision", "C01-V1", sample)
+    frappe.set_user("designer@ordos.example")
+    try:
+        revision(1).update(dict(review_note=f"依据 {ticket}。事务回滚测试，仅模拟封样")).submit()
+    finally:
+        frappe.set_user("Administrator")
+
+
+blocked("没录打样实测不能封样", "打样实测", seal)
+blocked(
+    "打样超出允差不能封样",
+    "打样超出允差",
+    lambda: seal(sample_length_mm=650, sample_width_mm=560, sample_weight_g=252),
+)
+
+
+def redrawn():
+    frappe.db.set_value("Cashmere Revision", "C01-V1", "cad_hash", "审核后又改过的图纸")
+    seal(sample_length_mm=622, sample_width_mm=558, sample_weight_g=252)
+
+
+blocked("审核后图纸改动不能封样", "工艺审核单号", redrawn)
+seal(sample_length_mm=622, sample_width_mm=558, sample_weight_g=252)
+ok("版师凭已通过的工艺审核和打样实测封样", revision(1).docstatus == 1)
 so = sales().submit()
 parts = api.make_orders(so.name, today="2026-12-12")
 ok(

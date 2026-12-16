@@ -205,7 +205,6 @@ frappe.db.commit()
 if not frappe.db.exists("AI Task Type", "chase"):
     buying_chase.install(company)
 shortcuts = [
-    ("羊绒工艺台", "cashmere-studio"),
     ("专家审核", "Ordos Review"),
     ("款式", "Cashmere Style"),
     ("版次与封样", "Cashmere Revision"),
@@ -236,7 +235,7 @@ ensure(
         ],
         ensure_ascii=False,
     ),
-    shortcuts=[dict(label=k, type="Page" if v=="cashmere-studio" else "DocType", link_to=v) for k, v in shortcuts],
+    shortcuts=[dict(label=k, type="DocType", link_to=v) for k, v in shortcuts],
     roles=[
         dict(role=r)
         for r in (

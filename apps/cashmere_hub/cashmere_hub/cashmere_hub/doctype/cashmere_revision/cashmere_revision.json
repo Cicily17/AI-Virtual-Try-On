@@ -1,141 +1,421 @@
 {
-  "doctype": "DocType",
-  "name": "Cashmere Revision",
-  "module": "Cashmere Hub",
-  "engine": "InnoDB",
-  "autoname": "field:revision_code",
-  "field_order": [
-    "revision_code",
-    "style",
-    "previous_revision",
-    "sample_size",
-    "length_mm",
-    "width_mm",
-    "sleeve_mm",
-    "top_mm",
-    "cad_path",
-    "dxf_path",
-    "image_path",
-    "review_note"
-  ],
-  "fields": [
-    {
-      "fieldname": "revision_code",
-      "label": "款版",
-      "fieldtype": "Data",
-      "reqd": 1,
-      "in_list_view": 1
-    },
-    {
-      "fieldname": "style",
-      "label": "款号",
-      "fieldtype": "Link",
-      "reqd": 1,
-      "in_list_view": 1,
-      "options": "Cashmere Style"
-    },
-    {
-      "fieldname": "previous_revision",
-      "label": "来源版",
-      "fieldtype": "Link",
-      "reqd": 0,
-      "in_list_view": 1,
-      "options": "Cashmere Revision"
-    },
-    {
-      "fieldname": "sample_size",
-      "label": "样衣尺码",
-      "fieldtype": "Data",
-      "reqd": 1,
-      "in_list_view": 0
-    },
-    {
-      "fieldname": "length_mm",
-      "label": "衣长mm",
-      "fieldtype": "Int",
-      "reqd": 1,
-      "in_list_view": 1
-    },
-    {
-      "fieldname": "width_mm",
-      "label": "半胸宽mm",
-      "fieldtype": "Int",
-      "reqd": 1,
-      "in_list_view": 0
-    },
-    {
-      "fieldname": "sleeve_mm",
-      "label": "袖长mm",
-      "fieldtype": "Int",
-      "reqd": 1,
-      "in_list_view": 0
-    },
-    {
-      "fieldname": "top_mm",
-      "label": "袖顶宽mm",
-      "fieldtype": "Int",
-      "reqd": 1,
-      "in_list_view": 0
-    },
-    {
-      "fieldname": "cad_path",
-      "label": "纸样路径",
-      "fieldtype": "Data",
-      "reqd": 1,
-      "in_list_view": 0
-    },
-    {
-      "fieldname": "dxf_path",
-      "label": "DXF路径",
-      "fieldtype": "Data",
-      "reqd": 1,
-      "in_list_view": 0
-    },
-    {
-      "fieldname": "image_path",
-      "label": "商品图路径",
-      "fieldtype": "Data",
-      "reqd": 0,
-      "in_list_view": 0
-    },
-    {
-      "fieldname": "review_note",
-      "label": "版师意见",
-      "fieldtype": "Small Text",
-      "reqd": 0,
-      "in_list_view": 0
-    }
-  ],
-  "track_changes": 1,
-  "is_submittable": 1,
-  "permissions": [
-    {
-      "role": "System Manager",
-      "read": 1,
-      "write": 1,
-      "create": 1,
-      "submit": 1
-    },
-    {
-      "role": "Manufacturing Manager",
-      "read": 1,
-      "write": 1,
-      "create": 1,
-      "submit": 1
-    },
-    {
-      "role": "Manufacturing User",
-      "read": 1
-    },
-    {
-      "role": "Sales User",
-      "read": 1
-    },
-    {
-      "role": "Cashmere Patternmaker",
-      "read": 1,
-      "write": 1,
-      "submit": 1
-    }
-  ]
+ "doctype": "DocType",
+ "name": "Cashmere Revision",
+ "module": "Cashmere Hub",
+ "engine": "InnoDB",
+ "autoname": "field:revision_code",
+ "field_order": [
+  "overview_tab",
+  "craft_overview",
+  "basic_section",
+  "revision_code",
+  "style",
+  "previous_revision",
+  "sample_size",
+  "dims_column",
+  "length_mm",
+  "width_mm",
+  "sleeve_mm",
+  "top_mm",
+  "status_section",
+  "craft_status",
+  "status_column",
+  "craft_owner",
+  "cad_tab",
+  "craft_drawing",
+  "cad_section",
+  "cad_project",
+  "cad_revision",
+  "cad_hash",
+  "cad_synced",
+  "cad_column",
+  "cad_path",
+  "dxf_path",
+  "cad_record",
+  "cad_files",
+  "bom_tab",
+  "craft_bom",
+  "knit_section",
+  "gauge",
+  "knit_column",
+  "wales_10cm",
+  "courses_10cm",
+  "craft_knit",
+  "review_tab",
+  "craft_review",
+  "sample_section",
+  "sample_length_mm",
+  "sample_width_mm",
+  "sample_weight_g",
+  "sample_column",
+  "sample_note",
+  "sample_cad_hash",
+  "seal_tab",
+  "craft_seal",
+  "seal_section",
+  "image_path",
+  "review_note"
+ ],
+ "fields": [
+  {
+   "fieldname": "overview_tab",
+   "label": "概览",
+   "fieldtype": "Tab Break"
+  },
+  {
+   "fieldname": "craft_overview",
+   "fieldtype": "HTML"
+  },
+  {
+   "fieldname": "basic_section",
+   "fieldtype": "Section Break",
+   "label": "款版与尺寸"
+  },
+  {
+   "fieldname": "revision_code",
+   "label": "款版",
+   "fieldtype": "Data",
+   "reqd": 1,
+   "in_list_view": 0
+  },
+  {
+   "fieldname": "style",
+   "label": "款号",
+   "fieldtype": "Link",
+   "reqd": 1,
+   "in_list_view": 1,
+   "options": "Cashmere Style",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "previous_revision",
+   "label": "来源版",
+   "fieldtype": "Link",
+   "reqd": 0,
+   "in_list_view": 1,
+   "options": "Cashmere Revision"
+  },
+  {
+   "fieldname": "sample_size",
+   "label": "样衣尺码",
+   "fieldtype": "Data",
+   "reqd": 1,
+   "in_list_view": 0
+  },
+  {
+   "fieldname": "dims_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "length_mm",
+   "label": "衣长mm",
+   "fieldtype": "Int",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "width_mm",
+   "label": "半胸宽mm",
+   "fieldtype": "Int",
+   "reqd": 1,
+   "in_list_view": 0
+  },
+  {
+   "fieldname": "sleeve_mm",
+   "label": "袖长mm",
+   "fieldtype": "Int",
+   "reqd": 1,
+   "in_list_view": 0
+  },
+  {
+   "fieldname": "top_mm",
+   "label": "袖顶宽mm",
+   "fieldtype": "Int",
+   "reqd": 1,
+   "in_list_view": 0
+  },
+  {
+   "fieldname": "status_section",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "craft_status",
+   "label": "工艺状态",
+   "fieldtype": "Select",
+   "options": "待出图\n待确认图纸\n图纸有变动\n待建用纱清单\n用纱待提交\n待送审\n待专家审核\n退回修改\n待打样\n打样不合格\n待封样\n已封样\n已作废",
+   "read_only": 1,
+   "in_standard_filter": 1,
+   "search_index": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "status_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "craft_owner",
+   "label": "当前负责",
+   "fieldtype": "Data",
+   "read_only": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "cad_tab",
+   "label": "图纸",
+   "fieldtype": "Tab Break"
+  },
+  {
+   "fieldname": "craft_drawing",
+   "fieldtype": "HTML"
+  },
+  {
+   "fieldname": "cad_section",
+   "fieldtype": "Section Break",
+   "collapsible": 1,
+   "label": "图纸记录"
+  },
+  {
+   "fieldname": "cad_project",
+   "label": "制版工程",
+   "fieldtype": "Data",
+   "read_only": 1,
+   "reqd": 0,
+   "in_list_view": 0
+  },
+  {
+   "fieldname": "cad_revision",
+   "label": "图纸版本",
+   "fieldtype": "Int",
+   "read_only": 1,
+   "reqd": 0,
+   "in_list_view": 0
+  },
+  {
+   "fieldname": "cad_hash",
+   "label": "图纸校验值",
+   "fieldtype": "Data",
+   "read_only": 1,
+   "reqd": 0,
+   "in_list_view": 0
+  },
+  {
+   "fieldname": "cad_synced",
+   "label": "入档时间",
+   "fieldtype": "Datetime",
+   "read_only": 1,
+   "reqd": 0,
+   "in_list_view": 0
+  },
+  {
+   "fieldname": "cad_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "cad_path",
+   "label": "纸样路径",
+   "fieldtype": "Data",
+   "reqd": 1,
+   "in_list_view": 0
+  },
+  {
+   "fieldname": "dxf_path",
+   "label": "DXF路径",
+   "fieldtype": "Data",
+   "reqd": 1,
+   "in_list_view": 0
+  },
+  {
+   "fieldname": "cad_record",
+   "label": "图纸核对记录",
+   "fieldtype": "Long Text",
+   "read_only": 1,
+   "hidden": 1,
+   "reqd": 0,
+   "in_list_view": 0
+  },
+  {
+   "fieldname": "cad_files",
+   "label": "图纸文件",
+   "fieldtype": "Long Text",
+   "read_only": 1,
+   "hidden": 1,
+   "reqd": 0,
+   "in_list_view": 0
+  },
+  {
+   "fieldname": "bom_tab",
+   "label": "用纱与工序",
+   "fieldtype": "Tab Break"
+  },
+  {
+   "fieldname": "craft_bom",
+   "fieldtype": "HTML"
+  },
+  {
+   "fieldname": "knit_section",
+   "label": "横机工艺（试片实测后填）",
+   "fieldtype": "Section Break",
+   "reqd": 0,
+   "in_list_view": 0
+  },
+  {
+   "fieldname": "gauge",
+   "label": "针型",
+   "fieldtype": "Data",
+   "description": "如 12G",
+   "reqd": 0,
+   "in_list_view": 0
+  },
+  {
+   "fieldname": "knit_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "wales_10cm",
+   "label": "洗后横密（针/10cm）",
+   "fieldtype": "Float",
+   "reqd": 0,
+   "in_list_view": 0
+  },
+  {
+   "fieldname": "courses_10cm",
+   "label": "洗后纵密（转/10cm）",
+   "fieldtype": "Float",
+   "reqd": 0,
+   "in_list_view": 0
+  },
+  {
+   "fieldname": "craft_knit",
+   "fieldtype": "HTML"
+  },
+  {
+   "fieldname": "review_tab",
+   "label": "审核与打样",
+   "fieldtype": "Tab Break"
+  },
+  {
+   "fieldname": "craft_review",
+   "fieldtype": "HTML"
+  },
+  {
+   "fieldname": "sample_section",
+   "label": "打样实测记录",
+   "fieldtype": "Section Break",
+   "collapsible": 1,
+   "reqd": 0,
+   "in_list_view": 0
+  },
+  {
+   "fieldname": "sample_length_mm",
+   "label": "打样衣长mm",
+   "fieldtype": "Int",
+   "reqd": 0,
+   "in_list_view": 0,
+   "read_only": 1
+  },
+  {
+   "fieldname": "sample_width_mm",
+   "label": "打样半胸宽mm",
+   "fieldtype": "Int",
+   "reqd": 0,
+   "in_list_view": 0,
+   "read_only": 1
+  },
+  {
+   "fieldname": "sample_weight_g",
+   "label": "打样克重g",
+   "fieldtype": "Float",
+   "reqd": 0,
+   "in_list_view": 0,
+   "read_only": 1
+  },
+  {
+   "fieldname": "sample_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "sample_note",
+   "label": "打样记录",
+   "fieldtype": "Small Text",
+   "reqd": 0,
+   "in_list_view": 0,
+   "read_only": 1
+  },
+  {
+   "fieldname": "sample_cad_hash",
+   "label": "打样所用图纸校验值",
+   "fieldtype": "Data",
+   "read_only": 1,
+   "reqd": 0,
+   "in_list_view": 0
+  },
+  {
+   "fieldname": "seal_tab",
+   "label": "封样",
+   "fieldtype": "Tab Break"
+  },
+  {
+   "fieldname": "craft_seal",
+   "fieldtype": "HTML"
+  },
+  {
+   "fieldname": "seal_section",
+   "fieldtype": "Section Break",
+   "label": "封样材料"
+  },
+  {
+   "fieldname": "image_path",
+   "label": "商品图路径",
+   "fieldtype": "Data",
+   "reqd": 0,
+   "in_list_view": 0
+  },
+  {
+   "fieldname": "review_note",
+   "label": "版师意见",
+   "fieldtype": "Small Text",
+   "reqd": 0,
+   "in_list_view": 0
+  }
+ ],
+ "track_changes": 1,
+ "is_submittable": 1,
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "submit": 1
+  },
+  {
+   "role": "Manufacturing Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "submit": 1
+  },
+  {
+   "role": "Manufacturing User",
+   "read": 1
+  },
+  {
+   "role": "Sales User",
+   "read": 1
+  },
+  {
+   "role": "Cashmere Patternmaker",
+   "read": 1,
+   "write": 1,
+   "submit": 1,
+   "create": 1
+  },
+  {
+   "role": "Ordos Expert",
+   "read": 1
+  }
+ ],
+ "modified": "2026-12-14 21:00:00.000000"
 }

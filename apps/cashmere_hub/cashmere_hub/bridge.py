@@ -68,35 +68,16 @@ def execute(
     doc = frappe.get_doc("Cashmere Revision", revision)
     doc.check_permission("read")
     sealed = doc.docstatus == 1
-    craft = []
-    if frappe.db.exists("DocType", "Ordos Review"):
-        craft = [
-            r.name
-            for r in frappe.get_all(
-                "Ordos Review",
-                filters={
-                    "revision": revision,
-                    "stage": "工艺",
-                    "workflow_state": "专家通过",
-                },
-                fields=["name", "brief"],
-            )
-            if not (r.brief or "").startswith(QA)
-        ]
+    # 工艺台六关：只认写着当前图纸校验值的专家通过单；下一步按卡住的那一关说。
+    from cashmere_hub import craft as steps
+
+    craft = steps.approved(doc) if frappe.db.exists("DocType", "Ordos Review") else []
     base = dict(
         source=frappe.local.site,
         revision=revision,
         sealed=sealed,
         craft=craft,
-        next=(
-            "已封样"
-            if sealed
-            else "未封样。工艺审核已通过，待版师在 ERP 的版次单填写意见（写明 "
-            + craft[0]
-            + "）并提交封样"
-            if craft
-            else "未封样。先送工艺审核，专家通过后由版师封样"
-        ),
+        next=steps.next_step(doc),
         length_mm=doc.length_mm,
         image=doc.image_path,
         cad=doc.cad_path,
@@ -163,6 +144,9 @@ def execute(
         return dict(routes(revision), next=base["next"])
     if action == "revision":
         return base
+    if action == "cad_preview":
+        # 版师助理（AI）提请改版：只排预览，版师在工艺台确认后才提交。
+        return steps.ai_preview(revision)
     if action == "capacity":
         return dict(
             base,

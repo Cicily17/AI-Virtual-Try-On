@@ -1,6 +1,0 @@
-{
- "doctype":"Page", "module":"Cashmere Hub", "name":"cashmere-studio",
- "page_name":"cashmere-studio","title":"羊绒工艺台","standard":"Yes",
- "modified":"2026-12-13 12:00:00.000000",
- "roles":[{"role":"Manufacturing User"},{"role":"Manufacturing Manager"},{"role":"System Manager"}]
-}

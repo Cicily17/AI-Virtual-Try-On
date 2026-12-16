@@ -95,7 +95,7 @@ def call(action, role=None, **params):
     if os.getenv("ORDOS_DATA") and os.getenv("ORDOS_ERP_WRITE") != "1":
         req = params.get("request")
         brief = req.get("brief") if isinstance(req, dict) else None
-        if action in ("lead", "order", "chase", "change") or (
+        if action in ("lead", "order", "chase", "change", "cad_preview") or (
             action == "expert" and brief is not None and not brief.startswith(QA)
         ):
             raise ValueError("隔离数据目录只能向 ERP 写带" + QA + "标记的审核单")
