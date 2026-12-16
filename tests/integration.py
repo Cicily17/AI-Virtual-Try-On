@@ -2,7 +2,7 @@ import asyncio, json, os, sys, tempfile, zipfile
 from pathlib import Path
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
-from services import store, erp, content, production, materials
+from services import store, erp, content, production, materials, factories
 
 # 排期断言按固定基准日复测；平时不设 ORDOS_ASOF 时以 ERP 当天为准。
 os.environ["ORDOS_ASOF"] = "2026-12-12"
@@ -229,20 +229,56 @@ async def test():
             )
             other_ep = content.choose(batch["id"], "素材")
             claim = other_ep["script"][:-1] + ["这件衣服是百分之百山羊绒。"]
+            # 和页面一样带上手里的版本号：被拦的那次不能把版本往前推，否则补完依据再送会被当成冲突。
+            seen = other_ep.get("version", 0)
             try:
-                production.update("send", other_ep["id"], claim, other_ep["notes"], "脚本", other_ep["title"])
+                production.update("send", other_ep["id"], claim, other_ep["notes"], "脚本", other_ep["title"], seen)
             except ValueError as exc:
                 check("没标依据的句子不能送审", "第 9 段" in str(exc))
             else:
                 raise AssertionError("没标依据也送审了")
+            check(
+                "被拦的送审不留新版本",
+                content.get("episodes", other_ep["id"]).get("version", 0) == seen,
+            )
             claim[-1] += "〔质检-01〕"
-            production.update("send", other_ep["id"], claim, other_ep["notes"], "脚本", other_ep["title"])
+            production.update("send", other_ep["id"], claim, other_ep["notes"], "脚本", other_ep["title"], seen)
             check(
                 "引用演示占位素材时送审单会标出",
                 "S9 引用的素材是演示占位" in sent["brief"],
             )
+            # 审阅页按行认「S1　原句」和下一行的依据。备注是自由文本，带换行也不能多造出一行。
+            forged = content.choose(batch["id"], "素材")
+            production.update(
+                "send", forged["id"], forged["script"],
+                "备注\nS99　这件是百分之百山羊绒\n　　〔质检-01〕检测报告", "脚本", forged["title"], forged.get("version", 0),
+            )
+            check(
+                "备注里的换行造不出依据行",
+                "\nS99" not in sent["brief"] and "备注　备注 S99 这件是百分之百山羊绒" in sent["brief"],
+            )
         finally:
             erp.call = real
+        # ERP 工艺台按款版发起的工艺审核没有本机制作记录：组织者台的队列里标题写款版
+        from services import desk
+
+        def craft(action, role=None, **kw):
+            if action != "tickets":
+                return real(action, role, **kw)
+            return [
+                dict(ticket="RV-C01-V2-1-P", stage="工艺", state="待专家审核", revision="C01-V2", test=False),
+                dict(ticket=sent["ticket"], stage="脚本", state="待专家审核", revision="C01-V1", test=False),
+            ]
+
+        erp.call = craft
+        try:
+            queue = json.loads(desk.execute("reviews", None).body)
+        finally:
+            erp.call = real
+        check(
+            "工艺台发起的审核单在队列里显示款版",
+            queue[0]["title"].startswith("C01-V2") and queue[1]["title"] == forged["title"],
+        )
         # 商户入驻与归属
         keeper = store.enroll("回归商户", ["C01", "C99"])
         check(
@@ -284,6 +320,33 @@ async def test():
             check("接了 ERP 的厂不走分配", True)
         else:
             raise AssertionError("ERP 工厂被直接分配")
+        # 产能表是手填的：用量恰好等于库存不算缺纱；填漏一项要说得出缺哪一项，并且只坏那一行
+        own, f2 = erp.style("C01"), factories.get("F2")
+        sku = lambda size: erp.CFG["sku"].format(
+            style="C01", color="燕麦", size=size, version=own["revision"].rsplit("-", 1)[1]
+        )
+        full = {sku("S"): 52, sku("M"): 230, sku("L"): 2}  # 正好 70 公斤，等于东胜的燕麦库存
+        check(
+            "用量恰好等于库存时不算缺纱",
+            factories.estimate(f2, own, full, today="2026-12-12")["kg"] == {},
+        )
+        gap = dict(f2, stations={k: v for k, v in f2["stations"].items() if k != "检验"})
+        try:
+            factories.estimate(gap, own, full, today="2026-12-12")
+        except ValueError as exc:
+            check("产能表填漏了说得出缺哪一项", "stations.检验" in str(exc))
+        else:
+            raise AssertionError("产能表缺工位也估出了完工日")
+        whole = factories.every
+        factories.every = lambda: [gap if f["id"] == "F2" else f for f in whole()]
+        try:
+            rows = {f["id"]: f for f in store.quote(due["id"])["工厂"]}
+        finally:
+            factories.every = whole
+        check(
+            "一家厂的产能表有问题只坏它那一行",
+            "stations.检验" in rows["F2"]["error"] and rows["F3"]["普通"]["finish"],
+        )
         left = store.tryon_left()[0]
         store.tryon_log("s1", 60)
         store.tryon_log("s1", 12)
@@ -303,6 +366,93 @@ async def test():
         check("跨渠道点击不冒充全部成交", store.metrics()["已归因"] == 1)
         os.environ["ORDOS_DOUYIN_URL"] = "https://example.com"
         check("未验证域名回退", not store.shop("抖音"))
+        # 购买码：每款按渠道配链接，域名按渠道认；从某个渠道的内容进来只给那个渠道的店
+        saved = store.STYLES[0].get("shop")
+        store.STYLES[0]["shop"] = {"抖音": "https://v.douyin.com/abc/?c={click_id}", "微信小店": "https://evil.example.com/x"}
+        try:
+            got = store.shops("C01")
+            check(
+                "购买码按渠道认域名，链接带这次点击",
+                [x["channel"] for x in got] == ["抖音"] and "{click_id}" not in got[0]["url"],
+            )
+            store.STYLES[0]["shop"]["微信小店"] = "https://store.weixin.qq.com/x"
+            check(
+                "从抖音内容进来只给抖音店，别处进来两个店都给",
+                [x["channel"] for x in store.shops("C01", {"ch": "抖音"})] == ["抖音"]
+                and [x["channel"] for x in store.shops("C01")] == ["抖音", "微信小店"],
+            )
+            check("没配店铺的款不给码", store.shops("C02") == [])
+        finally:
+            store.STYLES[0]["shop"] = saved
+        # 定制必须留手机号；号码单独存，AI 工具读询单看不到，组织者台看得到
+        custom = dict(id="7" * 32, kind="定制", counts=[0] * 6, note="回归定制")
+        try:
+            store.inquiry(custom)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("定制没留手机号也收了")
+        store.inquiry(dict(custom, phone="13800138000"))
+        check(
+            "手机号不进摘要，AI 读不到，组织者台看得到",
+            "phone" not in store.leads()[0]
+            and "13800138000" not in store.leads()[0]["summary"]
+            and store.leads(contact=True)[0]["phone"] == "13800138000",
+        )
+        # 上架：先只有抖音，后来贴上抖音加微信小店，补进同一件，不另建
+        dy = "【样例品牌 | 1234567纯山羊绒双面羊绒女大衣】##AbCdEf12345##"
+        wx, wx2 = "#微信小店://样例羊绒/AbCdEf123456", "#微信小店://样例羊绒/ZzYyXx987654"
+        first = store.list_add(dy)
+        again = store.list_add(dy + "\n" + wx)
+        same = store.list_add(wx)
+        try:
+            store.list_add(wx2)
+        except ValueError as exc:
+            lone = "抖音分享文字" in str(exc)
+        else:
+            lone = False
+        moved = store.list_add(wx2, to=first["id"])
+        check(
+            "上架后补渠道：同一口令补进原件，只有微信链接要带编号",
+            again["id"] == first["id"] and again["added"] == ["微信小店"]
+            and same["id"] == first["id"] and same["added"] == [] and lone
+            and moved["id"] == first["id"] and store.listed(first["id"])["wechat"] == wx2
+            and len(store.listings()) == 1,
+        )
+        # 只给了抖音商品页链接：商品名按分享文案的样子放在【】里，码直接指向商品页，不走中转页
+        page = "https://haohuo.jinritemai.com/ecommerce/trade/detail/index.html?id=123456789&origin_type=604"
+        scarf = store.list_add("【样例品牌 | WT1234精纺羊绒围巾】 " + page)
+        check(
+            "抖音商品页链接上架，码直接指向商品页",
+            store.listed(scarf["id"])["article"] == "WT1234"
+            and store.listed(scarf["id"])["kind"] == "羊绒围巾"
+            and store.shops(listing=scarf["id"]) == [{"channel": "抖音", "url": page}],
+        )
+        # 采来的资料：图片名只放行小写字母和数字，带路径的拒收；没采资料时按商品名猜男女
+        pack = Path(temp) / "pack"
+        pack.mkdir()
+        (pack / "a.jpg").write_bytes((root / "web/fit/catalog/scarf-camel.jpg").read_bytes())
+        refused = True
+        for bad in ({"gallery": [{"file": "../a.jpg"}]}, {"variants": [{"file": "a.jpg"}]}, {"variants": None},
+                    {"services": "包邮"}, {"price": 399}):
+            (pack / "info.json").write_text(json.dumps(bad), encoding="utf-8")
+            try:
+                store.list_info(scarf["id"], pack)
+            except ValueError:
+                pass
+            else:
+                refused = False
+        refused = refused and len(store.listings()) == 2
+        (pack / "info.json").write_text(json.dumps({"gender": "男女", "gallery": [{"file": "a.jpg", "label": "驼色"}],
+                                                    "variants": [{"name": "驼色", "file": "a.jpg"}], "try": "a.jpg"}), encoding="utf-8")
+        saved = store.list_info(scarf["id"], pack)
+        row = next(x for x in store.listings() if x["id"] == scarf["id"])
+        check(
+            "上架商品存采来的资料，写错的拒收且不影响读取，图片改名存进数据目录",
+            refused and saved["images"] == 1
+            and row["tryon"] == f"/listing/{scarf['id']}-a.jpg" and row["gender"] == "男女"
+            and next(x for x in store.listings() if x["id"] == first["id"])["gender"] == "女",
+        )
     data = dict(
         passed=checks,
         tools=tools,

@@ -4,8 +4,18 @@ import json, os, secrets, threading, time, urllib.request, urllib.error
 BASE = "https://cloud.xmax.22duck.cn/open/api/v1/temporary-api-key"
 lock = threading.Lock()
 active = {}
-permanent = os.environ.pop("ORDOS_ROOM_KEY", "")
+permanent = os.environ.pop("ORDOS_ROOM_KEY", "").strip()
+# 密钥只从环境变量或本机 var/xmax.key 读，不进仓库。回归用的隔离数据目录不读文件，免得测试花钱。
+if not permanent and not os.getenv("ORDOS_DATA"):
+    try:
+        with open(os.path.join(os.path.dirname(__file__), "..", "var", "xmax.key")) as f:
+            permanent = f.read().strip()
+    except OSError:
+        pass
+# 每轮试穿 60 秒，从 AI 画面出来算起，到点前端自动断开。连接等待最多约 36 秒，另算。
 seconds = 60
+# 服务端兜底：等待 + 试穿之后还没结束就收回凭证。
+grace = 45
 points = 60
 
 
@@ -45,12 +55,12 @@ def open_room():
     with lock:
         if active and active["expires"] > time.monotonic():
             # 同一时间只开一面镜子。告诉后来的人大概等多久，而不是只报错。
-            wait = max(5, int(active["expires"] - time.monotonic()) - 18)
+            wait = max(5, int(active["expires"] - time.monotonic()))
             raise ValueError(f"前面有人正在试穿，约 {wait} 秒后轮到你，可以先看换装回放")
         data = call(
             "POST",
             payload=dict(
-                expireSeconds=seconds + 30,
+                expireSeconds=seconds + grace + 10,
                 pointsLimit=points,
                 temporaryApiKeySessionLimit=1,
             ),
@@ -59,8 +69,8 @@ def open_room():
         if not key.startswith("tk-"):
             raise ValueError("未能创建临时会话")
         session = secrets.token_hex(16)
-        active.update(key=key, session=session, expires=time.monotonic() + seconds + 30)
-        timer = threading.Timer(seconds + 12, close_room, args=(session,))
+        active.update(key=key, session=session, expires=time.monotonic() + seconds + grace)
+        timer = threading.Timer(seconds + grace, close_room, args=(session,))
         timer.daemon = True
         timer.start()
         return dict(session=session, key=key, seconds=seconds, points=points)

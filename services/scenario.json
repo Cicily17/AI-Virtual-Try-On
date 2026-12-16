@@ -8,6 +8,8 @@
     "RFQ-02": {"燕麦": {"M": 300}}
   },
   "tryon_budget": 600,
+  "shop_note": "每款的 shop 下按渠道名填店铺商品链接（https，抖音认 douyin.com、jinritemai.com，微信小店认 weixin.qq.com、weixinbridge.com、wxaurl.cn），试衣间点「购买」就弹这些链接的二维码。只有码图（比如小程序码）的，把图放进 web/fit/shop/，填 /fit/shop/文件名。contact 是 DIY 定制页的联系人二维码，图同样放 web/fit/shop/。空着的渠道不显示。改完重启试衣间。",
+  "contact": {"name": "定制顾问", "qr": ""},
   "costs": {
     "note": "演示假设。入企后按真实数字改，再跑 python3 scenarios/cashmere_factory/run.py --styles",
     "yarn_per_kg": 1100,
@@ -49,6 +51,7 @@
       "minutes": {"织片": 30, "套口": 10, "缩绒": 3, "整烫": 4, "检验": 2},
       "price": 480,
       "quotation": "QUO-26-00001",
+      "shop": {"抖音": "", "微信小店": ""},
       "measure": {"size": "M", "length": 620, "width": 560, "sleeve": 480, "top": 400}
     },
     {

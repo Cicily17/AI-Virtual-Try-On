@@ -1,5 +1,5 @@
 """开演前自检：python -m services.preflight。只读；加 --clean 才清理失去本地记录的回归测试审核单。"""
-import shutil, socket, sqlite3, subprocess, sys, os
+import re, shutil, socket, sqlite3, subprocess, sys, os
 from pathlib import Path
 from . import erp
 
@@ -95,11 +95,17 @@ def main():
         tickets = None
     if tickets is not None:
         local = episodes()
-        lost = [t for t in tickets if t["ticket"].split("-")[1] not in local]
+        # 只核对商户台送审的单（RV-<12 位制作编号>-…，同 production.TICKET）。
+        # ERP 工艺台按款版发起的工艺审核（RV-C01-V2-1-P）本来就没有本机制作记录。
+        own = [t for t in tickets if re.fullmatch(r"RV-[a-f0-9]{12}-\d+-[SVP]", t["ticket"])]
+        lost = [t for t in own if t["ticket"].split("-")[1] not in local]
         stale = [t["ticket"] for t in lost if t["test"]]
         real = [t["ticket"] for t in lost if not t["test"]]
         waiting = [t["ticket"] for t in tickets if t["state"] == "待专家审核" and not t["test"]]
-        print(f"        审核单 {len(tickets)} 张，其中回归测试 {sum(t['test'] for t in tickets)} 张，正式待审 {len(waiting)} 张")
+        print(
+            f"        审核单 {len(tickets)} 张，其中回归测试 {sum(t['test'] for t in tickets)} 张，正式待审 {len(waiting)} 张"
+            + (f"，工艺台发起 {len(tickets) - len(own)} 张" if len(own) < len(tickets) else "")
+        )
         check("正式审核单都能对上本地制作记录", not real, "本地找不到：" + "、".join(real))
         if stale and "--clean" in sys.argv:
             clean(stale)

@@ -17,13 +17,16 @@ if(local){
  await p.route('**/api/open',r=>r.fulfill({json:{key:'local-sdk-test',seconds:60,session:'offline'}}))
  await p.route('**/api/start',r=>r.fulfill({json:{live:true,seconds:60,points:60}}))
  await p.route('https://**',r=>r.abort())
- await p.route('**/fit/room.js',async r=>{const resp=await r.fetch();await r.fulfill({response:resp,body:(await resp.text()).replace("await apply(r)","return").replaceAll('catch(e){','catch(e){console.log("STATE "+e.message);')})})
+ await p.route('**/fit/mirror.js',async r=>{const resp=await r.fetch();await r.fulfill({response:resp,body:(await resp.text()).replace("await apply(r)","return").replaceAll('catch(e){','catch(e){console.log("STATE "+e.message);')})})
 }
 try{
  await p.goto('http://127.0.0.1:'+(process.env.ORDOS_PORT||18765))
  await p.locator('#rack button').first().waitFor()
  await p.locator('#hero').evaluate(x=>x.decode())
  await p.screenshot({path:'/tmp/ord-room.png'})
+ // 试衣镜在弹窗里：从商品页开镜，弹窗里带着同品类的其他衣服
+ await p.locator('#try').click()
+ await p.locator('#picks button').first().waitFor()
  if(paid&&!local){
  await p.evaluate(()=>new MutationObserver(()=>console.log('STATE sdk '+document.querySelector('#state').dataset.connection)).observe(document.querySelector('#state'),{attributes:true}))
  p.on('response',async r=>{if(r.url().endsWith('/api/end'))log('end',await r.json())})
@@ -31,7 +34,7 @@ try{
  await p.locator(paid?'#open':'#preview').click()
  await p.evaluate(()=>new MutationObserver(()=>console.log('STATE',document.querySelector('#state').textContent)).observe(document.querySelector('#state'),{childList:true}))
  p.on('console',m=>{if(m.text().startsWith('STATE'))log(m.text().slice(0,80))})
- await p.waitForFunction(()=>document.querySelector('#stop').hidden||document.querySelector('#local video')?.currentTime>0,null,{timeout:30000})
+ await p.waitForFunction(()=>document.querySelector('#stop').hidden||document.querySelector('#local video:not(.warm)')?.currentTime>0,null,{timeout:30000})
  log(await p.locator('#state').innerText())
  assert(await p.locator('#local video').count(),'No camera track')
  const cam=await p.evaluateHandle(()=>document.querySelector('#local video').srcObject?.getVideoTracks()[0])
@@ -47,7 +50,7 @@ try{
  }
  await p.waitForTimeout(2300)
  await p.screenshot({path:'/tmp/ord-live-a.png'})
- await p.locator('#rack button').nth(1).click()
+ await p.locator('#picks button',{hasText:'雾蓝'}).click()
  await p.waitForFunction(()=>document.querySelector('#state').innerText.includes('已选 · 雾蓝开衫')||document.querySelector('#stop').hidden,null,{timeout:18000})
  await p.waitForTimeout(5000)
  await p.screenshot({path:'/tmp/ord-live-b.png'})

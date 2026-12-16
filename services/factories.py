@@ -57,8 +57,14 @@ def workday(day):
 
 def estimate(f, s, counts, early=(), need_by=None, today=None, ahead=()):
     """按产能表估完工日和成本。ahead 是已分给这家厂的 [(款式配置, 数量)]。"""
-    if "minutes" not in s:
+    if not s.get("minutes"):
         raise ValueError(s["style"] + " 的款式配置里没有各工序标准工时，不能按表估算")
+    # 产能表是手填的，填漏了直接说缺什么。
+    gaps = [k for k in ("day_minutes", "yarn_days", "rush_days", "yarn_per_kg") if not f.get(k)] + [
+        f"{k}.{op}" for k in ("stations", "rates") for op in s["minutes"] if not (f.get(k) or {}).get(op)
+    ]
+    if gaps:
+        raise ValueError("产能表没填全：" + "、".join(gaps))
     today = datetime.date.fromisoformat(today or erp.clock())
     pieces, kg, load = need(s, counts)
     stock, queue = dict(f.get("yarn_kg") or {}), {}
@@ -68,7 +74,8 @@ def estimate(f, s, counts, early=(), need_by=None, today=None, ahead=()):
             stock[color] = max(0, stock.get(color, 0) - x)
         for op, minutes in busy.items():
             queue[op] = queue.get(op, 0) + minutes
-    buy = {c: round(x - stock.get(c, 0), 3) for c, x in kg.items() if x > stock.get(c, 0)}
+    # 克数累加有浮点尾数，恰好等于库存时不能算缺。
+    buy = {c: round(x - stock.get(c, 0), 3) for c, x in kg.items() if x - stock.get(c, 0) > 1e-6}
     ready = max(
         [
             today + datetime.timedelta(days=f["rush_days"] if c in early else f["yarn_days"])
