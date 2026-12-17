@@ -2,8 +2,8 @@
 :root{--r:15px}
 .app{grid-template-columns:228px minmax(0,1fr)}
 aside.nav{background:var(--paper);border-right:1px solid var(--line);color:var(--ink);padding:24px 16px;gap:4px;overflow:auto}
-.nav .brand{padding:0 10px 32px}
-.nav .brand b{font-size:20px}
+.nav .brand{display:flex;flex-direction:column;align-items:center;gap:10px;padding-bottom:18px}
+.nav .brand-art{width:172px}
 .nav .brand small{font:500 12px/1.2 system-ui,sans-serif;letter-spacing:.14em;color:var(--sub)}
 .nav .grp{color:var(--faint);font-size:12px;padding:21px 14px 6px}
 .nav button{padding:12px 14px;gap:6px;color:var(--sub)}
@@ -25,7 +25,7 @@ main{padding:0}
 .top p{margin-top:6px;font-size:14px}
 .btn.primary{padding:10px 18px;font-size:14px}
 .panel,.kpi{border-radius:var(--r);box-shadow:var(--shadow)}
-.kpis{gap:16px;margin-bottom:20px}
+.kpis{grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;margin-bottom:20px}
 .kpi{position:relative;padding:18px;transition:transform .2s}
 .kpi:hover{transform:translateY(-2px);border-color:var(--warm)}
 .kpi span{display:flex;align-items:center;gap:9px;color:var(--ink);font-weight:550;font-size:14px}
@@ -75,13 +75,18 @@ td.t{font-weight:550}
 .two{grid-template-columns:repeat(2,minmax(0,1fr))}
 .f,.f :is(input,select,textarea){min-width:0}
 .drawer{height:100dvh}
+.tool-actions{flex-wrap:wrap;justify-content:flex-end;gap:8px}
+.tool-actions .err:not(:empty){flex-basis:100%}
+.tool-actions .err:empty{display:none}
+.tool-actions .btn{font-size:13px;padding:9px 11px}
 .dh .acts{flex-wrap:wrap;max-width:100%}
 .dh .acts .btn.primary{padding:8px 12px}
 [data-design=night] .toast{background:var(--warm);color:var(--navy)}
 @media(max-width:1160px){
  .app{grid-template-columns:200px minmax(0,1fr)}
+ .nav .brand-art{width:158px}
  #main{padding:24px 20px}
- .kpis{gap:10px}
+ .kpis{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
  .kpi{padding:14px}
  .kpi>svg{display:none}
  .kpi span{font-size:13px;gap:6px}
@@ -89,25 +94,18 @@ td.t{font-weight:550}
 }
 @media(max-width:970px){
  .app{display:block}
- aside.nav{position:static;height:auto;flex-direction:row;align-items:center;flex-wrap:nowrap;padding:10px 16px;overflow-x:auto;white-space:nowrap;border-bottom:1px solid var(--line)}
+ aside.nav{position:static;height:auto;flex-direction:row;align-items:center;flex-wrap:nowrap;padding:60px 14px 10px;overflow-x:auto;white-space:nowrap;border-bottom:1px solid var(--line)}
  .nav .grp,.nav .bottom,.desk-head>span{display:none}
  .nav button{padding:8px 12px;font-size:13px;flex-shrink:0}
  .nav button svg,.nav .brand small{display:none}
- .nav .brand{padding:0 8px 0 0}
- .nav .brand b{font-size:16px}
- .nav .brand img{width:32px;height:32px}
+ .nav .brand{position:absolute;top:12px;left:18px;padding:0}
+ .nav .brand-art{width:146px}
  .desk-head{position:absolute;right:12px;top:9px;height:auto;background:none;padding:0;border:0}
- .nav .brand{display:none}
- .nav{padding-right:145px!important}
  .desk-head [data-switcher]{background:var(--paper)}
- .kpis{grid-template-columns:repeat(5,1fr)}
  .kpi span svg{display:none}
  .overview{gap:14px}
 }
 @media(max-width:760px){
- aside.nav{padding:60px 14px 10px!important;gap:4px}
- .nav .brand{display:flex;position:absolute;top:12px;left:18px}
- .nav .brand b{font-size:18px}
  .desk-head{right:10px}
  #main{padding:20px 14px}
  .top{align-items:start;gap:8px;margin-bottom:16px}
@@ -118,8 +116,6 @@ td.t{font-weight:550}
  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:14px}
  .kpi span svg{display:block}
  .kpi b{font-size:26px;margin:8px 0 0}
- .kpi:last-child{grid-column:1/-1;display:flex;align-items:center;gap:12px}
- .kpi:last-child b{margin:0 0 0 auto;order:1}
  .panel h2{padding:14px 16px}
  .seg button{font-size:12px;padding:6px 8px}
  .search{width:100%}

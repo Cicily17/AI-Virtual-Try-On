@@ -1,6 +1,6 @@
-"""暖城多味：企业入驻展示平台 + 贡献者社区（端口 18768）。
+"""暖城多味：鄂尔多斯企业 AI 能力平台（端口 18768）。
 
-两个对外入口：/ 是展示平台（入驻企业、AI 成果），/community 是贡献者社区（需求大厅、贡献者）。
+两个对外入口：/ 提供 AI 工具、大模型资源、入驻企业和 AI 成果，/community 是贡献者社区（需求大厅、贡献者）。
 /admin 是暖城多味运营后台：审入驻、审贡献者、发需求、选人、推进状态、把交付的成果发布到展示平台。
 
 公开提交的东西（入驻申请、贡献者申请、企业需求、接单报名、邀请对接）一律先进待审，运营通过后才公开；
@@ -14,7 +14,16 @@ from starlette.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from pathlib import Path
 from contextlib import contextmanager
-import os, json, re, time, base64, secrets, sqlite3, threading, datetime
+from urllib.parse import urlsplit
+import base64
+import datetime
+import json
+import os
+import re
+import secrets
+import sqlite3
+import threading
+import time
 
 ROOT = Path(__file__).resolve().parent.parent
 WEB = ROOT / "web/hub"
@@ -47,6 +56,8 @@ create table if not exists works(id text primary key, title text, org_id text, p
   featured integer default 0, sample integer default 0, created text);
 create table if not exists bids(id text primary key, need_id text, person_id text, kind text, name text,
   message text, quote text, days text, status text default '待处理', contact text default '{}', created text);
+create table if not exists tools(id text primary key, title text, summary text, tags text default '[]',
+  link text, author text, person_id text, status text default '待审', contact text default '{}', created text);
 """
 JSON_FIELDS = ("tags", "skills", "points", "contact")
 lock = threading.Lock()
@@ -63,14 +74,23 @@ def new_id():
 @contextmanager
 def db():
     DATA.mkdir(parents=True, exist_ok=True)
-    fresh = not (DATA / "hub.db").exists()
     c = sqlite3.connect(DATA / "hub.db", timeout=10)
-    c.row_factory = sqlite3.Row
     try:
-        with lock:
+        c.row_factory = sqlite3.Row
+        with lock, c:
+            fresh = not c.execute("select 1 from sqlite_master where type='table' and name='orgs'").fetchone()
             c.executescript(SCHEMA)
             if fresh:
                 seed(c)
+            # 老库也补一次工具，之后尊重运营的编辑和下线。原来的样厂项目仍是独立示例。
+            if c.execute("pragma user_version").fetchone()[0] < 1:
+                put(c, "tools", dict(
+                    id="content-factory", title="羊绒口播内容工厂", person_id="rongxu",
+                    author="绒序团队", status="已发布", created=now(),
+                    summary="把工艺单、质检记录和实拍素材写成短视频口播稿。逐句标出来源，方便专家核对。",
+                    tags=["口播脚本", "短视频", "素材溯源"], link="",
+                ))
+                c.execute("pragma user_version=1")
         with c:
             yield c
     finally:
@@ -168,6 +188,7 @@ def seed(c):
 
 PUBLIC_ORG = ("id", "name", "industry", "region", "intro", "site", "logo", "tags", "featured", "sample", "created")
 PUBLIC_PERSON = ("id", "name", "role", "city", "skills", "intro", "cases", "avatar", "sample", "created")
+PUBLIC_TOOL = ("id", "title", "summary", "tags", "link", "person_id", "created")
 PUBLIC_NEED = ("id", "title", "org_id", "org_name", "kind", "budget", "due", "background", "deliver", "status",
                "person_id", "sample", "created", "updated")
 
@@ -183,22 +204,28 @@ def site():
         marks = ",".join("?" * len(SHOWN))
         needs = [pick(n, PUBLIC_NEED) for n in rows(c, f"select * from needs where status in ({marks}) order by sample, created desc", *SHOWN)]
         works = rows(c, "select * from works where published=1 order by featured desc, sample, created desc")
+        tools = [pick(x, PUBLIC_TOOL) for x in rows(c, """
+            select t.* from tools t join people p on p.id=t.person_id
+            where t.status='已发布' and p.status='已认证' and p.sample=0
+            order by t.created desc, t.id
+        """)]
         # 报名人数公开（不公开是谁），让贡献者知道竞争情况。
         counts = dict(c.execute("select need_id, count(*) from bids where kind='接单' group by need_id").fetchall())
     for n in needs:
         n["bids"] = counts.get(n["id"], 0)
-    return dict(orgs=orgs, people=people, needs=needs, works=works, kinds=KINDS, roles=ROLES,
+    return dict(orgs=orgs, people=people, needs=needs, works=works, tools=tools, kinds=KINDS, roles=ROLES,
                 industries=INDUSTRIES, steps=SHOWN)
 
 
 # ---------- 公开提交：一律进待审 ----------
 
-def text(data, key, limit, need=True):
+def text(data, key, limit, need=True, label=None):
+    label = label or LABELS.get(key, key)
     v = str(data.get(key) or "").strip()
     if need and not v:
-        raise ValueError(f"请填写{LABELS.get(key, key)}")
+        raise ValueError(f"请填写{label}")
     if len(v) > limit:
-        raise ValueError(f"{LABELS.get(key, key)}太长了（最多 {limit} 字）")
+        raise ValueError(f"{label}太长了（最多 {limit} 字）")
     return v
 
 
@@ -231,7 +258,25 @@ LABELS = dict(
     wechat="微信", role="角色", skills="擅长", cases="做过的项目", title="需求标题", kind="需求类型",
     budget="预算", due="期望完成时间", background="需求背景", deliver="交付要求", message="方案说明",
     quote="报价", days="工期", org_name="企业名称", need_id="需求", person_id="贡献者",
+    author="贡献者名称", summary="工具介绍", link="体验链接",
 )
+
+
+def tool_fields(data):
+    title = text(data, "title", 40, label="工具名称")
+    if not isinstance(data.get("tags", ""), (str, list)):
+        raise ValueError("关键词格式不对")
+    link = text(data, "link", 500, False)
+    if link:
+        try:
+            url = urlsplit(link)
+            valid = (url.scheme == "https" and url.hostname and "@" not in url.netloc
+                     and url.port != 0 and not re.search(r"[\\\s\x00-\x1f]", link))
+        except ValueError:
+            valid = False
+        if not valid:
+            raise ValueError("请填写有效的 HTTPS 体验链接")
+    return dict(title=title, summary=text(data, "summary", 400), tags=tags(data, "tags", 5), link=link)
 
 
 def apply(kind, data):
@@ -253,6 +298,11 @@ def apply(kind, data):
                 city=text(data, "city", 20, False), skills=tags(data, "skills"), intro=text(data, "intro", 600),
                 cases=text(data, "cases", 600, False), contact=contact(data), created=t,
             ))
+        elif kind == "tool":
+            # 公开投稿没有登录态。署名仅供核实，只有运营能把工具挂到认证主页。
+            rid = new_id()
+            put(c, "tools", dict(id=rid, **tool_fields(data), author=text(data, "author", 40),
+                                 contact=contact(data), created=t))
         elif kind == "need":
             rid = new_id()
             put(c, "needs", dict(
@@ -303,6 +353,7 @@ def everything():
             people=rows(c, "select * from people order by created desc"),
             needs=rows(c, "select * from needs order by created desc"),
             works=rows(c, "select * from works order by created desc"),
+            tools=rows(c, "select * from tools order by created desc, id"),
             bids=rows(c, "select * from bids order by created desc"),
             kinds=KINDS, roles=ROLES, industries=INDUSTRIES, steps=STEPS,
         )
@@ -324,7 +375,25 @@ def act(data):
             c.execute("update orgs set status=? where id=?", (choice(data, "status", ("已入驻", "退回", "待审")), rid))
         elif what == "person_status":
             one("people")
-            c.execute("update people set status=? where id=?", (choice(data, "status", ("已认证", "退回", "待审")), rid))
+            status = choice(data, "status", ("已认证", "退回", "待审"))
+            c.execute("update people set status=? where id=?", (status, rid))
+            if status != "已认证":
+                c.execute("update tools set status='已下线' where person_id=? and status='已发布'", (rid,))
+        elif what == "review_tool":
+            tool = one("tools")
+            status = choice(data, "status", ("待审", "退回", "已发布", "已下线"))
+            if not isinstance(data.get("fields", {}), dict):
+                raise ValueError("工具资料格式不对")
+            fields = {**tool, **data.get("fields", {})}
+            pid = str(fields.get("person_id") or "")
+            if status == "已发布" and not c.execute(
+                "select 1 from people where id=? and status='已认证' and sample=0", (pid,)
+            ).fetchone():
+                raise ValueError("发布前请关联已认证的贡献者")
+            values = tool_fields(fields)
+            c.execute("update tools set title=?, summary=?, tags=?, link=?, person_id=?, status=? where id=?",
+                      (values["title"], values["summary"], json.dumps(values["tags"], ensure_ascii=False),
+                       values["link"], pid, status, rid))
         elif what == "need_status":
             need = one("needs")
             status = choice(data, "status", STEPS + ("退回",))

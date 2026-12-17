@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>暖城多味 · 鄂尔多斯企业 AI 赋能平台</title>
-<link rel="icon" href="img/mark.svg">
-<script src="img/ui/design.js"></script>
+<title>暖城多味 · 鄂尔多斯企业 AI 能力平台</title>
+<link rel="icon" type="image/png" sizes="96x96" href="img/tasty-ordos-icon.png">
+<script src="img/ui/design.js?v=ai1"></script>
 <style>
 :root{
  --ok:#12714f;--ok-soft:#e2f6ed;--blue:#2d63c8;--blue-soft:#e4ecfb;--amber:#875816;--amber-soft:#fbf0d9;
@@ -165,29 +165,33 @@ textarea{resize:vertical;min-height:84px}
 
 footer.site{background:var(--navy);color:#aeb6cc;padding:40px 0;font-size:13px;margin-top:20px}
 footer.site .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
-footer.site b{color:#fff;font:700 17px/1 var(--serif);letter-spacing:.08em}
 footer.site a:hover{color:#fff}
 
 </style>
-<link rel="stylesheet" href="img/ui/design.css">
-<link rel="stylesheet" href="img/ui/site.css">
-<link rel="stylesheet" href="img/ui/cloud.css">
+<link rel="stylesheet" href="img/ui/design.css?v=tasty1">
+<link rel="stylesheet" href="img/ui/site.css?v=ai1">
+<link rel="stylesheet" href="img/ui/cloud.css?v=tasty1">
+<link rel="stylesheet" href="img/ui/capabilities.css?v=ai1">
 <header class="mast"><div class="wrap bar">
- <a class="brand" href="#/"><img src="img/mark.svg" alt=""><span><b>暖城多味</b><small>NUANCHENG DUOWEI</small></span></a>
- <nav class="switch" aria-label="主导航"><a id="sw-show" href="#/">企业展示</a><a href="#/works">AI 成果</a><a href="#/orgs">入驻企业</a><a id="sw-comm" href="#/community">贡献者社区</a></nav>
+ <a class="brand brand-art" href="#/" aria-label="暖城多味首页"></a>
+ <nav class="switch" aria-label="主导航"><a id="sw-show" href="#/">首页</a>
+  <a href="#/tools">AI 工具</a><a href="#/models">AI 大模型</a><a href="#/works">AI 成果</a>
+  <a href="#/orgs" aria-label="入驻企业"><span>入驻</span>企业</a><a id="sw-comm" href="#/community" aria-label="贡献者社区"><span>贡献者</span>社区</a></nav>
  <div data-switcher></div>
  <button id="search" title="查找 AI 方案 (⌘ K)" aria-label="查找 AI 方案" data-guide></button>
  <button class="btn primary" id="cta"></button>
 </div></header>
 <main id="app"></main>
 <footer class="site"><div class="wrap">
- <div><b>暖城多味</b><p style="margin-top:10px">企业入驻展示 · 贡献者社区 · 鄂尔多斯</p></div>
- <div style="display:flex;gap:22px;align-items:end;flex-wrap:wrap"><a href="#/orgs">入驻企业</a><a href="#/works">AI 成果</a><a href="#/community">需求大厅</a><a href="#/people">贡献者</a><a href="admin" data-page="admin">运营入口</a></div>
+ <a href="#/" aria-label="暖城多味首页"><img class="brand-full" src="img/tasty-ordos.jpg" alt="暖城多味 · TASTY ORDOS · 鄂尔多斯高原农牧优品"></a>
+ <div class="foot-links"><nav aria-label="页脚导航"><a href="#/tools">AI 工具</a><a href="#/models">AI 大模型</a><a href="#/orgs">入驻企业</a><a href="#/works">AI 成果</a><a href="#/community">需求大厅</a><a href="#/people">贡献者</a><a href="admin" data-page="admin">运营入口</a></nav>
+  <p>暖城多味 · 鄂尔多斯企业 AI 能力平台</p></div>
 </div></footer>
 
 <dialog id="dlg" aria-label="申请表单"></dialog>
 <dialog id="guide" aria-labelledby="guide-title"></dialog>
-<script src="img/ui/showcase.js"></script>
+<script src="img/ui/capabilities.js?v=ai1"></script>
+<script src="img/ui/showcase.js?v=ai1"></script>
 <script src="img/ui/cloud.js"></script>
 
 <script>
@@ -239,9 +243,11 @@ const filters=(items,on,key)=>`<div class="filters">${['全部',...items].map(x=
 // ---------- 页面 ----------
 const PAGES={
  home(){
-  const works=D.works, orgs=D.orgs, open=D.needs.filter(n=>n.status==='征集中')
-  if(design()==='cloud')return hero(works)+cloudHome(works,orgs,open)
-  return hero(works)+`
+  // 已有独立工具时，首页不再重复展示青川样厂的同名示例。
+  const works=D.works.filter(w=>!isStudioExample(w)), orgs=D.orgs, open=D.needs.filter(n=>n.status==='征集中')
+  const top=hero(works)+capabilities()
+  if(design()==='cloud')return top+cloudHome(works,orgs,open)
+  return top+`
   <section class="sec spotlight"><div class="wrap">
    <div class="sec-h"><h2>精选 AI 成果</h2><a class="more" href="#/works">全部成果 ${icon('arrow')}</a></div>
    <div class="grid gallery">${works.slice(0,3).map(workCard).join('')||'<div class="empty">还没有发布的成果</div>'}</div>
@@ -256,6 +262,9 @@ const PAGES={
    <div class="band"><div><h2>想让 AI 帮企业做点什么？</h2><p>说说你的想法，暖城多味帮你梳理需求、找到合适的贡献者。<a href="#/flow">了解协作流程 →</a></p></div><button class="btn primary" data-open="need">发布需求 ${arrow}</button></div>
   </div></section>`
  },
+ tools(){return toolsPage()},
+ tool(id){return toolPage(id)},
+ models:modelsPage,
  orgs(arg){
   const on=arg||'全部', list=D.orgs.filter(o=>on==='全部'||o.industry===on)
   return `<section class="sec"><div class="wrap"><div class="sec-h"><div><h2>入驻企业</h2><p>共 ${D.orgs.length} 家。</p></div><button class="btn primary" data-open="org">申请入驻</button></div>
@@ -289,6 +298,7 @@ const PAGES={
   <div class="detail"><div class="card main">
    <div class="tags" style="margin-bottom:10px"><span class="chip warm">${esc(w.kind)}</span><span class="st ${w.state==='已上线'?'live':'demo'}">${esc(w.state||'')}</span>${sample(w)}</div>
    <h1>${esc(w.title)}</h1><p class="muted" style="margin-top:8px;font-size:16px">${esc(w.summary)}</p>
+   ${isStudioExample(w)?'<a class="btn primary" style="margin-top:16px" href="#/tool/content-factory">试写口播 '+arrow+'</a>':''}
    ${w.cover?`<div class="bigcover"><img src="${esc(w.cover)}" alt=""></div>`:''}
    ${(w.points||[]).length?`<h2>能做什么</h2><ul class="points">${w.points.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
    ${n?`<h2>从需求到上线</h2><p class="muted" style="font-size:14px;margin-bottom:12px">查看最初的需求和交付标准。</p><a class="mini" href="#/need/${esc(n.id)}"><div><b>${esc(n.title)}</b><span>${esc(n.org_name)} · ${esc(n.status)}</span></div></a>`:''}
@@ -321,13 +331,15 @@ const PAGES={
  },
  person(id){
   const p=person(id); if(!p) return missing()
-  const works=D.works.filter(w=>w.person_id===id), needs=D.needs.filter(n=>n.person_id===id)
+  const tools=D.tools.filter(t=>t.person_id===id)
+  const works=D.works.filter(w=>w.person_id===id&&!isStudioExample(w)), needs=D.needs.filter(n=>n.person_id===id)
   return `<div class="wrap"><div class="crumb"><a href="#/community">贡献者社区</a> / <a href="#/people">贡献者</a> / ${esc(p.name)}</div>
   <div class="detail"><div class="card main">
    <div style="display:flex;gap:18px;align-items:center">${avatar(p,76)}<div><h1>${esc(p.name)}</h1><div class="faint" style="margin-top:4px">${esc(p.role)}${p.city?' · '+esc(p.city):''}</div></div></div>
    <div class="tags" style="margin-top:16px">${sample(p)}${(p.skills||[]).map(s=>`<span class="chip">${esc(s)}</span>`).join('')}</div>
    <h2>自我介绍</h2><p class="text">${esc(p.intro)}</p>
    ${p.cases?`<h2>做过的项目</h2><p class="text">${esc(p.cases)}</p>`:''}
+   ${tools.length?`<h2>发布的 AI 工具</h2><div class="list">${tools.map(t=>`<a class="mini" href="#/tool/${esc(t.id)}">${icon('tools')}<div><b>${esc(t.title)}</b><span>${esc(t.summary)}</span></div>${icon('arrow')}</a>`).join('')}</div>`:''}
    ${works.length?`<h2>在平台交付的成果</h2><div class="grid g2">${works.map(workCard).join('')}</div>`:''}
    ${needs.length?`<h2>承接的需求</h2><div class="list">${needs.map(n=>`<a class="mini" href="#/need/${esc(n.id)}"><div style="flex:1"><b>${esc(n.title)}</b><span>${esc(n.org_name)}</span></div>${st(n.status)}</a>`).join('')}</div>`:''}
   </div>
@@ -361,7 +373,7 @@ function community(tab,arg){
  return `<section class="cband"><div class="wrap">
   <div><span class="eyebrow">ORDOS / COMMUNITY</span><h1>贡献者社区</h1>
   <p>从本地企业的需求出发，找到适合你的 AI 项目。</p>
-  <div class="acts"><button class="btn primary" data-open="person">成为贡献者 ${arrow}</button><button class="btn ghost" data-open="need">企业发布需求</button></div></div>
+  <div class="acts"><button class="btn primary" data-open="person">成为贡献者 ${arrow}</button><button class="btn ghost" data-open="need">企业发布需求</button><button class="submit-link" data-open="tool">提交工具 ${icon('arrow')}</button></div></div>
   ${buddies()}</div></section>
   <div class="wrap" style="padding-bottom:64px"><nav class="tabs"><a href="#/community" class="${tab==='needs'?'on':''}">需求大厅<span>${open} 个征集中</span></a><a href="#/people" class="${tab==='people'?'on':''}">贡献者<span>${D.people.length}</span></a><a href="#/flow" class="${tab==='flow'?'on':''}">怎么协作</a></nav>${body}</div>`
 }
@@ -373,6 +385,13 @@ const CONTACT=`<div class="row"><label>联系人<i>*</i><input name="person" req
 <label>微信号<span class="hint">选填，方便暖城多味拉群对接</span><input name="wechat" maxlength="40"></label>
 <div class="secure">${icon('lock')} 仅暖城多味运营人员可见联系方式。</div>`
 const FORMS={
+ tool:()=>({title:'提交 AI 工具',sub:'暖城多味会核实贡献者身份，审核通过后在 AI 工具和贡献者主页展示。',kind:'tool',fields:`
+  <div class="row"><label>工具名称<i>*</i><input name="title" required maxlength="40"></label><label>贡献者名称<i>*</i><input name="author" required maxlength="40" placeholder="个人或团队名"></label></div>
+  <label>工具介绍<i>*</i><textarea name="summary" required maxlength="400" placeholder="适合谁用？需要准备什么？能得到什么结果？"></textarea></label>
+  <label>关键词<span class="hint">最多 5 个，用逗号隔开</span><input name="tags" maxlength="84" placeholder="如 口播脚本，短视频"></label>
+  <label>公开体验链接<span class="hint">选填，留空可通过邀请对接</span><input name="link" type="url" maxlength="500" placeholder="https://"></label>${CONTACT}`,
+  done:'工具已提交，等待审核',doneSub:'运营人员会联系你核对工具和署名。通过后即可在「AI 工具」查看。'}),
+
  org:()=>({title:'企业申请入驻',sub:'暖城多味审核通过后，企业会出现在展示平台上。',kind:'org',fields:`
   <label>企业名称<i>*</i><input name="name" required maxlength="40"></label>
   <div class="row"><label>行业<i>*</i><select name="industry" required>${opt(D.industries,'请选择')}</select></label><label>所在地<input name="region" maxlength="20" placeholder="鄂尔多斯 · 东胜区"></label></div>
@@ -428,29 +447,37 @@ function openForm(name,id){
 // ---------- 路由 ----------
 function render(){
  if(!D) return
- const [,name='',arg='']=(location.hash||'#/').split('/')
+ const [,name='',arg='',selection='']=(location.hash||'#/').split('/')
  let filter
  try{filter=decodeURIComponent(arg)}catch{filter=''}
  const page=Object.hasOwn(PAGES,name||'home')?(name||'home'):'home'
  const comm=['community','people','flow','need','person'].includes(page)
- const active=comm?'community':({org:'orgs',work:'works',home:''}[page]??page)
+ const active=comm?'community':({org:'orgs',work:'works',tool:'tools',home:''}[page]??page)
  for(const a of document.querySelectorAll('.switch a')){
   if(a.hash==='#/'+active)a.setAttribute('aria-current','page')
   else a.removeAttribute('aria-current')
  }
  $('#search').innerHTML=icon('search')
- const cta=$('#cta'); cta.innerHTML=(comm?'发布需求':'申请入驻')+icon('jump'); cta.dataset.open=comm?'need':'org'
- $('#app').innerHTML=PAGES[page](filter)
+ const cta=$('#cta')
+ cta.dataset.open=comm?'need':page==='tool'?'tool':'org'
+ cta.innerHTML=({need:'发布需求',tool:'提交工具',org:'申请入驻'}[cta.dataset.open])+icon('jump')
+ $('#app').innerHTML=PAGES[page](filter,selection)
  wireHero()
  if(page==='home' && design()==='cloud')wireCloud()
- document.title=(comm?'贡献者社区':'企业展示')+' · 暖城多味'
+ if(page==='tool')wireStudio(selection)
+ document.title=({community:'贡献者社区',tools:'AI 工具',models:'AI 大模型',works:'AI 成果',orgs:'入驻企业'}[active]||'鄂尔多斯企业 AI 能力平台')+' · 暖城多味'
 }
 document.addEventListener('click',e=>{
  const t=e.target.closest('[data-open],[data-bid],[data-invite],[data-close],[data-ind],[data-wk],[data-nk],[data-progress],[data-role]')
  if(!t) return
  if(t.dataset.open) openForm(t.dataset.open)
  else if(t.dataset.bid) openForm('bid',t.dataset.bid)
- else if(t.dataset.invite){e.preventDefault();openForm('invite',t.dataset.invite)}
+ else if(t.dataset.invite){
+  e.preventDefault()
+  openForm('invite',t.dataset.invite)
+  const tool=D.tools.find(x=>x.id===t.dataset.tool)
+  if(tool)$('#dlg [name="message"]').value='想了解「'+tool.title+'」的使用方式。'
+ }
  else if('close' in t.dataset) $('#dlg').close()
  else if('nk' in t.dataset||'progress' in t.dataset){
   const kind=t.dataset.nk||$('.facets .on[data-nk]').dataset.nk
@@ -469,7 +496,7 @@ let last=location.hash.split('/')[1]
 let seen=''
 // 地址都用相对路径：本机在根目录，服务器上挂在 /nuancheng/ 下面，两边都能用。图片路径存的是 /img/…、/media/…，去掉开头的斜杠。
 const rel=x=>{for(const k of ['logo','cover','avatar'])if(typeof x[k]==='string'&&/^\/(img|media)\//.test(x[k]))x[k]=x[k].slice(1);return x}
-const load=()=>fetch('api/site').then(r=>r.text()).then(t=>{if(t!==seen){seen=t;D=JSON.parse(t);for(const k of ['orgs','people','works'])D[k].forEach(rel);render()}})
+const load=()=>fetch('api/site').then(r=>r.text()).then(t=>{if(t!==seen){seen=t;D=JSON.parse(t);D.tools??=[];for(const k of ['orgs','people','works'])D[k].forEach(rel);render()}})
 document.addEventListener('designchange',render)
 addEventListener('hashchange',()=>{const now=location.hash.split('/')[1];render();if(now!==last)scrollTo({top:0});last=now;load().catch(()=>{})})
 if(/\/community$/.test(location.pathname)&&!location.hash) history.replaceState(null,'','./'+location.search+'#/community')
