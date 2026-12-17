@@ -128,12 +128,16 @@ def body(path):
 
 def yarns(look, path):
     """每种颜色配一种纱。大身按单品图上量到的配：顾客看中的是图，图画出来的颜色常和设计稿写的色值差不少。
+    图上的颜色在色卡里没有接近的、设计稿写的颜色有，就先按设计稿配：硬配最近的会把燕麦色配成烟粉。
     点缀的颜色面积小、量不准，按设计稿的色值。没有单品图就都按设计稿。"""
-    got, rows = body(path), []
+    got, rows, near = body(path), [], RULES["yarn"]["near"]
     for i, c in enumerate(look["colors"][:4]):
         want = magic.parts(c["hex"])
         lab, off = (got[0], round(magic.apart(want, got[0]), 1)) if got and not i else (want, None)
         y, gap = match(lab)
+        plain, miss = match(want), ""
+        if off and gap > near >= plain[1]:
+            miss, (y, gap) = f"{y['code']} {y['name']}，色差 {gap}", plain
         share = (got[1] if got else 0.7) if not i else (1 - (got[1] if got else 0.7)) / (len(look["colors"][:4]) - 1)
         same = next((r for r in rows if r["code"] == y["code"]), None)
         if same:
@@ -141,7 +145,7 @@ def yarns(look, path):
             same["names"].append(c["name"])
             same["share"] += share
             continue
-        rows.append(dict(names=[c["name"]], want=c["hex"], seen=code(lab), off=off, share=share, gap=gap, ok=gap <= RULES["yarn"]["near"], **y))
+        rows.append(dict(names=[c["name"]], want=c["hex"], seen=code(lab), off=off, share=share, gap=gap, ok=gap <= near, miss=miss, **y))
     total = sum(r["share"] for r in rows) or 1
     return [dict(r, share=round(r["share"] / total, 3)) for r in rows]
 
@@ -246,6 +250,10 @@ def needles(look, got, m, given):
             rest.append(f"大身是{got['针法']}，这里按平针排，花型要占的针数另加")
         if got["图案"] in ("提花", "嵌花"):
             rest.append(f"{got['图案']}的意匠格另排，收针要两侧同步，别伤到花")
+        elif len(look["colors"]) > 1:
+            rest.append(f"这件有{'、'.join(c['name'] for c in look['colors'])}，这里只排针数，哪一段换纱要师傅标上" + (f"（图上看到：{'、'.join(got['parts'])}）" if got["parts"] else ""))
+        if not given.get("款式标记"):
+            rest.append("袖型没从图上认，先按落肩排；图上是装袖、插肩袖的，在「款式标记」里改，交给师傅排")
     return dict(x, rest=rest, shapes=knit.RULES["shapes"])
 
 
@@ -278,7 +286,9 @@ def draft(look, got, photo=None, given=None):
     """表填好之后的部分全是程序算的。look 是设计，got 是填好的表，photo 是单品图路径，given 是量来的实物尺寸。"""
     rows, given = yarns(look, photo), given or {}
     out = dict(kind=look["kind"], label=look["label"], sheet=got, yarns=rows, changes=[], todo=[], size=None, plan=None, knit=None, base="", given=given)
-    out["todo"] += [f"{r['names'][0]}设计稿写的是 {r['want']}，图上画成了 {r['seen']}，按图配纱，要和顾客确认" for r in rows if (r["off"] or 0) > 10]
+    out["todo"] += [f"{r['names'][0]}设计稿写的是 {r['want']}，图上画成了 {r['seen']}，"
+                    + (f"色卡里没有接近的纱（最近 {r['miss']}），先按设计稿配 {r['code']} {r['name']}，颜色要和顾客确认" if r["miss"] else "按图配纱，要和顾客确认")
+                    for r in rows if r["miss"] or (r["off"] or 0) > 10]
     out["todo"] += [f"{'、'.join(r['names'])}最近的是 {r['code']} {r['name']}，色差 {r['gap']}，要打色样" for r in rows if not r["ok"]]
     if look["kind"] == "羊绒衫":
         base, m, changes, grams, minutes, todo = sizes(got, given)
@@ -351,9 +361,13 @@ def brief(summary):
     x = json.loads(path.read_text())
     said = "、".join(v for k, v in x["sheet"].items() if k in FIELDS and v not in (UNSEEN, "无"))
     given = x.get("given") or {}
+    if x["sheet"]["parts"]:
+        said += "，部件 " + "、".join(x["sheet"]["parts"])
     rows = [said, "配纱 " + "、".join(r["code"] + " " + r["name"] for r in x["yarns"])] + ([f"底款 {x['base']}"] if x["base"] else [])
     if any(k in GIVEN for k in given):
         rows.append("实物量 " + "、".join(f"{k} {given[k]:g}" for k in GIVEN if k in given) + " cm")
+    if "横密" in given:
+        rows.append(f"试片洗后每 10 厘米 {given['横密']:g} 针、{given['纵密']:g} 转")
     # 没有试片密度时针数是模板算的，不往 ERP 里写，免得被当成能上机的。
     if x.get("knit") and x["knit"]["ok"] and not x["knit"]["density"]["demo"]:
         rows.append("排针 " + x["knit"]["summary"])

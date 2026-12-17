@@ -179,7 +179,7 @@ def _expert(revision, request):
 
 
 def lead(revision, quotation, request):
-    """批发询单交销售并建报价草稿；定制意向交版师。重复转交返回原记录。"""
+    """批发询单交销售并建报价草稿；定制意向交版师。重复转交返回原记录；定制的待办还开着就换成最新的草稿。"""
     user = frappe.session.user
     kind = (request or {}).get("kind")
     if user not in (SALES, DESIGNER) or (kind == "定制") != (user == DESIGNER):
@@ -190,9 +190,17 @@ def lead(revision, quotation, request):
         frappe.throw("未知款版")
     key = revision + " / " + request["id"]
     title = "询单 " + request["id"][:8] + " / " + revision
+    text = key + " / " + frappe.utils.escape_html(request["summary"])
+    tail = " / 如需改版，新建版次并把来源版选为 " + revision if kind == "定制" else ""
     with frappe.cache.lock("ordos-" + request["id"], timeout=30):
         existing = frappe.db.exists("ToDo", {"description": ["like", key + "%"]})
         if existing:
+            # 实物尺寸常在转交之后才量到，重算过的草稿要跟到版师手上。
+            todo = frappe.get_doc("ToDo", existing)
+            if tail and todo.status == "Open" and todo.description != text + tail:
+                todo.description = text + tail
+                todo.save()
+                frappe.db.commit()
             return {
                 "todo": existing,
                 "quotation": frappe.db.get_value("Quotation", {"title": title}, "name"),
@@ -227,15 +235,12 @@ def lead(revision, quotation, request):
             for r in q.items:
                 r.qty = matrix[r.item_code]
             draft = q.insert().name
-        text = key + " / " + frappe.utils.escape_html(request["summary"])
         if draft:
             text += " / 报价草稿 " + draft
-        if kind == "定制":
-            text += " / 如需改版，新建版次并把来源版选为 " + revision
         doc = frappe.get_doc(
             dict(
                 doctype="ToDo",
-                description=text,
+                description=text + tail,
                 allocated_to=user,
                 status="Open",
                 reference_type="Cashmere Revision",

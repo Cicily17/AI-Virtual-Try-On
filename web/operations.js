@@ -294,11 +294,12 @@ function paper(x, box, lead) {
   const w = open('', '_blank')
   if (!w) return alert('浏览器拦住了打印窗口，请允许弹出窗口后再点一次')
   const body = box.cloneNode(true)
-  for (const el of body.querySelectorAll('form,button,.actions')) el.remove()
+  for (const el of body.querySelectorAll('form')) el.closest('tr').remove()
+  for (const el of body.querySelectorAll('button,.actions')) el.remove()
   w.document.title = x.label + ' 工艺草稿'
   const css = w.document.createElement('style')
   css.textContent =
-    'body{font:13px/1.6 "PingFang SC","Microsoft YaHei",sans-serif;margin:24px;color:#222}table{border-collapse:collapse;width:100%;margin:8px 0}th,td{border:1px solid #999;padding:4px 8px;text-align:left;vertical-align:top}th{font-weight:500;width:110px}caption{text-align:left;font-weight:600}small{display:block;color:#555}.no{color:#8a3415}i{display:inline-block;width:14px;height:14px;margin-right:4px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.pieces{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.pieces table{align-self:start}'
+    'body{font:13px/1.6 "PingFang SC","Microsoft YaHei",sans-serif;margin:24px;color:#222}table{border-collapse:collapse;width:100%;margin:8px 0}th,td{border:1px solid #999;padding:4px 8px;text-align:left;vertical-align:top}th{font-weight:500;width:110px}caption{text-align:left;font-weight:600}small{display:block;color:#555}.no{color:#8a3415}i{display:inline-block;width:14px;height:14px;margin-right:4px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.pieces{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.pieces table{align-self:start;margin:4px 0;font-size:12px}.pieces th,.pieces td{width:auto;padding:2px 6px;white-space:nowrap}'
   w.document.head.append(css)
   const h = w.document.createElement('h2')
   h.textContent = x.label + '　询单 ' + lead.id.slice(0, 8)

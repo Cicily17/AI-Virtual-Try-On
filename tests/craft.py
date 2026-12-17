@@ -56,8 +56,8 @@ assert y["size"] == x["size"] and len(y["changes"]) == 2 and y["todo"] == [
 assert y["plan"]["grams"] == round(250 * 1.25 + 35) and y["plan"]["minutes"]["织片"] == 48
 # 排针单：底款的 M 码和版次单「小工艺」页算的一样；没有试片密度标明是模板；领子、花型另排。
 pin = lambda x, piece, label: next(r["values"]["M"] for p in x["knit"]["pieces"] if p["name"] == piece for r in p["rows"] if r["label"] == label)
-assert x["knit"]["ok"] and x["knit"]["density"]["demo"] and not x["knit"]["rest"] and pin(x, "后片", "起针（含缝耗）") == "338 针" and pin(x, "后片", "总转数") == "248 转"
-assert len(y["knit"]["rest"]) == 2 and "高领的领子另排" in y["knit"]["rest"][0] and "绞花" in y["knit"]["rest"][1]
+assert x["knit"]["ok"] and x["knit"]["density"]["demo"] and len(x["knit"]["rest"]) == 1 and "先按落肩排" in x["knit"]["rest"][0] and pin(x, "后片", "起针（含缝耗）") == "338 针" and pin(x, "后片", "总转数") == "248 转"
+assert len(y["knit"]["rest"]) == 3 and "高领的领子另排" in y["knit"]["rest"][0] and "绞花" in y["knit"]["rest"][1]
 for shape, change in (("开衫", dict(开合="开襟")), ("半拉链立领", dict(开合="半拉链", 领型="立领")), ("落肩V领套头", dict(领型="V领")), ("蝙蝠袖", dict(parts=["蝙蝠袖"]))):
     k = make(design(), **change)["knit"]
     assert k["shape"] == shape and not k["pieces"] and "小工艺师傅排" in k["warn"][0], k
@@ -93,6 +93,10 @@ assert make(design(), 开合="开襟", 领型="V领")["base"].startswith("C03") 
 w = make(design(colors=(("雾蓝", "#8fa4b7"), ("奶白", "#ece4d4")), flat="#2f4f8f"))
 assert [r["code"] for r in w["yarns"]] == ["MN20", "MN02"] and w["yarns"][0]["off"] > 10 and "按图配纱" in w["todo"][0], w["yarns"]
 assert abs(sum(r["share"] for r in w["yarns"]) - 1) < 0.01 and abs(sum(r["need"] for r in w["yarns"]) * 1000 - w["plan"]["yarn"]) < 3
+assert "哪一段换纱" in w["knit"]["rest"][0] and "雾蓝、奶白" in w["knit"]["rest"][0]
+# 图上画偏了、色卡里又没有接近的纱：设计稿写的颜色有纱就先按它配，别把燕麦色配成烟粉（12 月 18 日线上示例单）。
+o = make(design(colors=(("燕麦色", "#d8c9b1"), ("深咖色", "#5a3a2a")), flat="#a28a7d"))
+assert [r["code"] for r in o["yarns"]] == ["MN04", "MN09"] and o["yarns"][0]["ok"] and o["plan"]["ready"] and "色卡里没有接近的纱" in o["todo"][0] and "先按设计稿配 MN04 燕麦" in o["todo"][0], o["yarns"]
 v = make(design(colors=(("荧光绿", "#39ff14"),)))
 assert not v["yarns"][0]["ok"] and "要打色样" in v["todo"][0] and not v["plan"]["ready"] and v["plan"]["finish"] > x["plan"]["finish"]
 # 围巾没有纸样但能估；外套不硬估。
@@ -117,7 +121,7 @@ make(lead)
 answer.clear()
 assert craft.make(lead)["label"] == "回归款" and "底款 C01-V1" in craft.brief(said) and "待版师确认" in craft.brief(said) and "排针" not in craft.brief(said)
 craft.make(lead, given={"衣长": "66", "横密": "60", "纵密": "40"})
-assert "实物量 衣长 66 cm" in craft.brief(said) and "排针 M 码 后片起针 338 针" in craft.brief(said)
+assert "实物量 衣长 66 cm" in craft.brief(said) and "排针 M 码 后片起针 338 针" in craft.brief(said) and "每 10 厘米 60 针、40 转" in craft.brief(said)
 sent = {}
 store.call = lambda action, **a: sent.update(a) or {"todo": "T1"}
 store.handoff(lead)
