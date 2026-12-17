@@ -1,0 +1,26 @@
+{
+ "id": "18-男3-黑短袖",
+ "keys": [
+  "d8a34f5b032b/"
+ ],
+ "goods": [
+  {
+   "key": "d8a34f5b032b/",
+   "kind": "羊绒衫",
+   "tint": "#090b12"
+  }
+ ],
+ "renders": [
+  {
+   "checked": true,
+   "note": "衣服的颜色或细节和实物有出入，以商品图为准。",
+   "s": 65
+  }
+ ],
+ "seconds": 66,
+ "errors": [],
+ "shape": {
+  "领型": true,
+  "花纹": true
+ }
+}

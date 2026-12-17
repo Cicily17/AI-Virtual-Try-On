@@ -1,0 +1,32 @@
+{
+ "id": "17-男3-褐色T恤领+米色围巾",
+ "keys": [
+  "a08de1828544/",
+  "d4033dfad9d3/"
+ ],
+ "goods": [
+  {
+   "key": "a08de1828544/",
+   "kind": "羊绒衫",
+   "tint": "#776454"
+  },
+  {
+   "key": "d4033dfad9d3/",
+   "kind": "羊绒围巾",
+   "tint": "#d1c2b2"
+  }
+ ],
+ "renders": [
+  {
+   "checked": true,
+   "note": "",
+   "s": 40
+  }
+ ],
+ "seconds": 42,
+ "errors": [],
+ "shape": {
+  "领型": true,
+  "花纹": true
+ }
+}

@@ -1,0 +1,32 @@
+{
+ "id": "09-女3-奶白樽领+格围巾",
+ "keys": [
+  "a99b921ec294/",
+  "d424755e0b32/"
+ ],
+ "goods": [
+  {
+   "key": "a99b921ec294/",
+   "kind": "羊绒衫",
+   "tint": "#e9d9cc"
+  },
+  {
+   "key": "d424755e0b32/",
+   "kind": "羊绒围巾",
+   "tint": "#9c8879"
+  }
+ ],
+ "renders": [
+  {
+   "checked": true,
+   "note": "",
+   "s": 45
+  }
+ ],
+ "seconds": 46,
+ "errors": [],
+ "shape": {
+  "领型": true,
+  "花纹": true
+ }
+}

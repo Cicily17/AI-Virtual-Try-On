@@ -1,0 +1,26 @@
+{
+ "id": "15-男2-黑樽领",
+ "keys": [
+  "d0929a6e8f98/"
+ ],
+ "goods": [
+  {
+   "key": "d0929a6e8f98/",
+   "kind": "羊绒衫",
+   "tint": "#090a0c"
+  }
+ ],
+ "renders": [
+  {
+   "checked": true,
+   "note": "",
+   "s": 45
+  }
+ ],
+ "seconds": 47,
+ "errors": [],
+ "shape": {
+  "领型": true,
+  "花纹": true
+ }
+}

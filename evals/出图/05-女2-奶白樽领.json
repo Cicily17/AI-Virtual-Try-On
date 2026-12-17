@@ -1,0 +1,26 @@
+{
+ "id": "05-女2-奶白樽领",
+ "keys": [
+  "a99b921ec294/"
+ ],
+ "goods": [
+  {
+   "key": "a99b921ec294/",
+   "kind": "羊绒衫",
+   "tint": "#e9d9cc"
+  }
+ ],
+ "renders": [
+  {
+   "checked": true,
+   "note": "",
+   "s": 52
+  }
+ ],
+ "seconds": 54,
+ "errors": [],
+ "shape": {
+  "领型": true,
+  "花纹": true
+ }
+}
