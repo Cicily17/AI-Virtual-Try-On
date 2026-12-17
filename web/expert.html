@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>专家看片室 · 绒序</title>
+<style nonce="__NONCE__">
+*{box-sizing:border-box} [hidden]{display:none!important}
+:root{font:16px/1.65 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#243e37;background:#f5f4ef;--ink:#164c40;--muted:#63736d;--edge:#dedfd6}
+body{margin:0}header{background:#153d35;color:white}nav,main{max-width:1140px;margin:auto;padding:0 28px}nav{height:70px;display:flex;align-items:center;gap:15px}
+nav strong{font:600 23px serif;letter-spacing:3px}nav span{padding-left:16px;color:#d8e3db;border-left:1px solid #69837b;font-size:14px}button,input{font:inherit;border-radius:9px;min-height:46px}
+button{cursor:pointer;border:0}button:focus-visible,input:focus-visible,video:focus-visible{outline:3px solid #bb8745;outline-offset:3px}
+nav button{background:none;color:white;margin-left:auto;padding:2px;font-size:14px}
+#login,.panel{background:#fff;border:1px solid var(--edge);border-radius:20px}
+#login{max-width:465px;margin:clamp(45px,11vh,115px) auto;padding:38px 36px;box-shadow:0 8px 36px #20403509}
+h1,h2,p{margin:0}h1{font-size:27px;line-height:1.4;letter-spacing:.01em;margin:10px 0 13px}
+h2{font-size:16px;margin:0 0 12px}p{font-size:15px;overflow-wrap:anywhere}small,#login p,footer{color:var(--muted);font-size:14px}
+label{font-weight:600;display:block;margin-top:25px;font-size:14px}
+#login input,#login button{display:block;width:100%;padding:12px 15px}input{border:1px solid #b6c8bf;margin:8px 0 18px;font-size:16px}
+#login button{background:var(--ink);font-weight:600;color:white}#login button:disabled{opacity:.6}
+#login .error,#problem{color:#99491e;margin-top:10px}
+.eyebrow{color:var(--ink);font-size:13px;font-weight:600;letter-spacing:.08em}
+#room{margin:32px 0 22px;display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:22px;align-items:start}
+.panel{padding:24px;min-width:0}#detail{min-width:0}#meta{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+#state{color:#85571a;background:#faf0db;border-radius:20px;font-size:13px;padding:2px 10px}
+#number{font:13px/1.6 ui-monospace,monospace;color:var(--muted);overflow-wrap:anywhere}
+#frame{background:#101816;border-radius:12px;overflow:hidden;margin:18px 0 12px}
+video{display:block;width:100%;height:min(55vh,530px);object-fit:contain}
+#hint{font-size:13px;color:var(--muted)}#text{margin-top:22px;border-top:1px solid var(--edge);padding-top:20px}
+#text p{margin-bottom:10px;white-space:pre-wrap}#notes{background:#f7f4ec;border-radius:8px;padding:11px 14px;font-size:14px;margin-top:16px}
+#list{display:grid;gap:10px}aside.panel{padding:19px}
+#list button{background:white;color:#263c35;text-align:left;border:1px solid var(--edge);padding:13px 15px;width:100%;font-size:15px;line-height:1.5}
+#list span{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+#list button[aria-current=true]{border-color:#5a8977;background:#eef5f0;color:var(--ink);font-weight:600}
+#list button[aria-current=true] span{color:var(--ink)}
+footer{margin:0 0 30px;text-align:center;font-size:13px}
+@media(max-width:800px){nav,main{padding:0 14px}nav{height:60px}nav span{padding-left:10px}#room{grid-template-columns:1fr;margin:15px 0;gap:14px}#login{padding:28px 23px}.panel{padding:17px}h1{font-size:22px}video{height:min(115vw,54vh)}#frame{margin-top:14px}#text{margin-top:16px;padding-top:12px}}
+</style>
+<header><nav><strong>绒序</strong><span>专家看片室</span><button id="exit" hidden>退出观看</button></nav></header>
+<main>
+<form id="login" hidden>
+  <span class="eyebrow">内部审阅</span>
+  <h1>查看送审视频</h1>
+  <p>请输入制作负责人提供的观看码。仅可观看获准的送审版本，审核意见仍在 ERP 中提交。</p>
+  <label for="code">专家观看码</label>
+  <input type="password" id="code" placeholder="输入或粘贴观看码" maxlength="128" autocomplete="off" required>
+  <button>进入看片室 →</button><p role="alert" class="error" id="error"></p>
+</form>
+<section id="room" hidden>
+  <article id="detail" class="panel">
+    <div id="meta"><b class="eyebrow" id="version"></b><span id="state"></span></div>
+    <h1 id="title"></h1><div id="number"></div>
+    <div id="frame"></div><p role="alert" id="problem" hidden></p>
+    <p id="hint">仅供内部审阅，请勿转发或公开发布。审核决定由专家在 ERP 中提交。</p>
+    <div id="text"><h2>送审口播</h2><div id="lines"></div><p id="notes" hidden></p></div>
+  </article>
+  <aside class="panel"><h2 id="count"></h2><div id="list"></div></aside>
+</section>
+<footer hidden>观看权限有效期为 2 小时。使用共用设备时，请在看完后退出。</footer>
+</main>
+<script nonce="__NONCE__">
+const $ = s => document.querySelector(s)
+let rows=[],seq=0,timer
+const query=()=>new URL(location.href).searchParams.get('ticket')
+function stop(){
+  const v=$('video')
+  if(v){ v.onerror=null; v.pause();v.removeAttribute('src');v.load();v.remove() }
+}
+function lock(msg=''){
+  seq++;clearTimeout(timer);stop();rows=[]
+  for(const id of ['list','lines','title','number','state','version','notes','problem'])$('#'+id).replaceChildren()
+  $('#room').hidden=$('#exit').hidden=$('footer').hidden=true
+  $('#login').hidden=false;$('#error').textContent=msg;$('#code').value=''
+}
+async function load(){
+ const response=await fetch('list',{cache:'no-store'})
+ if(response.status===401)return lock()
+ if(!response.ok)throw Error()
+ rows=await response.json()
+ if(!rows.length)return lock('当前没有获准观看的视频。')
+ $('#login').hidden=true;$('#room').hidden=$('#exit').hidden=$('footer').hidden=false
+ $('#count').textContent='送审清单 · '+rows.length+' 个版本'
+ $('#list').replaceChildren()
+ for(const r of rows){
+  const b=document.createElement('button'),t=document.createElement('span')
+  t.textContent=r.stage+'审核　/　第 '+r.version+' 版'
+  b.append(t,r.title);b.dataset.ticket=r.ticket
+  b.onclick=()=>{history.replaceState(null,'','?ticket='+encodeURIComponent(r.ticket));show(r.ticket);window.scrollTo({top:0})}
+  $('#list').append(b)
+ }
+ clearTimeout(timer);timer=setTimeout(()=>lock('观看已到期，请重新输入观看码。'),7200000)
+ show(query()||rows[0].ticket)
+}
+function problem(msg){$('#problem').textContent=msg;$('#problem').hidden=false}
+async function show(ticket){
+ const current=++seq
+ stop()
+ const row=rows.find(x=>x.ticket===ticket)
+ for(const b of $('#list').children)b.setAttribute('aria-current',String(b.dataset.ticket===ticket))
+ $('#notes').hidden=$('#text').hidden=$('#problem').hidden=true
+ for(const id of ['title','version','state','number','lines','notes'])$('#'+id).replaceChildren()
+ if(!row)return problem('此单不在获准范围内，请从送审清单选择视频。')
+ $('#title').textContent=row.title
+ $('#version').textContent=row.stage+'审核　/　第 '+row.version+' 版'
+ $('#number').textContent='审核单 '+row.ticket
+ try{
+  const r=await fetch('screen/'+encodeURIComponent(ticket))
+  if(current!==seq)return
+  if(r.status===401)return lock('观看已到期，请重新输入观看码。')
+  if(!r.ok)throw Error()
+  const data=await r.json()
+  if(current!==seq)return
+  $('#state').textContent=data.state
+  $('#text').hidden=false
+  for(const line of data.script){
+    const p=document.createElement('p');p.textContent=line;$('#lines').append(p)
+  }
+  if(data.notes){$('#notes').hidden=false;$('#notes').textContent='送审备注　'+data.notes}
+  const v=document.createElement('video')
+  v.setAttribute('aria-label',row.title+' 第'+row.version+'版')
+  v.controls=true;v.playsInline=true;v.preload='metadata';v.setAttribute('controlslist','nodownload')
+  v.onerror=()=>{if(current===seq)problem('视频不可用或权限已过期，请刷新页面重新验证。')}
+  $('#frame').append(v);v.src='video/'+encodeURIComponent(ticket)
+ }catch{if(current===seq)problem('未能核验这一版送审稿，请稍后重试。')}
+}
+$('#login').onsubmit=async e=>{
+ e.preventDefault()
+ const button=$('#login button');button.disabled=true
+ try{
+  const r=await fetch('session',{method:'POST',headers:{'Content-Type':'text/plain'},body:$('#code').value.trim()})
+  $('#code').value=''
+  if(!r.ok)return lock(r.status===429?'尝试次数过多，请稍后再试。':'观看码无效，请联系制作负责人核对。')
+  await load()
+ }catch{lock('暂时无法连接看片室，请稍后再试。')}
+ finally{button.disabled=false}
+}
+$('#exit').onclick=async()=>{
+ lock()
+ try{if(!(await fetch('session',{method:'DELETE'})).ok)throw Error()}catch{lock('退出请求未完成，请检查网络后刷新并重试。')}
+}
+window.addEventListener('pagehide',()=>lock())
+window.addEventListener('pageshow',()=>load().catch(()=>lock('服务暂时不可用，请稍后重试。')))
+</script>
+</html>

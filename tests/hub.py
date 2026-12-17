@@ -1,11 +1,13 @@
 """暖城多味（企业展示 + 贡献者社区）的服务端回归：公开提交先待审、联系方式不外露、需求从征集到发布成果、口令和来源检查。
 数据放临时目录，不碰 var/hub。"""
-import os, tempfile, base64
+import os
+import tempfile
+import base64
+from starlette.testclient import TestClient
 
 os.environ["ORDOS_HUB_DATA"] = tempfile.mkdtemp()
 os.environ.pop("ORDOS_HUB_PASSWORD", None)
-from starlette.testclient import TestClient
-from services import hub
+from services import hub  # noqa: E402  必须先指定隔离目录
 
 c = TestClient(hub.app, base_url="http://127.0.0.1")
 H = {"origin": "http://127.0.0.1"}
@@ -34,6 +36,19 @@ real = {o["id"]: o for o in s["orgs"]}
 assert real["palandi"]["sample"] == 0 and real["qingchuan"]["sample"] == 1
 assert any(w["id"] == "w-tryon" and w["link"] == "https://tryon.palandiyr.com" and not w["sample"] for w in s["works"])
 assert "contact" not in str(s), "公开数据里不能有联系方式"
+assert [(t["id"], t["person_id"]) for t in s["tools"]] == [("content-factory", "rongxu")]
+
+# 模拟上一个版本的库，升级时保留原有项目，后续请求不能覆盖运营的编辑。
+with hub.db() as db:
+    db.execute("drop table tools")
+    db.execute("pragma user_version=0")
+    db.execute("update people set city='保留原值' where id='rongxu'")
+assert site()["tools"][0]["id"] == "content-factory"
+assert next(p for p in site()["people"] if p["id"] == "rongxu")["city"] == "保留原值"
+act(do="review_tool", id="content-factory", status="已下线")
+assert not site()["tools"]
+act(do="review_tool", id="content-factory", status="已发布", fields={"summary": "保留运营修改"})
+assert site()["tools"][0]["summary"] == "保留运营修改"
 
 # 别的网站来的提交一律拒绝
 assert c.post("/api/apply/org", json={}, headers={"origin": "http://evil.example"}).status_code == 403
@@ -58,8 +73,31 @@ assert "contact" not in pub
 # 贡献者申请 → 认证
 pid = post("/api/apply/person", dict(name="测试工作室", role="内容创作者", skills="口播，剪辑", intro="拍短视频", **ME))["id"]
 assert pid not in [p["id"] for p in site()["people"]]
+
+# 公开投稿不能指定署名或绕过审核，联系方式与原始署名不公开。
+submission = dict(title="口播分镜助手", author="待核实的投稿人", summary="把脚本拆成镜头", tags="拍摄，口播",
+                  link="https://example.com/tool", person_id="rongxu", status="已发布", **ME)
+post("/api/apply/tool", dict(submission, link="javascript:void(0)"), 400)
+tid = post("/api/apply/tool", submission)["id"]
+pending = next(t for t in hub.everything()["tools"] if t["id"] == tid)
+assert pending["status"] == "待审" and not pending["person_id"] and pending["contact"]["phone"] == ME["phone"]
+assert tid not in str(site())
+publish = dict(do="review_tool", id=tid, status="已发布")
+for unverified in ("", pid, "p-video"):
+    post("/api/admin/act", dict(publish, fields=dict(person_id=unverified)), 400)
+act(do="review_tool", id=tid, status="退回")
+assert tid not in str(site())
 act(do="person_status", id=pid, status="已认证")
 assert pid in [p["id"] for p in site()["people"]]
+post("/api/admin/act", dict(publish, fields=dict(person_id=pid, link="data:text/html,hello")), 400)
+act(**publish, fields=dict(person_id=pid))
+tool = next(t for t in site()["tools"] if t["id"] == tid)
+assert tool["person_id"] == pid and tool["tags"] == ["拍摄", "口播"]
+assert "author" not in tool and "contact" not in tool and ME["phone"] not in str(site())
+act(do="person_status", id=pid, status="退回")
+act(do="person_status", id=pid, status="已认证")
+assert tid not in str(site()), "重新认证不能自动恢复已下线的工具"
+act(**publish)
 
 # 企业提需求：待审，审核时运营补交付标准、关联入驻企业，再发布
 nid = post("/api/apply/need", dict(org_name="测试羊绒厂", title="围巾口播 10 条", kind="视频运营包", background="新品上市", **ME))["id"]
@@ -130,6 +168,7 @@ s = site()
 assert not any(x["sample"] for k in ("orgs", "people", "needs", "works") for x in s[k])
 assert {"palandi", oid} <= {o["id"] for o in s["orgs"]} and "rongxu" in {p["id"] for p in s["people"]}
 assert "w-tryon" in {w["id"] for w in s["works"]}
+assert {"content-factory", tid} == {t["id"] for t in s["tools"]}
 
 # 设了口令：后台和后台接口要口令，公开页不要
 os.environ["ORDOS_HUB_PASSWORD"] = "pw-test"

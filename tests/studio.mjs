@@ -12,6 +12,7 @@ try{
   // 进门是内容库，调研在「选题」页签。页签要等页面初始化完才能点，不依赖内容库读没读出来。
   await p.waitForFunction(()=>document.querySelector('[data-view="0"]')?.onclick)
   await p.locator('[data-view="0"]').click()
+  await p.locator('#toStudy').click()
   await p.locator('#q').fill('通勤叠穿')
   await p.locator('#go').click()
   await p.locator('[data-kind="卖货"]').click()
@@ -27,7 +28,7 @@ try{
   await p.locator('#save').click()
   await p.getByText(/第 1 版　·　草稿已保存/).waitFor()
   assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
-  await p.goto(base+'/operations')
+  await p.goto(base+'/operations#craft')
   await p.locator('#steps button').first().waitFor()
   assert.equal(await p.locator('#sku option').count(),6)
   await p.locator('#steps button').nth(2).click()

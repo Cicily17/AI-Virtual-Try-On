@@ -1,0 +1,20 @@
+[
+ {"id": "01-女1-黑大衣+米色围巾", "photo": "evals/人物/女1.jpg", "want": "女", "keys": ["004469cab861/", "d4033dfad9d3/"]},
+ {"id": "02-女1-奶白圆领", "photo": "evals/人物/女1.jpg", "want": "女", "keys": ["ae2284935599/"]},
+ {"id": "03-女1-黑裹身大衣+格围巾", "photo": "evals/人物/女1.jpg", "want": "女", "keys": ["1b63399e44ce/", "d424755e0b32/"]},
+ {"id": "04-女2-黑裹身大衣+米色围巾", "photo": "evals/人物/女2.jpg", "want": "女", "keys": ["1b63399e44ce/", "d4033dfad9d3/"]},
+ {"id": "05-女2-奶白樽领", "photo": "evals/人物/女2.jpg", "want": "女", "keys": ["a99b921ec294/"]},
+ {"id": "06-女2-V领衫", "photo": "evals/人物/女2.jpg", "want": "女", "keys": ["60ad2b7a28f1/"]},
+ {"id": "07-女3-黑大衣+格围巾", "photo": "evals/人物/女3.jpg", "want": "女", "keys": ["004469cab861/", "d424755e0b32/"]},
+ {"id": "08-女3-刺绣衫", "photo": "evals/人物/女3.jpg", "want": "女", "keys": ["d8f823c63995/"]},
+ {"id": "09-女3-奶白樽领+格围巾", "photo": "evals/人物/女3.jpg", "want": "女", "keys": ["a99b921ec294/", "d424755e0b32/"]},
+ {"id": "10-男1-藏青短外套+灰褐半拉链", "photo": "evals/人物/男1.jpg", "want": "男", "keys": ["14218d95bbe6/", "bfcd714e1610/"]},
+ {"id": "11-男1-褐色T恤领", "photo": "evals/人物/男1.jpg", "want": "男", "keys": ["a08de1828544/"]},
+ {"id": "12-男1-藏青长大衣+格围巾", "photo": "evals/人物/男1.jpg", "want": "男", "keys": ["880f7d877176/", "d424755e0b32/"]},
+ {"id": "13-男2-藏青长大衣+米色围巾", "photo": "evals/人物/男2.jpg", "want": "男", "keys": ["880f7d877176/", "d4033dfad9d3/"]},
+ {"id": "14-男2-灰褐半拉链", "photo": "evals/人物/男2.jpg", "want": "男", "keys": ["bfcd714e1610/"]},
+ {"id": "15-男2-黑樽领", "photo": "evals/人物/男2.jpg", "want": "男", "keys": ["d0929a6e8f98/"]},
+ {"id": "16-男3-藏青短外套+格围巾", "photo": "evals/人物/男3.jpg", "want": "男", "keys": ["14218d95bbe6/", "d424755e0b32/"]},
+ {"id": "17-男3-褐色T恤领+米色围巾", "photo": "evals/人物/男3.jpg", "want": "男", "keys": ["a08de1828544/", "d4033dfad9d3/"]},
+ {"id": "18-男3-黑短袖", "photo": "evals/人物/男3.jpg", "want": "男", "keys": ["d8a34f5b032b/"]}
+]

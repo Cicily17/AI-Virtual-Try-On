@@ -1,0 +1,35 @@
+{
+ "note": "模拟规则：档差、缝耗、领口留针比例、收夹节奏、腰位高低、缺省部位尺寸和 12G 模板密度都是照常见做法编的，没经厂里核对。拿到厂里的尺码针数标准和纸质工艺单后换成厂里的。",
+ "order": ["XS", "S", "M", "L", "XL", "XXL", "3XL"],
+ "shapes": ["落肩圆领套头", "落肩V领套头", "半拉链立领", "开衫", "蝙蝠袖", "插肩袖", "装袖"],
+ "guess": {"开衫": "开衫", "开襟": "开衫", "拉链": "半拉链立领", "立领": "半拉链立领", "V领": "落肩V领套头", "蝙蝠": "蝙蝠袖", "插肩": "插肩袖"},
+ "seam": 1,
+ "demo_density": {"gauge": "12G", "wales": 60, "courses": 40},
+ "defaults": {
+  "neck_width_mm": 180,
+  "neck_drop_mm": 80,
+  "back_drop_mm": 20,
+  "hem_rib_mm": 60,
+  "cuff_mm": 100,
+  "cuff_rib_mm": 60
+ },
+ "grade": {
+  "length_mm": 20,
+  "width_mm": 20,
+  "waist_mm": 20,
+  "shoulder_mm": 20,
+  "sleeve_mm": 10,
+  "top_mm": 10,
+  "neck_width_mm": 5,
+  "neck_drop_mm": 5,
+  "back_drop_mm": 0,
+  "hem_rib_mm": 0,
+  "cuff_mm": 5,
+  "cuff_rib_mm": 0
+ },
+ "neck": {"front_keep": 0.4, "back_keep": 0.8, "front_top_mm": 15},
+ "armhole": {"cast_off": 0.33, "span": 0.5},
+ "waist": {"down": 0.4, "flat_mm": 20, "up": 0.35},
+ "sleeve_top_mm": 30,
+ "max_per": 3
+}

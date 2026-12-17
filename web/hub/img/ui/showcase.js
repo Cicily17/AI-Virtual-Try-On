@@ -12,11 +12,11 @@ function hero(works){
  const feature=works[0]
  const apply=`<button class="btn primary" data-open="org">企业申请入驻 ${icon('arrow')}</button>`
  const guide=`<button class="btn ghost" data-guide>${icon('spark')} 找 AI 方案</button>`
- const lead='<p class="lead">连接鄂尔多斯企业与 AI 贡献者，<br>把业务需求做成用得上的产品。</p>'
+ const lead='<p class="lead">试用 AI 工具，看看本地企业的成果。<br>有新需求，找贡献者一起做。</p>'
  if(design()==='night')return `<section class="hero galaxy"><div class="stars" aria-hidden="true"></div><div class="wrap">
   <div class="eyebrow">${icon('spark')} 暖城多味 · 鄂尔多斯</div>
   <h1>企业的下一步，<em>与 AI 共创</em></h1>
-  <p class="lead">探索本地 AI 成果，找到适合企业的技术和创作伙伴。</p>
+  <p class="lead">试用贡献者的 AI 工具，探索大模型与本地企业的 AI 成果。</p>
   <form id="quick-match">${icon('spark')}<input aria-label="输入业务需求" maxlength="120" placeholder="想用 AI 解决什么问题？"><button class="btn primary" aria-label="匹配方案">${icon('arrow')}</button></form>
   <div class="suggestions">${examples()}</div>
   <div class="acts">${apply}<a href="#/community">进入贡献者社区 ${icon('jump')}</a></div>
@@ -35,7 +35,7 @@ function hero(works){
    ${buddies()}
   </div></div>
   <div class="wrap"><div class="copy">
-   <div class="eyebrow"><i></i> 鄂尔多斯 · 企业 AI 共创平台</div>
+   <div class="eyebrow"><i></i> 鄂尔多斯 · 企业 AI 能力平台</div>
    <h1>让 <em>AI</em> 走进<br>暖城的企业</h1>${lead}
    <div class="acts">${apply}${guide}</div>
   </div></div></section>`
@@ -48,7 +48,7 @@ function wireHero(){
   openGuide(e.target.querySelector('input').value)
  }
  if($('#story')){
-  const stories=[['img/field.webp','暖城风物 · 鄂尔多斯','orgs'],...D.works.filter(coverArt).map(w=>[coverArt(w),w.title,'work/'+w.id,w])]
+  const stories=[['img/field.webp','暖城风物 · 鄂尔多斯','orgs'],...D.works.filter(w=>!isStudioExample(w)&&coverArt(w)).map(w=>[coverArt(w),w.title,'work/'+w.id,w])]
   let index=0
   function show(){
    const [image,title,url,w]=stories[index]
@@ -85,7 +85,7 @@ const topics=[
  ['AI 试穿选品','试穿 试衣 上身 搭配 换装 选品 试戴 虚拟穿搭','让顾客在手机上试穿','先选几款主打商品，准备正面图和尺码表，约定要支持的手机机型与试穿效果。'],
  ['品牌数字人','数字人 数字员工 虚拟人 景区 导览 讲解 主播 配音','做一位数字讲解员','先确定使用场景、形象授权和讲解范围，选一段内容制作演示。'],
  ['视频运营包','视频 拍摄 剪辑 短片 抖音 快手 视频号','制作一批短视频','先明确发布平台、视频数量和时长，用一条样片确认节奏与风格。'],
- ['内容营销包','脚本 口播 文案 图文 小红书 营销 推广 内容生成','把工艺资料写成口播','准备可核实的产品资料与素材，先写一条能追溯出处的样稿。'],
+ ['内容营销包','脚本 口播 文案 图文 小红书 营销 推广 内容生成 内容工厂','把工艺资料写成口播','准备可核实的产品资料与素材，先写一条能追溯出处的样稿。'],
  ['工厂 ERP 包','erp 工厂 交期 生产 库存 询单 排产 订单 产能 报价','根据库存测算交期','先用一笔脱敏订单，核对库存、产能和交期计算规则。'],
  ['定制化项目','定制 智能体 软件 客服 系统 网站 小程序','定制业务工具','描述使用者、现有流程和最费时的一步，再选一个可以验收的场景。']
 ]
@@ -97,8 +97,8 @@ function openGuide(initial=''){
  dlg.innerHTML=`<div class="guide-inner">
   <button class="x" aria-label="关闭">×</button>
   <img src="${pairArt}" alt="牛多多和羊暖暖概念形象">
-  <h2 id="guide-title">找 AI 方案</h2><p class="muted">按关键词匹配站内项目、企业与贡献者。</p>
-  <form class="lookup">${icon('search')}<input type="search" autocomplete="off" maxlength="120" aria-label="查找项目、企业与贡献者" placeholder="如，顾客能在手机上试穿吗？"></form>
+  <h2 id="guide-title">找 AI 方案</h2><p class="muted">查找工具、大模型、项目、企业和贡献者。</p>
+  <form class="lookup">${icon('search')}<input type="search" autocomplete="off" maxlength="120" aria-label="查找工具、大模型、项目、企业与贡献者" placeholder="如，顾客能在手机上试穿吗？"></form>
   <div class="suggestions">${examples()}</div>
   <div id="matches" aria-live="polite"></div></div>`
  const input=dlg.querySelector('input')
@@ -114,8 +114,12 @@ function matchGuide(input){
  const q=input.trim().toLowerCase()
  const topic=topics.map(t=>({t,hits:t[1].split(' ').filter(k=>q.includes(k)).length})).filter(x=>x.hits).sort((a,b)=>b.hits-a.hits)[0]?.t
  const terms=q.split(/\s+/).filter(Boolean)
+ const sponsor={id:'text',title:'OpenDev · 赛事模型赞助商'}
  const entries=[
-  ...D.works.map(x=>[x,'work','成果',x.summary]),
+  ...D.tools.map(x=>[x,'tool','AI 工具',[x.summary,...x.tags,person(x.person_id)?.name,'AI 工具',x.id==='content-factory'?'写口播 文案 内容工厂':''].join(' ')]),
+  [sponsor,'models','AI 大模型','算力 接入 额度 API AI 大模型'],
+  ...modelTopics.map(x=>[{...x,title:x.title+' · '+x.models},'models','AI 大模型',x.use]),
+  ...D.works.filter(x=>!isStudioExample(x)).map(x=>[x,'work','成果',x.summary]),
   ...D.orgs.map(x=>[x,'org','企业',[x.industry,...x.tags||[]].join(' ')]),
   ...D.people.map(x=>[x,'person','贡献者',(x.skills||[]).join(' ')]),
   ...D.needs.map(x=>[x,'need',x.status,x.background])
@@ -125,8 +129,8 @@ function matchGuide(input){
   const name=x.title||x.name, text=[name,x.kind,info].join(' ').toLowerCase()
   const direct=terms.some(k=>text.includes(k))
   if(q && !direct && !(topic && (x.kind===topic[0]||topic[1].split(' ').some(k=>text.includes(k)))))continue
-  if(!q&&path!=='work'&&label!=='征集中')continue
-  const weight=direct?3:(topic && x.kind===topic[0])?2:1
+  if(!q&&!['tool','work'].includes(path)&&label!=='征集中'&&x!==sponsor)continue
+  const weight=q&&name.toLowerCase().includes(q)?4:direct?3:(topic && x.kind===topic[0])?2:1
   matches.push({weight,item:`<a class="mini" href="#/${path}/${esc(x.id)}"><span>${esc(label)}</span><b>${esc(name)}</b>${sample(x)}${icon('arrow')}</a>`})
  }
  $('#matches').innerHTML=`${topic?`<div class="proposal"><b>${icon('spark')} ${topic[0]}</b><p>${topic[3]}</p></div>`:''}

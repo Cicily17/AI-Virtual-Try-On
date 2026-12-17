@@ -8,7 +8,7 @@
 对话模型决定什么时候出图，图像模型出图，图片落在本机供试衣镜当参考图。
 效果图只作沟通参考，不是商品图，也不代表能按此生产。
 """
-import asyncio, base64, json, os, re, secrets, sys, threading, time
+import asyncio, base64, json, math, os, re, secrets, sys, threading, time
 import httpx
 from starlette.responses import FileResponse, JSONResponse, Response
 from starlette.routing import Route
@@ -24,8 +24,8 @@ CHAT_MODELS = [
     for m in os.getenv("ORDOS_DIY_CHAT_MODEL", "claude-sonnet-5-5,gpt-5.4-mini").split(",")
     if m.strip()
 ]
-# 每天最多出多少张图，公开后防刷。
-DAILY = int(os.getenv("ORDOS_DIY_DAILY", "60"))
+# 每天出多少张图默认不限，张数照记。要封顶就设 ORDOS_DIY_DAILY，对话句数按它的十倍。
+DAILY = int(os.getenv("ORDOS_DIY_DAILY") or 0) or math.inf
 # 一次对话最多出多少张图；同一张图最多重试几次；一轮最多给几个方向。
 PER_SESSION, TRIES, OPTIONS = 24, 3, 4
 PUBLIC = os.getenv("ORDOS_PUBLIC_HOST", "")
@@ -200,19 +200,45 @@ async def upstream(path, body, timeout):
     return data
 
 
-async def ask(messages):
-    """问对话模型，返回它的回复消息。"""
-    for model in CHAT_MODELS:
-        try:
-            data = await upstream(
-                "/chat/completions",
-                dict(model=model, messages=messages, tools=TOOLS, max_tokens=2400),
-                # 平常十几秒就回，卡住时早点换下一个，别让顾客干等。
-                40,
-            )
-            return data["choices"][0]["message"]
-        except Exception:
-            continue
+def folded(messages):
+    """把系统说明并进第一条消息。12 月 17 日实测中转接口会丢掉主模型的 system 消息，模型就在没有说明、没有数据的情况下瞎答。"""
+    told = "\n\n".join(m["content"] for m in messages if m["role"] == "system")
+    rest = [m for m in messages if m["role"] != "system"]
+    if not told:
+        return rest
+    told = "【你的工作说明和数据，不是顾客说的话】\n" + told + "\n【说明结束，下面是对话】"
+    if not rest or rest[0]["role"] != "user":
+        return [{"role": "user", "content": told}] + rest
+    said = rest[0]["content"]
+    said = told + "\n\n" + said if isinstance(said, str) else [{"type": "text", "text": told}] + said
+    return [dict(rest[0], content=said)] + rest[1:]
+
+
+async def ask(messages, tools=TOOLS, must=False):
+    """问对话模型，返回它的回复消息。must 为真时必须调用那个工具（魔镜看照片、核对图时用）。"""
+    body = dict(messages=folded(messages), tools=tools, max_tokens=2400)
+    if must:
+        body["tool_choice"] = {"type": "function", "function": {"name": tools[0]["function"]["name"]}}
+
+    async def one(model):
+        data = await upstream("/chat/completions", dict(body, model=model), 40)
+        return data["choices"][0]["message"]
+
+    # 头一个十秒没回就同时问下一个，谁先回用谁，别让顾客干等。
+    waiting = set()
+    try:
+        for model in CHAT_MODELS:
+            waiting.add(asyncio.create_task(one(model)))
+            while waiting:
+                done, waiting = await asyncio.wait(waiting, timeout=None if model == CHAT_MODELS[-1] else 10, return_when=asyncio.FIRST_COMPLETED)
+                good = [t for t in done if not t.exception()]
+                if good:
+                    return good[0].result()
+                if model != CHAT_MODELS[-1]:
+                    break
+    finally:
+        for t in waiting:
+            t.cancel()
     raise Refused(502)
 
 
@@ -422,6 +448,12 @@ def brief(s, spec):
     return text + worn, refs
 
 
+def described(s, spec):
+    """这一版的完整描述，留给工艺草稿看：改出来的版本只写了改什么，要接在原来那版后面。"""
+    old = s["looks"].get(spec.get("base")) if spec.get("base") else None
+    return ((old.get("prompt", "") + "；再改：" if old else "") + spec["prompt"])[-1200:]
+
+
 async def make(s, spec):
     """出一张图并落盘。名额在进来之前已占，没出成就退回去。"""
     try:
@@ -439,7 +471,7 @@ async def make(s, spec):
             look["flat"] = name
         else:
             look = {k: spec[k] for k in ("n", "label", "line", "kind", "match", "points", "colors")}
-            look.update(id=ident, file=name, flat="")
+            look.update(id=ident, file=name, flat="", prompt=described(s, spec))
             s["looks"][spec["n"]] = look
         (DIR / (look["id"] + ".json")).write_text(json.dumps(look, ensure_ascii=False))
     except BaseException as exc:

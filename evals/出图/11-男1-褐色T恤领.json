@@ -1,0 +1,26 @@
+{
+ "id": "11-男1-褐色T恤领",
+ "keys": [
+  "a08de1828544/"
+ ],
+ "goods": [
+  {
+   "key": "a08de1828544/",
+   "kind": "羊绒衫",
+   "tint": "#776454"
+  }
+ ],
+ "renders": [
+  {
+   "checked": true,
+   "note": "",
+   "s": 42
+  }
+ ],
+ "seconds": 44,
+ "errors": [],
+ "shape": {
+  "领型": true,
+  "花纹": true
+ }
+}

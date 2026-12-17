@@ -1,0 +1,34 @@
+{
+ "id": "10-男1-藏青短外套+灰褐半拉链",
+ "keys": [
+  "14218d95bbe6/",
+  "bfcd714e1610/"
+ ],
+ "goods": [
+  {
+   "key": "14218d95bbe6/",
+   "kind": "羊绒外套",
+   "tint": "#212433"
+  },
+  {
+   "key": "bfcd714e1610/",
+   "kind": "羊绒衫",
+   "tint": "#7c6d61"
+  }
+ ],
+ "renders": [
+  {
+   "checked": true,
+   "note": "",
+   "s": 114
+  }
+ ],
+ "seconds": 116,
+ "errors": [],
+ "shape": {
+  "衣长": true,
+  "领型": true,
+  "门襟腰带": true,
+  "花纹": true
+ }
+}

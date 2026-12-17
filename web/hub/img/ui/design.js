@@ -13,6 +13,9 @@ const iconPaths = {
  bids:'M4 8h16v13H4zm4 0V4h8v4m-12 5q8 4 16 0m-8 0v3',
  orgs:'M2 21h20M4 21V3h10v18m0-12h6v12M8 7h2m-2 4h2m-2 4h2',
  people:'M15 21v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2M12 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM16 4a4 4 0 0 1 0 7m1 4q5 0 5 6',
+ tools:'M4 4h6v6H4zM4 14h6v6H4zM14 14h6v6h-6zM17 3v8m-4-4h8',
+ models:'m12 2 9 5-9 5-9-5zm-9 10 9 5 9-5m-18 5 9 5 9-5',
+ copy:'M8 8h12v13H8zM16 5V3H4v13h1',
  works:'M3 12h18v9H3zM8 12V7h8v5m-6-5V3h4v4',
  check:'m5 12 5 5 10-10', lock:'M5 10h14v11H5zm3 0V7a4 4 0 0 1 8 0v3m-4 5v2',
  pin:'M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 1 1 16 0Zm-5 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z'

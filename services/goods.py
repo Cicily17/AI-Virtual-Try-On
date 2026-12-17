@@ -10,6 +10,7 @@
   python3 -m services.goods parse < 分享文字                一次贴了好几件时按商品拆开，只看不写；一键上架用它认链接
   python3 -m services.goods mark <编号> [--pick|--unpick] [--offer "4 折"]
                                                            设推荐位、加微信好友的优惠；--offer "" 取消优惠
+  python3 -m services.goods price <编号> <价格>             只改价格，数字；"" 是不写价格
   python3 -m services.goods list                           在售和已下架的都列出来
   python3 -m services.goods off <编号> / on <编号>          下架、重新上架
 
@@ -52,6 +53,8 @@ def main(args):
         pick = True if "--pick" in args else False if "--unpick" in args else None
         offer = args[args.index("--offer") + 1] if "--offer" in args else None
         result = store.list_mark(args[1], pick, offer)
+    elif cmd == "price":
+        result = store.list_price(args[1], args[2])
     elif cmd in ("off", "on"):
         result = store.list_off(args[1], cmd == "off")
     elif cmd == "list":

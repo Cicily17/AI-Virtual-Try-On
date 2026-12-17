@@ -754,17 +754,40 @@ def erp_main(cfg):
             doc.gauge, doc.wales_10cm, doc.courses_10cm = "12G", 60, 80
             doc.save()
             d = craft.detail(NEW)
-            rows = d["knit"]["rows"] or []
-            front = next((r for r in rows if r["piece"] == "Front"), None)
+            sheet = d["knit"]["sheet"]
+            t = {p["name"]: {r["label"]: r["values"] for r in p["rows"]} for p in sheet["pieces"]}
+            z = sheet["sample"]
+            # 半胸宽 570 mm × 横密 6 针/cm + 两边缝耗；罗纹 60 mm + 大身 590 mm，纵密 8 转/cm。
             ok = (
-                len(rows) == 4
-                and front is not None
-                and front["needles"] == round(front["width_cm"] * 10 / 100 * 60) == 342
-                and front["courses"] == round(front["length_cm"] * 10 / 100 * 80) == 520
+                sheet["ok"]
+                and not sheet["density"]["demo"]
+                and sheet["sizes"] == ["S", "M", "L"]
+                and [p["name"] for p in sheet["pieces"]] == ["后片", "前片", "袖片"]
+                and t["后片"]["起针（含缝耗）"][z] == t["前片"]["起针（含缝耗）"][z] == "344 针"
+                and t["后片"]["总转数"][z] == t["前片"]["总转数"][z] == "520 转"
+                and t["后片"]["折合宽 × 长"][z] == "57.0 × 65.0 cm"
             )
-            return ok, f"横机换算 {rows}"
+            return ok, f"排针单 {z} 码：{sheet['summary']}；问题 {sheet['warn']}"
 
-        attempt("5.9", "版师填针型和洗后横密、纵密后，按各片宽、长算起针数和转数", p59)
+        attempt("5.9", "版师填针型和洗后横密、纵密后，小工艺页按版次尺寸排出各码的排针单", p59)
+
+        def p59b():
+            as_(D)
+            doc = revdoc(NEW)
+            doc.waist_mm = 530
+            doc.save()
+            x = craft.detail(NEW)["knit"]["sheet"]
+            z = x["sample"]
+            back = {r["label"]: r["values"][z] for r in x["pieces"][0]["rows"]}
+            seen = next(r for r in x["inputs"] if r["label"] == "半腰宽")
+            doc = revdoc(NEW)
+            doc.waist_mm = 0
+            doc.save()
+            straight = {r["label"] for r in craft.detail(NEW)["knit"]["sheet"]["pieces"][0]["rows"]}
+            ok = x["ok"] and "收腰（两边各）" in back and back["总转数"] == "520 转" and seen["origin"] == "版次单" and "收腰（两边各）" not in straight
+            return ok, f"收腰 {back.get('收腰（两边各）')}，放回 {back.get('放回（两边各）')}，总转数 {back['总转数']}；清空后不收腰"
+
+        attempt("5.10", "填了半腰宽就两边对称收腰，总转数不变；清空回到直身", p59b)
 
         # ---------------- 6 工艺审核 ----------------
         def p63():
@@ -819,11 +842,11 @@ def erp_main(cfg):
 
         def p65():
             b = st.get("brief") or ""
-            need = ["工艺审核", "图纸", "尺寸", "衣长 650 mm（来源版 620）", "图纸核对", "衣片面积", "用纱与工序", "横机换算　12G", "起针 342"]
+            need = ["工艺审核", "图纸", "尺寸", "衣长 650 mm（来源版 620）", "图纸核对", "衣片面积", "用纱与工序", "小工艺排针（基础版草稿）　12G", "后片起针 344 针、共 520 转"]
             miss = [x for x in need if x not in b]
             return not miss, f"缺 {miss}；全文：{b}"
 
-        attempt("6.5", "审核单写明尺寸差异、图纸版本与校验值、各片核对、面积、用纱工序、横机换算", p65)
+        attempt("6.5", "审核单写明尺寸差异、图纸版本与校验值、各片核对、面积、用纱工序、排针单", p65)
         refused("6.6", "在审时不能重复送审", P, "已经有一张在审或通过的工艺单", craft.send_review, NEW)
         refused("6.7", "销售不能送审", S, None, craft.send_review, NEW, perm=True)
 
@@ -1300,12 +1323,15 @@ try {
     d.boms.forEach(b => { b.yarn = X; b.item = X; b.bom = X; b.state = X; b.grams = X; b.source_grams = X; b.steps = [{name: X, minutes: 1, station: X}] })
     d.tickets.forEach(t => { t.ticket = X; t.opinion = X; t.state = X; t.at = X })
     d.sample.note = X; d.sample.weight = X
-    d.knit = {gauge: X, wales: 1, courses: 1, rows: [{piece: X, width_cm: X, length_cm: X, needles: X, courses: X}]}
+    d.knit = {gauge: X, wales: 1, courses: 1, sheet: {ok: false, shape: X, shape_from: X, sample: X, sizes: [X, 'M'], warn: [X], notes: [X], summary: X,
+      density: {gauge: X, wales: X, courses: X, rib: X, demo: false, rib_from: X},
+      inputs: [{label: X, values: {[X]: X, M: X}, origin: X}],
+      pieces: [{name: X, count: X, rows: [{label: X, values: {[X]: X, M: X}}]}]}}
     const {page, errors, dialogs, shot} = await open(browser, 'xss', d, 'designer', {name: 'C01-V3', docstatus: 0})
     await shot()
     const injected = await page.evaluate(() => document.querySelectorAll('img[src="x"]').length)
     const fired = await page.evaluate(() => window.__xss)
-    rec('U.15', '文本和数字字段都转义（款版、意见、审核单、图纸历史、核对项、预览说明、用纱、打样、横机换算等）', injected === 0 && fired === 0 && dialogs.length === 0, `生成的 <img src=x> ${injected} 个，触发 ${fired} 次，错误 ${errors.join('|') || '无'}`)
+    rec('U.15', '文本和数字字段都转义（款版、意见、审核单、图纸历史、核对项、预览说明、用纱、打样、排针单等）', injected === 0 && fired === 0 && dialogs.length === 0, `生成的 <img src=x> ${injected} 个，触发 ${fired} 次，错误 ${errors.join('|') || '无'}`)
     await page.close()
   }
   // U7 列表
@@ -1551,6 +1577,8 @@ def versions():
     for rel in (
         "services/cad.py",
         "apps/cashmere_hub/cashmere_hub/craft.py",
+        "apps/cashmere_hub/cashmere_hub/knit.py",
+        "apps/cashmere_hub/cashmere_hub/knit_rules.json",
         "apps/cashmere_hub/cashmere_hub/bridge.py",
         "apps/cashmere_hub/cashmere_hub/cashmere_hub/doctype/cashmere_revision/cashmere_revision.py",
         "apps/cashmere_hub/cashmere_hub/cashmere_hub/doctype/cashmere_revision/cashmere_revision.js",

@@ -6,6 +6,7 @@
 
 ERP 容器经 host.docker.internal 调本服务，只接固定动作，带口令（var/cad/token）。
 python -m services.cad           启动服务（127.0.0.1:18767）
+服务器上跑在单独的容器里，只给 ERP 那个网络用（scenarios/cashmere_factory/cad-server.sh），监听地址由 ORDOS_CAD_BIND 定。
 """
 from pathlib import Path
 import json, math, os, re, secrets, shutil, tempfile, threading
@@ -513,7 +514,7 @@ def main():
             return JSONResponse({"error": str(exc)[:400]}, status_code=400)
 
     port = int(os.getenv("ORDOS_CAD_PORT", "18767"))
-    uvicorn.run(Starlette(routes=[Route("/cad", api, methods=["POST"])]), host="127.0.0.1", port=port)
+    uvicorn.run(Starlette(routes=[Route("/cad", api, methods=["POST"])]), host=os.getenv("ORDOS_CAD_BIND", "127.0.0.1"), port=port)
 
 
 if __name__ == "__main__":

@@ -169,11 +169,23 @@ V.bom = d => {
   return `<div class="cr">${why(G)}${body}<div class="cr-muted cr-lines">${esc(note)}</div></div>`
 }
 
+// 小工艺：排针单（cashmere_hub/knit.py 按版次尺寸和洗后密度现算）。列是尺码，样衣码加粗；收放针写成 2-1-6。
 V.knit = d => {
-  const k = d.knit
-  return k.rows
-    ? `<div class="cr">${table([`横机换算 ${esc(k.gauge || '')}`, '宽 cm', '长 cm', '起针', '转数'], k.rows.map(r => [esc(r.piece), n(r.width_cm), n(r.length_cm), n(r.needles), n(r.courses)]))}</div>`
-    : `<div class="cr cr-muted">填好针型和洗后横密、纵密并保存后，这里按各片宽、长算起针数和转数。横机程序由厂里的制版软件做。</div>`
+  const s = d.knit.sheet
+  if (!s) return `<div class="cr cr-muted">排针单没算出来，请刷新。</div>`
+  const den = s.density
+  const head = den.demo
+    ? `<div class="cr-warn">还没填洗后密度：先按 ${esc(den.gauge)} 模板密度（横密 ${n(den.wales)}、纵密 ${n(den.courses)}）试算，只看结构，针数不能上机。试片洗后量好，填在上面「针型与洗后密度」并保存。</div>`
+    : `<div class="cr-muted cr-lines">${esc(den.gauge || '针型未填')}　洗后横密 ${n(den.wales)} 针/10cm、纵密 ${n(den.courses)} 转/10cm、罗纹纵密 ${n(den.rib)}（${esc(den.rib_from)}）</div>`
+  const shape = `<div class="cr-muted cr-lines">款式：${esc(s.shape)}（${esc(s.shape_from)}）</div>`
+  const warn = s.warn.length ? `<div class="cr-warn">${s.warn.map(w => `<div>${esc(w)}</div>`).join('')}</div>` : ''
+  if (!s.pieces.length) return `<div class="cr">${shape}${warn}</div>`
+  const cols = s.sizes.map(z => (z === s.sample ? `<b>${esc(z)}（样衣码）</b>` : esc(z)))
+  const inputs = table(['尺寸 cm', ...cols, '来源'], s.inputs.map(r => [esc(r.label), ...s.sizes.map(z => n(r.values[z])), `<span class="cr-muted">${esc(r.origin)}</span>`]), 'cr-knit')
+  const pieces = s.pieces
+    .map(p => `<h6 class="cr-h">${esc(p.name)} ×${esc(p.count)}</h6>` + table(['', ...cols, ''], p.rows.map(r => [esc(r.label), ...s.sizes.map(z => n(r.values[z])), '']), 'cr-knit'))
+    .join('')
+  return `<div class="cr">${head}${shape}${warn}<h6 class="cr-h">尺寸（${esc(s.sample)} 是样衣码，其他码按档差推）</h6>${inputs}${pieces}<div class="cr-muted cr-lines">${s.notes.map(esc).join('<br>')}</div></div>`
 }
 
 // 审核与打样：本版的工艺审核单、打样实测对照。
@@ -241,6 +253,7 @@ const STYLE = `
 .cr-empty{padding:18px;border:1px dashed var(--border-color);border-radius:var(--border-radius-md,8px);color:var(--text-muted);margin:4px 0}
 .cr-table{width:100%;border-collapse:collapse;margin:4px 0}.cr-table th,.cr-table td{padding:6px 10px 6px 0;border-bottom:1px solid var(--border-color);text-align:left;vertical-align:top}
 .cr-table th{color:var(--text-muted);font-weight:500;font-size:12px}.cr-check thead{display:none}.cr-check td:first-child{width:110px;font-weight:500}.cr-check td:nth-child(2){width:120px}
+.cr-knit{table-layout:fixed}.cr-knit th:first-child{width:170px}.cr-knit th:last-child{width:190px}
 .cr-kv{width:100%;margin-bottom:10px}.cr-kv th{color:var(--text-muted);font-weight:400;width:96px;padding:4px 0;vertical-align:top}.cr-kv td{padding:4px 0}
 .cr-h{margin:16px 0 6px;font-weight:600;font-size:13px;color:var(--text-color)}.cr-lines{margin-top:6px}
 .cr-warn{border-left:3px solid var(--orange-400);background:var(--bg-orange,#fff7ed);padding:8px 12px;margin:0 0 12px;border-radius:0 6px 6px 0}

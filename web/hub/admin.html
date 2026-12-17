@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>运营后台 · 暖城多味</title>
-<link rel="icon" href="img/mark.svg">
-<script src="img/ui/design.js"></script>
+<link rel="icon" type="image/png" sizes="96x96" href="img/tasty-ordos-icon.png">
+<script src="img/ui/design.js?v=ai1"></script>
 <style>
 /* 管理系统的样子：左边栏目带待办数，中间列表（状态色块、筛选），点一行右边出详情，右上角主按钮是这一条该做的下一步。 */
 :root{--bg:#f5f3ef;--paper:#fff;--ink:#1d2433;--sub:#5f6472;--faint:#8b8f99;--line:#e9e4dc;--warm:#d4572a;--warm-d:#b44520;--warm-soft:#fbe9df;--navy:#16213a;
@@ -14,10 +14,6 @@ a{color:inherit}
 h1,h2,h3,p{margin:0}
 .app{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
 aside.nav{background:var(--navy);color:#c9d1e6;padding:18px 12px;display:flex;flex-direction:column;gap:2px;position:sticky;top:0;height:100vh}
-.brand{display:flex;gap:10px;align-items:center;padding:4px 8px 18px;color:#fff}
-.seal{width:34px;height:34px;border-radius:10px;background:linear-gradient(145deg,#e46a37,#c24a22);display:grid;place-items:center;font:700 18px/1 "Songti SC",serif}
-.brand b{display:block;font:700 16px/1.2 "Songti SC",serif;letter-spacing:.06em}
-.brand small{font-size:11px;color:#8d97b3}
 .grp{font-size:11px;color:#6f7a98;padding:14px 10px 6px;letter-spacing:.08em}
 .nav button{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-radius:9px;font-size:14px}
 .nav button:hover{background:#ffffff12;color:#fff}
@@ -106,8 +102,8 @@ td .s{color:var(--faint);font-size:12px}
 .toast.on{opacity:1}
 @media (max-width:900px){.app{grid-template-columns:1fr}aside.nav{position:static;height:auto;flex-direction:row;flex-wrap:wrap}.grp,.nav .bottom{display:none}.kpis{grid-template-columns:repeat(2,1fr)}main{padding:16px}.search{width:100%}}
 </style>
-<link rel="stylesheet" href="img/ui/design.css">
-<link rel="stylesheet" href="img/ui/desk.css">
+<link rel="stylesheet" href="img/ui/design.css?v=tasty1">
+<link rel="stylesheet" href="img/ui/desk.css?v=ai1">
 <div class="app">
 <aside class="nav" id="nav"></aside>
 <main>
@@ -124,7 +120,7 @@ const $=s=>document.querySelector(s)
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 let D=null, view='home', filter='', query='', sel=null, dtab='info'
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2200)}
-const COLOR={'待审':'c-wait','待处理':'c-wait','已入驻':'c-ok','已认证':'c-ok','征集中':'c-ok','对接中':'c-blue','已联系':'c-blue','实施中':'c-wait','待验收':'c-violet','已完成':'c-gray','已选定':'c-ok','未选中':'c-gray','退回':'c-red','已上线':'c-ok','演示版':'c-gray','建设中':'c-wait','未发布':'c-gray'}
+const COLOR={'已发布':'c-ok','已下线':'c-gray','待审':'c-wait','待处理':'c-wait','已入驻':'c-ok','已认证':'c-ok','征集中':'c-ok','对接中':'c-blue','已联系':'c-blue','实施中':'c-wait','待验收':'c-violet','已完成':'c-gray','已选定':'c-ok','未选中':'c-gray','退回':'c-red','已上线':'c-ok','演示版':'c-gray','建设中':'c-wait','未发布':'c-gray'}
 const st=s=>`<span class="st ${COLOR[s]||'c-gray'}">${esc(s)}</span>`
 const sample=x=>x.sample?' <span class="chip sample">示例</span>':''
 const byId=(t,id)=>D[t].find(x=>x.id===id)
@@ -146,16 +142,17 @@ async function act(body,msg){
 
 // ---------- 左边栏 ----------
 const TODO={
+ tools:()=>D.tools.filter(x=>x.status==='待审').length,
  orgs:()=>D.orgs.filter(o=>o.status==='待审').length,
  people:()=>D.people.filter(p=>p.status==='待审').length,
  needs:()=>D.needs.filter(n=>n.status==='待审'||n.status==='待验收').length,
  bids:()=>D.bids.filter(b=>b.status==='待处理').length,
 }
-const VIEWS=[['home','工作台'],['needs','需求'],['bids','接单与邀请'],['orgs','入驻企业'],['people','贡献者'],['works','AI 成果']]
+const VIEWS=[['home','工作台'],['needs','需求'],['bids','接单与邀请'],['orgs','入驻企业'],['people','贡献者'],['works','AI 成果'],['tools','AI 工具']]
 function nav(){
- $('#nav').innerHTML=`<div class="brand"><img src="img/mark.svg" alt=""><span><b>暖城多味</b><small>运营管理后台</small></span></div>
+ $('#nav').innerHTML=`<div class="brand"><span class="brand-art" role="img" aria-label="暖城多味"></span><small>运营管理后台</small></div>
  ${VIEWS.map(([k,t],i)=>`${i===1?'<div class="grp">社区</div>':i===3?'<div class="grp">展示平台</div>':''}<button data-view="${k}" class="${view===k?'on':''}"><span>${icon(k)}${t}</span>${TODO[k]?`<span class="badge ${TODO[k]()?'':'zero'}">${TODO[k]()}</span>`:''}</button>`).join('')}
- <div class="bottom"><a data-page="./" href="${designLink('./')}" target="_blank">企业展示 ${icon('jump')}</a><a data-page="community" href="${designLink('community')}" target="_blank">贡献者社区 ${icon('jump')}</a></div>`
+ <div class="bottom"><a data-page="./" href="${designLink('./')}" target="_blank">平台官网 ${icon('jump')}</a><a data-page="community" href="${designLink('community')}" target="_blank">贡献者社区 ${icon('jump')}</a></div>`
 }
 
 // ---------- 工作台 ----------
@@ -169,9 +166,9 @@ function pipeline(){
  </button>`).join('')}</div></section>`
 }
 function home(){
- const k=[['orgs','入驻申请','等待审核'],['people','贡献者申请','待认证'],['needs','需求待处理','待审核或待验收'],['bids','接单与邀请','待处理'],['works','已发布成果','公开展示']]
- const n={orgs:TODO.orgs(),people:TODO.people(),needs:TODO.needs(),bids:TODO.bids(),works:D.works.filter(w=>w.published).length}
- const recent=[...D.orgs.filter(o=>o.status==='待审').map(o=>['orgs',o,'企业入驻',o.name]),...D.people.filter(p=>p.status==='待审').map(p=>['people',p,'贡献者申请',p.name]),
+ const k=[['orgs','入驻申请','等待审核'],['people','贡献者申请','待认证'],['needs','需求待处理','待审核或待验收'],['bids','接单与邀请','待处理'],['tools','工具投稿','等待审核'],['works','已发布成果','公开展示']]
+ const n={tools:TODO.tools(),orgs:TODO.orgs(),people:TODO.people(),needs:TODO.needs(),bids:TODO.bids(),works:D.works.filter(w=>w.published).length}
+ const recent=[...D.tools.filter(x=>x.status==='待审').map(x=>['tools',x,'工具投稿',x.title]),...D.orgs.filter(o=>o.status==='待审').map(o=>['orgs',o,'企业入驻',o.name]),...D.people.filter(p=>p.status==='待审').map(p=>['people',p,'贡献者申请',p.name]),
   ...D.needs.filter(x=>x.status==='待审').map(x=>['needs',x,'需求待审',x.title]),...D.needs.filter(x=>x.status==='待验收').map(x=>['needs',x,'待验收',x.title]),
   ...D.bids.filter(b=>b.status==='待处理').map(b=>['bids',b,b.kind==='接单'?'接单报名':'邀请对接',b.name+' → '+(b.kind==='接单'?(byId('needs',b.need_id)?.title||''):(byId('people',b.person_id)?.name||''))])].sort((a,b)=>b[1].created.localeCompare(a[1].created))
  const samples=['orgs','people','needs','works'].reduce((s,t)=>s+D[t].filter(x=>x.sample).length,0)
@@ -191,6 +188,8 @@ function home(){
 
 // ---------- 列表 ----------
 const LIST={
+ tools:{title:'AI 工具',sub:'核实投稿人和体验链接，关联已认证的贡献者后发布。',states:['待审','已发布','退回','已下线'],status:x=>x.status,
+  cols:['工具','投稿署名','关联贡献者','状态','提交'],row:x=>['<span class="t">'+esc(x.title)+'</span>',esc(x.author),esc(byId('people',x.person_id)?.name||'—'),st(x.status),esc(x.created)]},
  needs:{title:'需求',sub:'企业提的需求先审核、写清交付标准，再发到需求大厅。',states:['待审','征集中','对接中','实施中','待验收','已完成','退回'],status:x=>x.status,
   cols:['需求','企业','类型','报名','状态','更新'],row:x=>[`<span class="t">${esc(x.title)}</span>${sample(x)}`,esc(x.org_name||'—'),esc(x.kind),D.bids.filter(b=>b.need_id===x.id).length,st(x.status),`<span class="s">${esc(x.updated||x.created)}</span>`],newBtn:'发布需求'},
  bids:{title:'接单与邀请',sub:'贡献者的接单报名、企业对贡献者的邀请。',states:['待处理','已联系','已选定','未选中'],status:x=>x.status,
@@ -218,8 +217,9 @@ const area=(k,label,v)=>`<label class="f">${label}<textarea name="${k}">${esc(v)
 const sel_=(k,label,xs,v,blank)=>`<label class="f">${label}<select name="${k}">${opts(xs,v,blank)}</select></label>`
 const chk=(k,label,v)=>`<label class="check"><input type="checkbox" name="${k}" ${v?'checked':''}> ${label}</label>`
 const orgOpts=()=>D.orgs.filter(o=>o.status==='已入驻').map(o=>[o.id,o.name])
-const pplOpts=()=>D.people.filter(p=>p.status==='已认证').map(p=>[p.id,p.name+' · '+p.role])
+const pplOpts=(includeSamples=true)=>D.people.filter(p=>p.status==='已认证'&&(includeSamples||!p.sample)).map(p=>[p.id,p.name+' · '+p.role])
 const FORM={
+ tools:x=>`${inp('title','工具名称',x.title,'maxlength="40"')}${sel_('person_id','公开署名 · 认证贡献者',pplOpts(false),x.person_id,'核对后选择贡献者')}${area('summary','工具介绍',x.summary)}${inp('tags','关键词（逗号隔开，最多 5 个）',x.tags.join('，'))}${inp('link','公开体验链接（选填）',x.link,'placeholder="https://" maxlength="500"')}`,
  orgs:x=>`${inp('name','企业名称',x.name)}<div class="two">${sel_('industry','行业',D.industries,x.industry)}${inp('region','所在地',x.region)}</div>${area('intro','企业介绍',x.intro)}<div class="two">${inp('site','官网或店铺',x.site)}${inp('tags','关键词（逗号隔开）',(x.tags||[]).join('，'))}</div>${chk('featured','在首页推荐',x.featured)}`,
  people:x=>`<div class="two">${inp('name','名字或团队名',x.name)}${sel_('role','角色',D.roles,x.role)}</div><div class="two">${inp('skills','擅长（逗号隔开）',(x.skills||[]).join('，'))}${inp('city','所在城市',x.city)}</div>${area('intro','自我介绍',x.intro)}${area('cases','做过的项目',x.cases)}`,
  needs:x=>`${inp('title','需求标题',x.title)}<div class="two">${sel_('org_id','关联入驻企业',orgOpts(),x.org_id,'（未入驻，用下面的名称）')}${inp('org_name','企业名称',x.org_name)}</div><div class="two">${sel_('kind','类型',D.kinds,x.kind)}${inp('budget','预算',x.budget)}</div>${inp('due','期望完成',x.due)}${area('background','需求背景',x.background)}${area('deliver','交付标准（审核时写清楚）',x.deliver)}`,
@@ -232,7 +232,12 @@ function drawer(){
  const {t,id}=sel, isNew=id==='new', x=isNew?{published:1}:byId(t,id)
  if(!x){sel=null;d.classList.remove('open');return}
  let head='',acts='',body='',menu=[]
- if(t==='bids'){
+ if(t==='tools'){
+  head=`<h2>${esc(x.title)}</h2><div class="meta">${st(x.status)}<span class="chip">${esc(x.created)}</span></div>`
+  body=`<div class="box"><h3>投稿署名 · ${esc(x.author)}</h3>${contact(x.contact)}</div>
+   <div class="next">请核对署名、联系方式与工具使用权限。未认证的投稿人可先在「贡献者」中认证或录入。体验链接留空时，企业可邀请贡献者对接。</div>
+   <form id="f" style="display:grid;gap:12px">${FORM.tools(x)}</form>`
+ }else if(t==='bids'){
   const n=byId('needs',x.need_id),p=byId('people',x.person_id)
   head=`<h2>${esc(x.name)}</h2><div class="meta">${st(x.kind)}${st(x.status)}</div>`
   if(x.kind==='接单'&&x.status==='待处理'&&n&&n.status==='征集中') acts=`<button class="btn primary" data-do="choose">选定这位</button>`
@@ -282,7 +287,12 @@ function drawer(){
  }
  d.innerHTML=`<div class="dh"><div style="min-width:0">${head}</div><div class="acts">${acts}${menu.length?`<div class="menu"><button class="btn ghost" data-menu>更多 ▾</button><div>${menu.map(([l,a])=>`<button data-m="${a}" class="${l==='退回'?'red':''}">${l}</button>`).join('')}</div></div>`:''}<button class="x" data-close aria-label="关闭">×</button></div></div>
  <div class="db">${body}</div>
- ${t!=='bids'&&dtab==='info'?`<div class="df"><span class="err" id="err"></span><button class="btn ${isNew?'primary':'ghost'}" data-save>${isNew?'保存并发布':'保存修改'}</button></div>`:''}`
+ ${t==='tools'?`<div class="df tool-actions"><span class="err" role="alert" id="err"></span>
+ ${x.status==='待审'?'<button class="btn danger" data-review="退回">退回</button>':''}
+ ${x.status==='已发布'?'<button class="btn danger" data-review="已下线">下线</button>':''}
+ <button class="btn ghost" data-review="${esc(x.status)}">保存修改</button>
+ ${x.status!=='已发布'?'<button class="btn primary" data-review="已发布">审核并发布</button>':''}</div>`:
+ t!=='bids'&&dtab==='info'?`<div class="df"><span class="err" id="err"></span><button class="btn ${isNew?'primary':'ghost'}" data-save>${isNew?'保存并发布':'保存修改'}</button></div>`:''}`
  d.classList.add('open')
 }
 function fields(){
@@ -293,6 +303,7 @@ function fields(){
 
 // ---------- 渲染与事件 ----------
 function render(){
+ D.tools??=[]
  nav()
  $('#where').textContent=VIEWS.find(([k])=>view===k)[1]
  $('#main').innerHTML=view==='home'?home():list()
@@ -337,6 +348,13 @@ document.addEventListener('click',async e=>{
  else if(ds.choose) act({do:'choose',id:ds.choose},'已选定，需求进入对接中')
  else if(ds.do==='assign') act({do:'assign',id:sel.id,person_id:$('#assign').value},'已指派')
  else if(ds.do==='publish'){const n=byId('needs',sel.id);act({do:'publish',id:sel.id,title:n.title},'已生成成果，补上封面和体验链接再推荐')}
+ else if(ds.review){
+  t.disabled=true
+  try{
+   const x=await call('api/admin/act',{do:'review_tool',id:sel.id,status:ds.review,fields:fields()})
+   D=x.data; render(); toast('工具已保存')
+  }catch(err){$('#err').textContent=err.message;t.disabled=false}
+ }
  else if('save' in ds){
   const isNew=sel.id==='new'
   try{

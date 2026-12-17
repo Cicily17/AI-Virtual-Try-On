@@ -105,7 +105,39 @@ frappe.connect()
 try:
     frappe.set_user({(role+"@ordos.example")!r})
     from cashmere_hub.bridge import execute
-    result=execute({action!r},**{params!r})
+    if {action!r}=="ops_tickets":
+        rows=execute("tickets")
+        # 原始送审内容只供本机核对版本，不能下发到管理端接口。
+        result=[]
+        for r in rows:
+            if r["test"] and not {bool(params.get("include_test") and os.getenv("ORDOS_DATA"))!r}:continue
+            doc=frappe.get_doc("Ordos Review",r["ticket"])
+            if not doc.has_permission("read"):continue
+            lines=(doc.brief or "").splitlines()
+            result.append(dict(r,submitted=lines[0][:120] if lines else "",opinion=doc.opinion or "",
+                brief=doc.brief or "",by=doc.modified_by,created=str(doc.creation)[:16]))
+    elif {action!r}=="ops_purchase":
+        import importlib.util
+        if frappe.session.user!="buyer@ordos.example": frappe.throw("仅采购岗")
+        live=importlib.util.find_spec("frappe.flow") is not None
+        rows=frappe.get_all("AI Task",filters=dict(owner=frappe.session.user),
+            fields=["name","title","status","answer","tool_errors","modified"],order_by="creation desc",limit=30)
+        result=dict(live=live,rows=[dict(task=x.name,title=x.title,status=x.status,report=x.answer or "",
+            tool_errors=x.tool_errors,modified=str(x.modified)[:16]) for x in rows])
+    elif {action!r}=="expert":
+        params={params!r}
+        request=params["request"]
+        if frappe.db.exists("Ordos Review",request["ticket"]):
+            doc=frappe.get_doc("Ordos Review",request["ticket"])
+            doc.check_permission("read")
+            if "brief" in request and (doc.revision != params["revision"] or doc.stage != request["stage"] or
+                    (doc.brief or "").splitlines()[-1:] != request["brief"].splitlines()[-1:]):
+                frappe.throw("审核编号与 ERP 已存版本冲突，请核对原稿")
+        elif "brief" not in request:
+            frappe.throw("ERP 中没有此审核单，请核对审核编号")
+        result=execute("expert",**params)
+    else:
+        result=execute({action!r},**{params!r})
     if {action in ("chase","change","board","order")!r}:frappe.db.commit()
     print("REPLY="+json.dumps(result,default=str,ensure_ascii=False))
 finally:

@@ -1,0 +1,26 @@
+{
+ "id": "06-女2-V领衫",
+ "keys": [
+  "60ad2b7a28f1/"
+ ],
+ "goods": [
+  {
+   "key": "60ad2b7a28f1/",
+   "kind": "羊绒衫",
+   "tint": "#ddd2c3"
+  }
+ ],
+ "renders": [
+  {
+   "checked": true,
+   "note": "",
+   "s": 57
+  }
+ ],
+ "seconds": 59,
+ "errors": [],
+ "shape": {
+  "领型": true,
+  "花纹": true
+ }
+}

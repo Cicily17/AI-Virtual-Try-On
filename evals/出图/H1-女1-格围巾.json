@@ -1,0 +1,26 @@
+{
+ "id": "H1-女1-格围巾",
+ "keys": [
+  "dbf4dde80c95/",
+  "d424755e0b32/"
+ ],
+ "goods": [
+  {
+   "key": "d424755e0b32/",
+   "kind": "羊绒围巾",
+   "tint": "#9c8879"
+  }
+ ],
+ "renders": [
+  {
+   "checked": true,
+   "note": "",
+   "s": 44
+  }
+ ],
+ "seconds": 46,
+ "errors": [],
+ "shape": {
+  "花纹": true
+ }
+}

@@ -1,0 +1,26 @@
+{
+ "id": "14-男2-灰褐半拉链",
+ "keys": [
+  "bfcd714e1610/"
+ ],
+ "goods": [
+  {
+   "key": "bfcd714e1610/",
+   "kind": "羊绒衫",
+   "tint": "#7c6d61"
+  }
+ ],
+ "renders": [
+  {
+   "checked": true,
+   "note": "",
+   "s": 41
+  }
+ ],
+ "seconds": 43,
+ "errors": [],
+ "shape": {
+  "领型": true,
+  "花纹": true
+ }
+}

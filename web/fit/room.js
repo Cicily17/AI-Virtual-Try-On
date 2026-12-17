@@ -1,9 +1,9 @@
 // AI 试穿页：左边商品预览（左右键或手指滑动看同一商品的不同图，下面一排小图标换颜色款式），商品信息是叠在大图上的半透明卡片；
 // 右边按分类选商品。试穿走弹窗 mirror.js。
 import {openMirror,service,example} from '/fit/mirror.js'
-const KINDS=['羊绒衫','羊绒外套','羊绒围巾','羊绒内衣','羊绒配饰']
+const KINDS=['羊绒衫','羊绒外套','羊绒围巾','羊绒裤装','羊绒内衣','羊绒配饰']
 // 品类小标签上的短名：整家店都是羊绒，不用每个都写。
-const SHORT={羊绒衫:'羊绒衫',羊绒外套:'大衣外套',羊绒围巾:'围巾',羊绒内衣:'内衣',羊绒配饰:'配饰'}
+const SHORT={羊绒衫:'羊绒衫',羊绒外套:'大衣外套',羊绒围巾:'围巾',羊绒裤装:'裤装',羊绒内衣:'内衣',羊绒配饰:'配饰'}
 // 试衣镜只会换上衣、外套和围巾，内衣裤、手套这些先不给试穿。
 const WEARABLE=['羊绒衫','羊绒外套','羊绒围巾']
 // 分类两层。第一层先看什么、给谁穿；第二层是这一栏里有的品类，带件数，再点一次取消。没有货的都不摆，男女通用的两边都摆。
@@ -25,6 +25,17 @@ let catalog=[
 let current=0,shelf=ALL,sort='',view=0,pick=-1,onPick=false,lead='C01',contact={}
 const hero=$('#hero'),frame=hero.parentElement,say=$('#shopMsg')
 const phone=matchMedia('(max-width:980px)'),wide=matchMedia('(min-width:1161px)')
+// 推荐里的文化体验单独开镜，不进商品目录。顾客看整套示意照，开镜只上传无人物的服饰图。
+const culture=$('#culture')
+const firstShelf=()=>catalog.some(SHELVES[0].has)?0:ALL
+culture?.addEventListener('click',()=>openMirror([
+ {kind:'蒙古服饰',look:true,label:'绛红女款',show:'/fit/catalog/mongol-women.jpg',src:'/fit/catalog/mongol-women-ref.jpg',
+  detail:'高冠两侧的珊瑚色珠串垂到肩头，银色流苏与绣花飘带沿衣襟展开。',
+  say:'绛红色金边刺绣长袍、深蓝下摆、绣花高冠、额前珠帘和两侧垂至胸前的珊瑚色珠饰与银色流苏'},
+ {kind:'蒙古服饰',look:true,label:'藏蓝男款',show:'/fit/catalog/mongol-men.jpg',src:'/fit/catalog/mongol-men-ref.jpg',
+  detail:'金色回纹沿斜襟延伸，朱红腰带呼应帽顶红缨。男款由 AI 生成。',
+  say:'藏蓝暗纹立领斜襟蒙古袍、金色织边和盘扣、朱红宽腰带、红缨翻边帽和黑色长靴'}
+]))
 const views=item=>item.views||[{label:item.preset?'示范图':item.listing?'店铺图':'平铺细节',src:item.src}]
 // 试穿参考图：选了颜色就用这个颜色的图；否则用正在看的图，看的是模特图或细节图时用平铺图。
 const reference=(item,i,p=-1)=>{const c=item.variants?.[p];if(c)return c.photo||c.src;const v=views(item)[i];return v&&!v.model&&!v.detail?v.src:item.src}
@@ -42,7 +53,7 @@ function show(){
  $('#badge').textContent=c?c.name:v.label+(all.length>1?'　'+(view+1)+' / '+all.length:'')
  $('#back').hidden=$('#next').hidden=all.length<2
  $('#heroName').textContent=item.label
- $('#heroNote').textContent=item.code?'本厂款 '+item.code:item.listing?item.channels.join('、')+'在售 · '+(item.price?'¥'+item.price:'价格以店铺页为准'):'示范款 · 仅供试穿，不在售'
+ $('#heroNote').textContent=item.code?'本厂款 '+item.code:item.listing?item.channels.join('、')+'在售 · '+(item.price?'¥'+item.price+'，以店铺页为准':'价格以店铺页为准'):'示范款 · 仅供试穿，不在售'
  $('#offer').hidden=!item.offer
  $('#offer span').textContent='加微信享 '+item.offer
  $('#try').disabled=!!item.noimage||!WEARABLE.includes(item.kind)
@@ -70,7 +81,7 @@ function swatches(item){
    const b=document.createElement('button'),img=document.createElement('img')
    img.src=c.src;img.alt='';b.title=c.name;b.setAttribute('aria-label',c.name);b.append(img)
    // 这个颜色的大图就在商品图里时直接翻到那张，页码还在；不在的单独显示。
-   b.onclick=()=>{const at=c.photo?views(item).findIndex(v=>v.src===c.photo):-1;pick=j;onPick=at<0;if(at>=0)view=at;show()}
+   b.onclick=()=>{const at=c.photo?views(item).findIndex(v=>v.src===c.photo||v.label===c.name):-1;pick=j;onPick=at<0;if(at>=0)view=at;show()}
    return b
   }))
  }
@@ -86,6 +97,8 @@ function step(delta){
 function rack(){
  const row=$('#rack'),held=row.contains(document.activeElement)
  shelves()
+ // 没设推荐时，在公开试衣间的「全部」首页也能找到体验。
+ if(culture)culture.hidden=!!(src.m||src.ep||sort||shelf!==firstShelf())
  row.replaceChildren()
  let n=0
  catalog.forEach((item,i)=>{
@@ -106,14 +119,16 @@ function rack(){
   btn.onclick=()=>{choose(i);if(phone.matches)$('.stage').scrollIntoView({behavior:'smooth',block:'start'})}
   row.append(btn)
  })
+ // 推荐只摆几件，后面接一个键去看整家店，免得以为只有这几件。
+ if(SHELVES[shelf].label==='推荐'&&catalog.length>n){
+  const more=note('button','看全部 '+catalog.length+' 件');more.className='more'
+  more.onclick=()=>browse(ALL,'');row.append(more)
+ }
  if(held)row.querySelector('.on')?.focus()
  $('#count').textContent=n+' 件'
+ lucky.hidden=!live||worth().length<2
  const item=catalog[current]
  facts(item)
- // 询价表跟着选中的本厂款或在售商品换；选的是示范款时为空。
- const key=item.code||item.listing||''
- $('#heroName').dataset.code=key
- document.dispatchEvent(new CustomEvent('style',{detail:key}))
 }
 const note=(tag,text)=>{const el=document.createElement(tag);el.textContent=text;return el}
 // 两层分类。第一层只剩「全部」时不摆；第二层只有一种品类时不摆，推荐本来就几件，也不再分。
@@ -169,7 +184,7 @@ function choose(i){
  const item=catalog[i];pick=(item.variants||[]).findIndex(c=>c.photo&&c.photo===item.src)
  rack();show()
 }
-// 组织者台上架的在售商品：不是本厂款，没有批发询价，购买出店铺码。
+// 组织者台上架的在售商品：不是本厂款，购买出店铺码。
 // 采过资料的：大图按主图组翻（第一张是店铺封面），试穿用平铺图或裁好的衣服图，颜色款式做小图标。
 // pick 是推荐位，offer 是加微信好友的优惠（如「4 折」），都由上架命令设。
 const goods=list=>list.map(x=>{
@@ -191,7 +206,7 @@ function wardrobe(styles,main,list=[],only=false){
  example(!(only&&list.length))
  lead=main;sort=''
  // 公开试衣间有推荐的先看推荐；商户链接和带货链接照旧从本厂款看起。
- shelf=only&&catalog.some(SHELVES[0].has)?0:ALL
+ shelf=only?firstShelf():ALL
  current=-1;choose(catalog.findIndex(inside))
 }
 $('#back').onclick=()=>step(-1)
@@ -315,25 +330,55 @@ $('#buy').onclick=async()=>{
  try{
   const x=await post('shop',item.listing?{listing:item.listing}:{code:item.code}).catch(()=>({}))
   if(x.shops?.length)return await pay(item,x.shops)
-  say.value=item.code===lead?'店铺商品链接还没有接入，这里不能直接下单。批量采购请走「批发询价」。':'这一款还没有上架店铺，这里不能直接下单。批量采购请走「批发询价」。'
+  say.value=item.code===lead?'店铺商品链接还没有接入，这里不能直接下单。':'这一款还没有上架店铺，这里不能直接下单。'
  }catch(e){say.value=e.message||'店铺码没有出来，请稍后再试。'}
  finally{$('#buy').disabled=false}
 }
+// 交给试衣镜的一件：i 是它在商品里的第几件，c 是选的颜色。
+const after=x=>x.offer?{text:'喜欢这件？加微信享 '+x.offer,run:offer}:x.listing?{text:'喜欢这件？去店铺购买',run:()=>$('#buy').click()}:undefined
+const one=(x,i,c)=>({label:x.label+(c?' · '+c.name:''),short:c?c.name:x.label,kind:x.kind,who:x.gender,preset:x.preset,
+ src:c?c.photo||c.src:i===current?reference(x,view):reference(x,0),show:c||i===current&&!views(x)[view].model?undefined:x.cover,rough:!!c&&!c.photo,
+ // 关镜去买或加微信时，商品页先切到刚试的那件、那个颜色。
+ after:after(x)&&{...after(x),run:()=>{choose(i);if(c){pick=x.variants.indexOf(c);onPick=true;show()}after(x).run()}}})
 // 弹窗里先排这件的其他颜色（有大图的才排，小图试出来会糊；正选着的颜色一定在），再排这一栏的其他商品，试穿中点一下就换。
 $('#try').onclick=()=>{
  const item=catalog[current],picked=item.variants?.[pick]
- const after=x=>x.offer?{text:'喜欢这件？加微信享 '+x.offer,run:offer}:x.listing?{text:'喜欢这件？去店铺购买',run:()=>$('#buy').click()}:undefined
- const one=(x,i,c)=>({label:x.label+(c?' · '+c.name:''),short:c?c.name:x.label,kind:x.kind,preset:x.preset,
-  src:c?c.photo||c.src:i===current?reference(x,view):reference(x,0),show:c||i===current&&!views(x)[view].model?undefined:x.cover,rough:!!c&&!c.photo,
-  // 关镜去买或加微信时，商品页先切到刚试的那件、那个颜色。
-  after:after(x)&&{...after(x),run:()=>{choose(i);if(c){pick=x.variants.indexOf(c);onPick=true;show()}after(x).run()}}})
  const colors=(item.variants||[]).filter(c=>c.photo||c===picked)
  const list=colors.length?colors.map(c=>one(item,current,c)):[one(item,current)]
- const start=Math.max(0,colors.indexOf(picked))
- catalog.forEach((x,i)=>{if(i!==current&&inside(x)&&!x.noimage&&WEARABLE.includes(x.kind))list.push(one(x,i))})
- openMirror(list,start)
+ const start=Math.max(0,colors.indexOf(picked)),rest=[]
+ catalog.forEach((x,i)=>{if(i!==current&&!x.noimage&&WEARABLE.includes(x.kind))(inside(x)?list:rest).push(one(x,i))})
+ openMirror(list,start,rest)
 }
+// 首页直接点「让镜子帮我挑」：店里能试穿的都拿去比，先问挑女款还是男款。镜子没接通、或者只有一件时不摆。
+const lucky=$('#lucky')||document.createElement('button')
+let live=false
+const worth=()=>catalog.map((x,i)=>({x,i})).filter(({x})=>!x.noimage&&WEARABLE.includes(x.kind))
+lucky.onclick=()=>{
+ const all=worth()
+ openMirror(all.map(({x,i})=>one(x,i)),Math.max(0,all.findIndex(({i})=>i===current)),[],true)
+}
+// 魔镜的一套：整套排第一个，后面是里面的每一件，从点的那个开始试。
+document.addEventListener('wear',({detail:{goods,look,id}})=>{
+ const list=goods.flatMap(g=>{
+  const i=catalog.findIndex(x=>(x.listing||x.code)===g.id),x=catalog[i]
+  return !x||x.noimage||!WEARABLE.includes(x.kind)?[]:[{...one(x,i,x.variants?.find(c=>c.name===g.color)),short:SHORT[x.kind],id:g.id}]
+ })
+ if(look)list.unshift(look)
+ openMirror(list,id?list.findIndex(x=>x.id===id):0)
+})
+// 魔镜里挑中的那件去购买：商品页先切到它和那个颜色，再照着点购买，弹窗盖在当前栏目上。
+document.addEventListener('goods',({detail:d})=>{
+ const i=catalog.findIndex(x=>(x.listing||x.code)===d.id)
+ if(i<0)return
+ // 不在当前分类里时切到「全部」，右边才有选中的那件，试衣镜的候选也按分类取。
+ if(!inside(catalog[i])){shelf=ALL;sort='';rack()}
+ choose(i)
+ const j=(catalog[i].variants||[]).findIndex(c=>c.name===d.color)
+ if(j>=0){pick=j;onPick=true;show()}
+ $(d.act).click()
+})
 service.then(x=>{
+ live=!!x.live;lucky.hidden=!live||worth().length<2
  $('#tryDot').classList.toggle('green',!!x.live)
  $('#tryState').textContent=x.live?'可以开始试穿':'实时试穿暂未接通'
  $('#tryHint').textContent=x.live?'对着摄像头实时换上，效果仅供看款':'可以先预览镜头'

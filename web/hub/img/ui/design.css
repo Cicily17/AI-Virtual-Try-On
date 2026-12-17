@@ -35,9 +35,17 @@
 .btn.primary:hover{background:var(--warm-d)}
 .btn.ghost:hover,.mini:hover,.card:hover{border-color:color-mix(in srgb,var(--warm) 35%,var(--line))}
 :focus-visible{outline:2px solid var(--warm);outline-offset:3px}
-.brand img{width:42px;height:42px}
-.brand b{font:800 22px/1.2 var(--heading);letter-spacing:.06em;color:var(--ink)}
-.brand small{display:block;font:600 9px/1.2 Arial,sans-serif;color:var(--sub);letter-spacing:.09em;margin-top:4px}
+/* Two locked views of the supplied 640px square artwork. Coordinates are
+   relative to the original, avoiding any re-drawing of the calligraphy. */
+.brand-art{display:block;position:relative;flex:none;width:198px;aspect-ratio:198/48;mix-blend-mode:multiply}
+.brand-art::before,.brand-art::after{content:"";position:absolute;top:50%;transform:translateY(-50%);background:no-repeat url(../tasty-ordos.jpg)}
+/* Tricolour ribbons (8,145) to (582,495), excluding the type below the wave. */
+.brand-art::before{left:0;width:39.394%;aspect-ratio:574/350;background-size:111.5% auto;background-position:12.12% 50%;clip-path:polygon(0 0,100% 0,100% 47%,46% 47%,46% 100%,0 100%)}
+/* Original Chinese and English lettering (279,315) to (619,436). */
+.brand-art::after{right:0;width:57.576%;aspect-ratio:340/121;background-size:188.235% auto;background-position:93% 60.69%}
+[data-design=night] .brand-art{mix-blend-mode:normal}
+[data-design=night] .brand-art::before{filter:invert(1) hue-rotate(180deg) saturate(1.2) brightness(1.25);mix-blend-mode:screen}
+[data-design=night] .brand-art::after{filter:invert(1) hue-rotate(180deg);mix-blend-mode:screen}
 [data-design=night] .chip.sample{color:#ffd699;background:#463224;border-color:#815f33}
 [data-design=night] :is(.st.c-gray,.st.s5,.st.demo){color:#ccd3ed}
 [data-design=night] .btn.dark{background:#253363}

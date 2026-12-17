@@ -107,11 +107,8 @@
 .horizon .btn{padding:13px 22px}
 .flow-link{margin-top:20px;color:#334c69}
 .flow-link:hover .ico{translate:2px -2px}
-#app:has(.cloud-story)+footer.site{color:var(--sub);background:white;padding-block:32px}
-#app:has(.cloud-story)+footer.site b{color:var(--ink);font-size:19px}
-#app:has(.cloud-story)+footer.site b::before{content:"";display:inline-block;vertical-align:middle;width:30px;height:30px;background:url(../mark.svg) center/contain;margin:-3px 9px 0 0}
-#app:has(.cloud-story)+footer.site a:hover{color:var(--warm)}
-#app:has(.cloud-story)+footer.site .wrap{align-items:center}
+[data-design=cloud] footer.site{color:var(--sub);background:white;padding-block:28px}
+[data-design=cloud] footer.site a:hover{color:var(--warm)}
 
 @media(max-width:1120px){
  .poster-grid{gap:18px}
@@ -191,8 +188,7 @@
  .horizon .acts{margin-top:19px;gap:10px}
  .horizon .btn{font-size:14px;padding:11px 14px}
  .flow-link{font-size:13px;margin-top:18px}
- #app:has(.cloud-story)+footer.site{padding-block:26px}
- #app:has(.cloud-story)+footer.site .wrap>div:last-child{gap:10px 18px!important}
+ [data-design=cloud] footer.site{padding-block:24px}
 }
 @media(max-width:365px){
  .island h1{font-size:min(32px,9vw)}

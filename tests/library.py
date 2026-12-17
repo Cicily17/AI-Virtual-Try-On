@@ -18,6 +18,16 @@ with tempfile.TemporaryDirectory() as tmp:
     )
     funnel = [n for _, n in lib.scheme()["funnel"]]
     assert funnel[0] == len(rows) and funnel[0] >= funnel[1] >= funnel[2] >= funnel[3]
+    # 选题分析：只算相关且有互动数的；建议里不能混进样本不足的组；筛选只会变少。
+    seen = lib.insight()
+    known = {x["vid"] for x in rows if x["relevant"] == "是" and x["metrics"]}
+    assert seen["n"] == len(known) and all(
+        sum(g["n"] for g in d["rows"]) + d["missing"] == seen["n"]
+        and all(set(g["vids"]) <= known and g["accounts"] <= g["n"] for g in d["rows"])
+        for d in seen["dims"]
+    )
+    assert all(not g["thin"] and g["n"] >= seen["enough"] and g["accounts"] >= seen["voices"] for g in seen["leads"])
+    assert lib.insight(30)["n"] <= lib.insight(90)["n"] <= seen["n"]
     one = lib.item(next(x["vid"] for x in rows if x["has"]["transcript"]))
     assert one["transcript"] and one["metrics"]
     # 人工改分类：库里跟着变，撤回后回到自动判定。

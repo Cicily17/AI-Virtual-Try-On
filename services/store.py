@@ -1,7 +1,7 @@
 from .erp import ROOT, CFG, STYLES, call, plan, matrix, asof, skus, style, clock, need_by as due
 from . import factories
 from pathlib import Path
-import sqlite3, os, uuid, json, csv, re, subprocess, datetime, threading, time, base64
+import sqlite3, os, uuid, json, csv, re, datetime, threading, time, base64
 from urllib.parse import urlsplit
 from contextlib import contextmanager
 from concurrent.futures import ThreadPoolExecutor
@@ -209,7 +209,7 @@ def shops(code=None, src=None, listing=None):
 
 # 上架：组织者把抖音、微信小店里「分享 → 复制」得到的文字贴进来，拆出商品名和两个渠道的口令，再配一张商品图，
 # 试衣间就摆出这件商品，点「购买」出两个码。在售商品不是本厂款，不进 ERP；批发询价只记件数，不试算。
-KINDS = ("羊绒衫", "羊绒外套", "羊绒围巾", "羊绒内衣", "羊绒配饰")
+KINDS = ("羊绒衫", "羊绒外套", "羊绒围巾", "羊绒裤装", "羊绒内衣", "羊绒配饰")
 LINK = re.compile(r"https://(?:v\.douyin\.com|haohuo\.jinritemai\.com)/[\w./?=&%-]+")
 
 
@@ -219,7 +219,8 @@ def sort_kind(words):
         ("羊绒外套", "大衣|外套|风衣|夹克|斗篷"),
         ("羊绒围巾", "围巾|披肩|围脖"),
         ("羊绒配饰", "手套|护膝|护腰|护颈|帽|袜|毯"),
-        ("羊绒内衣", "内衣|内裤|内背心|秋裤|打底裤|裤"),
+        ("羊绒内衣", "内衣|内裤|内背心|秋裤|打底裤|保暖裤"),
+        ("羊绒裤装", "裤"),
     ):
         if re.search(hints, words):
             return kind
@@ -438,9 +439,13 @@ def list_info(ident, folder):
         raise ValueError("info.json 要是一个对象")
     if info.get("gender", "") not in ("", "女", "男", "男女", "童"):
         raise ValueError("gender 只能是 女、男、男女、童")
-    for key in ("price", "shop", "collected", "source", "product", "thumb", "try"):
+    for key in ("price", "shop", "collected", "source", "product", "thumb", "try", "title", "brand", "article", "kind"):
         if not isinstance(info.get(key, ""), str):
             raise ValueError(key + " 要是文字")
+    # 分享文字认错、认不全的，资料包里写了就以它为准。
+    fix = {k: info[k].strip()[:n] for k, n in (("title", 40), ("brand", 20), ("article", 20), ("kind", 10)) if info.get(k, "").strip()}
+    if fix.get("kind", KINDS[0]) not in KINDS:
+        raise ValueError("kind 只能是 " + "、".join(KINDS))
     params, services = info.get("params", []), info.get("services", [])
     if not isinstance(params, list) or not all(isinstance(x, list) and len(x) == 2 and all(text(y) for y in x) for x in params):
         raise ValueError("params 要写成 [[名称, 内容], …]")
@@ -483,7 +488,21 @@ def list_info(ident, folder):
             info[k] = keep[info[k]]
     with db() as c:
         c.execute("update listings set info=? where id=?", (json.dumps(info, ensure_ascii=False), ident))
+        for key, value in fix.items():
+            c.execute(f"update listings set {key}=? where id=?", (value, ident))
     return dict(id=ident, images=len(keep), gallery=len(gallery), variants=len(variants), params=len(info.get("params", [])))
+
+
+def list_price(ident, price):
+    """只改价格，别的资料不动。空串是不写价格，页面显示「以店铺页为准」。"""
+    row = listed(ident, every=True)
+    price = str(price).strip()
+    if price and not re.fullmatch(r"\d{1,6}(\.\d{1,2})?", price):
+        raise ValueError("价格只写数字，比如 399")
+    info = dict(json.loads(row["info"] or "{}"), price=price)
+    with db() as c:
+        c.execute("update listings set info=? where id=?", (json.dumps(info, ensure_ascii=False), row["id"]))
+    return dict(id=row["id"], title=row["title"], price=price)
 
 
 def list_off(ident, off=True):
@@ -712,6 +731,12 @@ def review(ident, status):
     return {"状态": status}
 
 
+def masked(phone):
+    """公网上没设口令时（ORDOS_DESK_OPEN=1），手机号中间四位打码：留号的页面写了「不公开」。设回口令就显示全号。"""
+    shy = os.getenv("ORDOS_DESK_OPEN") == "1" and not os.getenv("ORDOS_DESK_PASSWORD")
+    return phone[:3] + "****" + phone[7:] if shy and phone else phone
+
+
 def leads(contact=False):
     """最近的询单。contact 为真时带上顾客手机号，只给组织者台用；AI 工具（sales_inbox）读不到。"""
     keys = ["id", "kind", "summary", "status", "created", "source", "need_by", "factory", "merchant"] + (["phone"] if contact else [])
@@ -731,6 +756,8 @@ def leads(contact=False):
         r["factory"] = plants.get(r["factory"] or "", "")
         r["merchant"] = shops.get(r["merchant"] or "", "")
         r["matrix"] = r["id"] in sized
+        if contact:
+            r["phone"] = masked(r["phone"])
     return rows
 
 
@@ -747,7 +774,10 @@ def handoff(ident):
     if kind == "优惠":
         raise ValueError("加微信的线索在微信里跟进，不进 ERP")
     own = style(code or None)
-    request = {"id": ident, "summary": summary, "kind": kind}
+    # 定制出过工艺草稿的，把一句话版跟在后面，版师在 ERP 待办里就看得到。
+    from . import craft
+
+    request = {"id": ident, "summary": "　".join(x for x in (summary, craft.brief(summary)) if x), "kind": kind}
     if demand:
         request.update(matrix=codes(demand[0]), need_by=need_by or "")
     desk = "版师" if kind == "定制" else "销售"
@@ -967,41 +997,15 @@ def report():
             for early in ((), CFG["colors"])
         ]
         base, fast = [j.result() for j in jobs]
-    m = metrics()
-    lines = [
-        "绒序    /    经营与交期复核",
-        f"{CFG['revision']}    ·    {CFG['factory']}模拟订单    ·    内部草稿",
-        "",
-        "一    销售复核    RFQ-01",
-        f"基准日 {base['as_of']}，客户期望 {due()}。数量 {sum(base['orders'].values())} 件。补购纱线 "
-        + "、".join(f"{k} {v} kg" for k, v in base["kg"].items()),
-        f"正常完工 {base['finish']}，{len(CFG['colors'])} 色加急 {fast['finish']}。不含打样和运输。",
-        "封样状态    " + ("已封样" if base["sealed"] else "未封样，禁止放行"),
-        "",
-        "二    试衣与渠道",
-        "本机累计，试穿回放、商品点击均不计作支付。",
-        *[str(k) + "    " + str(v) for k, v in m.items()],
-        "",
-        "三    待办",
-        "采购核实各色到料。版师核实样衣。销售另行确认到货时间。",
-    ]
+    from .brief import render
+
+    data = render(metrics(), base, fast, CFG["factory"], due())
     DATA.mkdir(parents=True, exist_ok=True)
     dest = DATA / "绒序经营简报.docx"
-    subprocess.run(
-        [
-            "textutil",
-            "-convert",
-            "docx",
-            "-stdin",
-            "-format",
-            "txt",
-            "-encoding",
-            "UTF-8",
-            "-output",
-            str(dest),
-        ],
-        input="\n".join(lines),
-        text=True,
-        check=True,
-    )
+    pending = DATA / (uuid.uuid4().hex + ".docx")
+    try:
+        pending.write_bytes(data)
+        pending.replace(dest)
+    finally:
+        pending.unlink(missing_ok=True)
     return dest

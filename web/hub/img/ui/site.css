@@ -3,9 +3,8 @@
 .mast{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--paper) 94%,transparent);backdrop-filter:blur(20px);box-shadow:0 1px 0 #7993bb1a}
 .bar,.brand,.switch,.acts,.more,.eyebrow,.pin,.suggestions,.buddies span,.turn,.lookup,#quick-match{display:flex;align-items:center}
 .bar{height:76px;gap:20px}
-.brand{gap:10px;flex:none}
-.switch{gap:clamp(20px,3vw,50px);margin-right:auto;margin-left:clamp(12px,4vw,72px);height:100%;font-size:15px;font-weight:500}
-.switch a{position:relative;display:grid;align-items:center;height:100%;white-space:nowrap}
+.switch{gap:clamp(16px,2vw,32px);margin-inline:auto;height:100%;font-size:15px;font-weight:500}
+.switch a{position:relative;display:flex;align-items:center;height:100%;white-space:nowrap}
 .switch a:hover,.switch [aria-current],#search:hover,[data-switcher] button:hover{color:var(--warm)}
 .switch [aria-current]{font-weight:700}
 .switch [aria-current]::after{content:'';width:22px;height:3px;border-radius:8px;position:absolute;bottom:13px;left:calc(50% - 11px);background:var(--warm)}
@@ -129,6 +128,12 @@ label :is(input,select,textarea){margin-top:5px;display:block}
 .detail .aside{top:96px}
 .track div::after{background:var(--paper)}
 footer.site{margin-top:0}
+footer.site .wrap{align-items:center}
+.brand-full{display:block;width:240px;aspect-ratio:640/354;object-fit:cover}
+:root:not([data-design=cloud]) .brand-full{filter:invert(1) hue-rotate(180deg);mix-blend-mode:screen}
+.foot-links{text-align:right}
+.foot-links nav{display:flex;flex-wrap:wrap;gap:10px 22px}
+.foot-links p{margin-top:14px;font-size:12px}
 .cband{background:linear-gradient(90deg,var(--hero-base) 30%,transparent 70%),var(--scene) right 43%/cover no-repeat}
 .cband .wrap{position:relative;padding-block:42px}
 .cband h1{font:750 42px/1.2 var(--heading);margin-block:8px}
@@ -193,7 +198,7 @@ footer.site{margin-top:0}
 @media(max-width:1120px){
  .wrap{padding-inline:30px}
  .bar{gap:12px}
- .switch{gap:24px;margin-left:20px}
+ .switch{gap:18px;font-size:14px}
  .city{width:106%;right:-2%}
  .editorial .btn,.hero .btn{padding:12px 18px}
  .cband{background-size:auto,auto 135%;background-color:var(--hero-base)}
@@ -201,14 +206,12 @@ footer.site{margin-top:0}
  .g3,.gallery:has(>:nth-child(3)){grid-template-columns:repeat(2,minmax(0,1fr))}
  .steps{grid-template-columns:1fr 1fr}
 }
-@media(max-width:920px){
+@media(max-width:970px){
  .wrap{padding-inline:22px}
  .bar{height:66px;gap:12px}
  .bar>.btn{display:none}
  .switch{gap:18px;margin-left:auto;margin-right:auto;font-size:14px}
- .bar .brand small{display:none}
- .brand b{font-size:19px}
- .brand img{width:36px;height:36px}
+ .bar .brand-art{width:166px}
  .theme-toggle svg:last-child{display:none}
  .city{right:-3%;width:108%}
  .co{right:8%}
@@ -233,10 +236,14 @@ footer.site{margin-top:0}
 @media(max-width:740px){
  .wrap{padding-inline:18px}
  .bar{height:auto;display:grid;grid-template-columns:1fr auto auto;grid-template-rows:54px 40px;gap:0 12px}
- .brand{gap:6px;justify-self:start}
+ .bar .brand-art{width:156px;justify-self:start}
+ .bar:not(:has([data-switcher])){grid-template-columns:1fr auto}
+ .bar:has([data-switcher]) .brand-art{width:min(156px,40vw)}
  .bar .theme-toggle span,.theme-toggle svg:last-child{display:block}
  .switch{grid-area:2 / 1 / 3 / -1;justify-content:space-between;width:100%;gap:0}
  .switch [aria-current]::after{bottom:0}
+ .switch a span{display:none}
+ .switch{font-size:clamp(12px,3.6vw,15px)}
  .bar [data-switcher] button{font-size:13px}
  .theme-menu{right:-40px}
  .island .wrap{height:auto;padding-top:36px;padding-bottom:clamp(265px,64vw,405px)}
@@ -305,13 +312,16 @@ footer.site{margin-top:0}
  .dlg header,.dlg form,.dlg footer{padding:16px}
  .dlg input,.dlg select,.dlg textarea{font-size:16px}
  footer.site{padding-block:30px}
+ footer.site .wrap{flex-direction:column;gap:18px}
+ .brand-full{width:220px}
+ .foot-links{text-align:center}
+ .foot-links nav{justify-content:center;column-gap:clamp(10px,4vw,18px);font-size:12px}
 }
 @media(max-width:380px){
  .wrap{padding-inline:14px}
  .hero .btn,.cband .btn{padding:10px 12px}
  .co{display:none}
  .tabs a span{display:none}
- .brand b{font-size:17px}
  .bar .theme-toggle svg:last-child{display:none}
  .guide-inner>img{display:none}
 }

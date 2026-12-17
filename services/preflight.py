@@ -71,6 +71,7 @@ def main():
     check("项目虚拟环境", (ROOT / "demo/garment-cad-mcp/.venv/bin/python").is_file(), "按 README 重建 demo/garment-cad-mcp/.venv")
     check("配音合成环境", Path(os.getenv("ORDOS_COMPOSE_PY", ROOT / "var/voice-env/bin/python")).is_file(), "缺了就做不了小样；可用 ORDOS_COMPOSE_PY 指向别处")
     check("配音技能包", Path(os.getenv("ORDOS_VOICE_ZIP", Path.home() / "Desktop/技能包/digital-human-voiceover.zip")).is_file(), "可用 ORDOS_VOICE_ZIP 指向压缩包")
+    check("故事片字体", all((ROOT / "var/fonts" / f).is_file() for f in ("NotoSansSC-Bold.otf", "NotoSerifSC-Bold.otf")), "从 notofonts/noto-cjk 的 SubsetOTF/SC 下载到 var/fonts；没有就用系统字体", need=False)
     check("Xmax 网页 SDK", (ROOT / "demo/xmax/node_modules/@xmaxai/web-sdk/dist/browser").is_dir(), "在 demo/xmax 里 npm install")
     check("Chrome（页面回归用）", Path("/Applications/Google Chrome.app").exists(), need=False)
     print("二　相邻工程与数据")

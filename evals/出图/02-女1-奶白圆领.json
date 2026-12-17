@@ -1,0 +1,26 @@
+{
+ "id": "02-女1-奶白圆领",
+ "keys": [
+  "ae2284935599/"
+ ],
+ "goods": [
+  {
+   "key": "ae2284935599/",
+   "kind": "羊绒衫",
+   "tint": "#eee6d7"
+  }
+ ],
+ "renders": [
+  {
+   "checked": true,
+   "note": "",
+   "s": 107
+  }
+ ],
+ "seconds": 109,
+ "errors": [],
+ "shape": {
+  "领型": true,
+  "花纹": true
+ }
+}
