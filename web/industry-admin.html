@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>行业知识库 · 绒序组织者台</title>
+  <link rel="stylesheet" href="./operations.css" />
+  <body>
+    <div id="shell"></div>
+    <main id="editor">
+      <div class="pagehead">
+        <div>
+          <h1>行业知识库</h1>
+          <p class="sub">平台维护研究版本，商户在制作前按需选用。已存稿件保留原有依据。</p>
+        </div>
+        <a class="btn" href="/research" target="_blank" rel="noopener">查看商户视图 ↗</a>
+      </div>
+      <div id="adminTabs" class="row">
+        <a href="#active">已发布</a><a href="#study">发起调研</a><a href="#edit">编辑与发布</a>
+      </div>
+      <div class="notice" hidden id="adminError" role="alert"></div>
+      <div data-admin="active">
+        <div id="activePacks" class="stack"><div class="panel">正在读取…</div></div>
+        <section class="panel">
+          <div class="panelhead">
+            <h2>版本记录</h2>
+            <small>可切回历史版本</small>
+          </div>
+          <div id="versions"></div>
+        </section>
+      </div>
+      <div hidden data-admin="study">
+        <section class="panel" id="jobs">
+          <h2>这次想了解什么？</h2>
+          <p class="sub">写明行业、产品、人群与具体问题。请勿填写顾客信息、商业机密或密钥。</p>
+          <textarea
+            id="brief"
+            rows="4"
+            maxlength="5000"
+            aria-label="研究问题"
+            placeholder="例如，给父母买羊绒衫时，尺码、洗护和退换分别如何影响选择？"
+          ></textarea>
+          <div class="methods">
+            <div>
+              <h3>本地 Codex</h3>
+              <p class="sub">下载带字段示例的任务，交给本地 Codex 调研，再导入结果供运营复核。</p>
+              <button id="export" class="primary">下载调研任务</button>
+            </div>
+            <div>
+              <h3>Atypica 研究员</h3>
+              <p id="connected" class="sub">正在检查配置…</p>
+              <div id="bindAccount" hidden>
+                <p><a href="https://atypica.ai/account/api-keys" target="_blank" rel="noopener noreferrer">在 Atypica 创建专用 API Key ↗</a></p>
+                <label>首次授权 <input id="apiCredential" type="password" autocomplete="off" placeholder="atypica_…" maxlength="4096"></label>
+                <button id="bindKey">验证并绑定</button>
+                <p class="sub">仅保存在服务端，验证不会创建调研任务。</p>
+              </div>
+              <div class="row">
+                <a id="privateResearch" hidden class="btn primary" rel="noopener noreferrer" target="_blank">登录调研管理 ↗</a>
+                <button id="checkConnection" disabled>验证连接</button>
+                <button id="start" disabled>用 Atypica 调研</button>
+              </div>
+              <small id="connectionHint"></small>
+            </div>
+          </div>
+          <output id="researchOut" role="status"></output>
+          <div id="tasks"></div>
+          <div id="result"></div>
+        </section>
+        <section class="panel split">
+          <div>
+            <h3>调研结果已就绪？</h3>
+            <p class="sub">核对来源和使用授权，将模拟结果与真实访谈分别标注。</p>
+          </div>
+          <a class="btn" href="#edit">导入研究包 →</a>
+        </section>
+      </div>
+      <div hidden data-admin="edit">
+        <section class="panel">
+          <div class="panelhead">
+            <h2>准备新版本</h2>
+            <span id="dirty" class="pill warn" hidden>修改未发布</span>
+          </div>
+          <div class="row">
+            <select id="which" aria-label="已发布行业"></select
+            ><button id="load">载入当前版本</button><button id="upload">导入 JSON</button
+            ><input hidden type="file" accept=".json" id="file" /><button id="saveFile" disabled>
+              下载草稿
+            </button>
+          </div>
+          <p class="sub">
+            载入会生成新的版本号。新增行业请导入独立编号的研究包。草稿仅保留在当前页面，离开前可下载保存。
+          </p>
+        </section>
+        <section class="panel">
+          <div id="fields"><div class="empty">载入或导入研究包后，可在此编辑选题、人群和来源。</div></div>
+          <details id="raw">
+            <summary>高级编辑 · JSON 原文</summary>
+            <textarea
+              id="pack"
+              aria-label="研究包"
+              rows="14"
+              spellcheck="false"
+              placeholder="粘贴完整研究包"
+            ></textarea>
+            <button id="apply">更新表单</button>
+          </details>
+          <div id="preview"></div>
+          <div class="editFoot">
+            <output id="editStatus" role="status"></output>
+            <div class="row">
+              <button id="check">检查并预览</button
+              ><button id="publish" class="primary" disabled>确认发布</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+    <script src="./ops-shell.js"></script>
+    <script src="./industry-editor.js"></script>
+  </body>
+</html>

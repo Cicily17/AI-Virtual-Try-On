@@ -1,5 +1,5 @@
 """DIY 定制的服务端回归。对话模型和图像模型都换成假的，不联网、不花额度。"""
-import asyncio, base64, json, os, tempfile
+import asyncio, base64, json, math, os, tempfile
 
 os.environ.setdefault("ORDOS_DATA", tempfile.mkdtemp())
 os.environ["ORDOS_DIY_KEY"] = "regression"
@@ -32,6 +32,11 @@ def design(count=1, **args):
     return {"tool_calls": [{"function": {"name": "generate_design", "arguments": json.dumps(dict(spec, **args))}}]}
 
 
+# 中转接口会丢 system 消息：说明并进第一条消息，带图的、以模型的话开头的都不丢
+told = {"role": "system", "content": "回归说明"}
+assert [m["role"] for m in diy.folded([told, {"role": "user", "content": "你好"}])] == ["user"] and "回归说明" in diy.folded([told, {"role": "user", "content": "你好"}])[0]["content"]
+assert diy.folded([told, {"role": "user", "content": [{"type": "image_url"}]}])[0]["content"][1] == {"type": "image_url"}
+assert [m["role"] for m in diy.folded([told, {"role": "assistant", "content": "好"}, {"role": "user", "content": "换"}])] == ["user", "assistant", "user"]
 diy.ask, diy.paint = ask, paint
 web = TestClient(server.app, base_url="http://127.0.0.1")
 post = lambda path, body: web.post("/api/diy/" + path, json=body, headers={"Origin": "http://127.0.0.1"})
@@ -156,7 +161,8 @@ reply = post("chat", {"session": SID, "text": "再来一张"}).json()
 assert post("render", {"session": SID, "job": reply["jobs"][0]["job"]}).status_code == 429
 diy.PER_SESSION = limit
 
-# 每天的出图张数有上限；同一个请求在额度放开后还能用
+# 默认每天不限，张数照记；设了上限才拦，同一个请求在额度放开后还能用
+assert diy.DAILY == math.inf and diy.used() == base + 4
 diy.DAILY = base + 4
 assert post("render", {"session": SID, "job": reply["jobs"][0]["job"]}).status_code == 429
 assert diy.used() == base + 4

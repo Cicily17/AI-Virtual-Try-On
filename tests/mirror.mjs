@@ -51,8 +51,9 @@ try{
  }
  await p.waitForTimeout(2300)
  await p.screenshot({path:'/tmp/ord-live-a.png'})
- await p.locator('#picks button',{hasText:'雾蓝'}).click()
- await p.waitForFunction(()=>document.querySelector('#state').innerText.includes('已选 · 雾蓝开衫')||document.querySelector('#stop').hidden,null,{timeout:18000})
+ // 摆什么货随当天在售的来：点弹窗里没选中的第一件换装
+ const other=p.locator('#picks button:not(.on)').first(),name=(await other.innerText()).trim().replace(/…$/,'');await other.click()
+ await p.waitForFunction(n=>document.querySelector('#state').innerText.startsWith('已选 · ')&&document.querySelector('#state').innerText.includes(n)||document.querySelector('#stop').hidden,name,{timeout:18000})
  await p.waitForTimeout(5000)
  await p.screenshot({path:'/tmp/ord-live-b.png'})
  const box=await p.locator('#compare').boundingBox()

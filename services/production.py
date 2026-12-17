@@ -1,12 +1,12 @@
 """在本机生成带标识的小样，保留每轮分镜、配音和审核依据。"""
-from . import content as c, store, erp, materials
+from . import content as c, store, erp, materials, review_links
 from pathlib import Path
 from threading import Lock
-import os, re, subprocess, json, zipfile, hashlib
+import os, subprocess, json, zipfile, hashlib
 
 # 商户台送审的单号：RV-<12 位制作编号>-<版>-<环节>。不是这个样子的是 ERP 工艺台按款版发起的
 # （RV-C01-V2-1-P），没有本机制作记录。
-TICKET = re.compile(r"RV-([a-f0-9]{12})-\d+-[SVP]")
+TICKET = review_links.TICKET
 
 lock = Lock()
 
@@ -255,6 +255,8 @@ def version_record(ep):
             "path",
             "digest",
             "kind",
+            "submittedDigest",
+            "originalStudy",
         )
         if k in ep
     }
@@ -280,7 +282,7 @@ def new_draft(ep, script, title, notes):
     ep.update(
         script=script, title=title, notes=notes[:500], version=ep.get("version", 0) + 1
     )
-    for k in ("path", "digest", "kind", "timeline"):
+    for k in ("path", "digest", "kind", "timeline", "submittedDigest", "originalStudy"):
         ep.pop(k, None)
     root = folder(ep)
     root.mkdir(exist_ok=True, parents=True)
@@ -303,24 +305,29 @@ def new_draft(ep, script, title, notes):
 
 
 def update(
-    action, ident, script=None, notes="", stage="脚本", title=None, expected=None
+    action, ident, script=None, notes="", stage="脚本", title=None, expected=None, desk_url=""
 ):
+    if action == "sync":
+        if not ident:
+            raise ValueError("请先选择制作稿件")
+        return review_links.reconcile(ident, expected)
     with lock:
         ep = c.get("episodes", ident)
         reviews = ep["reviews"]
         if expected is not None and expected != ep.get("version", 0):
             raise ValueError("版本已更新，请重新打开制作单")
-        if action == "sync":
-            for r in reviews:
-                if r["state"] == "待专家审核":
-                    r.update(erp.call("expert", request={"ticket": r["ticket"]}))
-        elif action in ("pack", "save"):
+        # 故事片的画面跟着脚本走，这里做不了它的视频；依据是带过来的商品页参数，不是 ERP 素材库。
+        goods = ep.get("goods")
+        if goods and (action in ("pack", "finish") or (action == "send" and stage == "工艺")):
+            raise ValueError("故事片请回「拍成故事片」里改，改完重新存过来")
+        own = goods["rows"] if goods else None
+        if action in ("pack", "save"):
             changed = (
                 script != ep["script"]
                 or (title is not None and title != ep["title"])
                 or notes != ep["notes"]
             )
-            if action == "save" or changed or not ep.get("version") or ep.get("path"):
+            if action == "save" or changed or not ep.get("version") or ep.get("path") or ep.get("submittedDigest"):
                 new_draft(ep, script, title, notes)
             if action == "pack":
                 path = compose(ep)
@@ -331,6 +338,10 @@ def update(
                     timeline=json.loads((folder(ep) / "剪辑表.json").read_text()),
                 )
         elif action == "finish":
+            if ep.get("submittedDigest"):
+                raise ValueError("恢复的送审稿请另存新版后制作视频")
+            if any(r["version"] == ep.get("version") and r["stage"] == "成片" for r in reviews):
+                raise ValueError("这一版成片已送审，请另存新版")
             from .avatar_import import process_draft
 
             if (
@@ -355,7 +366,7 @@ def update(
                     raise ValueError("请先保存这版脚本")
                 # 先核依据再存稿：缺依据时不留新版本，页面上补完可以直接再送，不会撞上版本号。
                 if isinstance(script, list) and all(isinstance(x, str) for x in script):
-                    rows = materials.basis(script, ep.get("excerpts") or [], code)
+                    rows = materials.basis(script, ep.get("excerpts") or [], code, own)
                 new_draft(ep, script, title, notes)
                 ep["state"] = "草稿已保存"
                 c.save("episodes", ep)
@@ -380,7 +391,7 @@ def update(
             ticket = f"RV-{ident}-{v}-" + {"脚本": "S", "成片": "V", "工艺": "P"}[stage]
             # 每句口播都要有依据：素材编号、过渡句，或逐字引用的原片选段。缺了不送审。
             if rows is None:
-                rows = materials.basis(ep["script"], ep.get("excerpts") or [], code)
+                rows = materials.basis(ep["script"], ep.get("excerpts") or [], code, own)
             # 从内容库二创来的稿没有调研批次，依据是它参考的那条原片。
             source = c.detail(ep["study"]) if ep.get("study") else {"evidence": []}
             # 审核单上一句一段：上面是口播原句，下面是它的素材编号和这条素材写了什么，专家逐句对。
@@ -402,6 +413,10 @@ def update(
                 for x in source["evidence"]
                 if x["ref"] in ep["refs"]
             ]
+            if goods:
+                lines.append(
+                    f'商品　{one(goods["title"])}，依据是店铺商品页上的参数，没有核对过质检报告。画面和配音是 AI 生成的，片尾是店铺原图。'
+                )
             if ep.get("source"):
                 lines.append(
                     f'内容库 #{ep["source"]["vid"]}　{one(ep["source"].get("account"))}　'
@@ -420,10 +435,12 @@ def update(
             ]
             if prior:
                 lines += ["上次退回意见", prior[-1]["ticket"], one(prior[-1]["opinion"])]
+            base = desk_url or "http://127.0.0.1:" + os.getenv("ORDOS_DESK_PORT", "18766")
+            lines += [f"制作稿件　{base}/?review={ticket}"]
             if ep.get("path"):
                 lines += [
                     ep.get("kind", "预览"),
-                    f"http://127.0.0.1:{int(os.getenv('ORDOS_DESK_PORT','18766'))}/draft/{ident}/{v}",
+                    f"{base}/draft/{ident}/{v}",
                     ep["digest"],
                 ]
             if stage == "工艺":
@@ -436,23 +453,19 @@ def update(
                         )
                     ),
                 ]
+            lines.append(review_links.MARK + review_links.fingerprint(ep, ticket))
+            request = dict(ticket=ticket, stage=stage, brief="\n".join(lines))
+            if goods:
+                request["film"] = goods["film"]
             r = erp.call(
                 "expert",
                 # 审核单记在这条内容自己的款版上，封样时按款版核对。
                 revision=ep.get("revision") or erp.CFG["revision"],
-                request=dict(ticket=ticket, stage=stage, brief="\n".join(lines)),
+                request=request,
             )
             reviews.append(dict(r, version=v))
         if not ep.get("version"):
             return ep
-        active = [r for r in reviews if r["version"] == ep.get("version")]
-        ep["state"] = (
-            "退回修改"
-            if any(r["state"] == "退回修改" for r in active)
-            else "待专家审核"
-            if any(r["state"] == "待专家审核" for r in active)
-            else "、".join(r["stage"] + "通过" for r in active)
-            or ("小样待审" if ep.get("digest") else "草稿已保存")
-        )
+        review_links.update_state(ep)
         c.save("episodes", ep)
         return ep

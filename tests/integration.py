@@ -263,11 +263,11 @@ async def test():
         from services import desk
 
         def craft(action, role=None, **kw):
-            if action != "tickets":
+            if action != "ops_tickets":
                 return real(action, role, **kw)
             return [
                 dict(ticket="RV-C01-V2-1-P", stage="工艺", state="待专家审核", revision="C01-V2", test=False),
-                dict(ticket=sent["ticket"], stage="脚本", state="待专家审核", revision="C01-V1", test=False),
+                dict(ticket=sent["ticket"], stage="脚本", state="待专家审核", revision=forged["revision"], brief=sent["brief"], test=False),
             ]
 
         erp.call = craft
@@ -495,6 +495,27 @@ async def test():
             and row["cover"] == f"/listing/{scarf['id']}-a.jpg" and row["product"] == ""
             and lead["kind"] == "优惠" and lead["phone"] == "13600136000" and "驼色" in lead["summary"]
             and "13600136000" not in lead["summary"] and kept,
+        )
+        # 资料包里能改认错的标题和品类；改价格只动价格；裤子归裤装，保暖裤归内衣
+        wrong = []
+        (pack / "info.json").write_text(json.dumps({"kind": "毛衣"}), encoding="utf-8")
+        for go in (lambda: store.list_info(scarf["id"], pack), lambda: store.list_price(scarf["id"], "约399")):
+            try:
+                go()
+            except ValueError:
+                wrong.append(True)
+        before = store.listed(scarf["id"])["info"]
+        store.list_price(scarf["id"], "399")
+        after = json.loads(store.listed(scarf["id"])["info"])
+        (pack / "info.json").write_text(json.dumps({"title": "加厚款直筒女裤", "article": "D5", "kind": "羊绒裤装", "price": "799",
+                                                    "gallery": [{"file": "a.jpg", "label": "封面"}]}), encoding="utf-8")
+        store.list_info(scarf["id"], pack)
+        row = next(x for x in store.listings() if x["id"] == scarf["id"])
+        check(
+            "资料包改标题和品类、单独改价格、裤装归类",
+            wrong == [True, True] and after == dict(json.loads(before), price="399")
+            and (row["title"], row["article"], row["kind"], row["price"]) == ("加厚款直筒女裤", "D5", "羊绒裤装", "799")
+            and [store.sort_kind(x) for x in ("羊绒直筒女裤", "羊绒保暖裤", "羊绒打底裤")] == ["羊绒裤装", "羊绒内衣", "羊绒内衣"],
         )
     data = dict(
         passed=checks,

@@ -13,7 +13,8 @@ try{
  const errors=[],watch=p=>{p.setDefaultTimeout(6000);p.on('pageerror',e=>errors.push(e.message));return p}
  // 组织者台：贴文字就认出品牌、货号、两个渠道，商品名和品类自动填上
  const d=watch(await browser.newPage({viewport:{width:1280,height:900}}))
- await d.goto(desk+'/operations')
+ await d.goto(desk+'/operations#goods')
+ await d.click('#newGoods summary')
  await d.locator('#paste').fill(text)
  await d.locator('#gFound',{hasText:'微信小店链接（样例羊绒）'}).waitFor()
  assert.match(await d.locator('#gFound').innerText(),/品牌 样例品牌.*货号 1234567.*抖音口令/)
@@ -74,6 +75,7 @@ try{
  {
   const p=watch(await browser.newPage())
   await p.goto(room+'/?m='+process.env.ORDOS_TEST_MERCHANT);await p.locator('#rack button',{hasText:'燕麦'}).waitFor()
+  assert(await p.locator('#culture').isHidden())
   assert.equal(await p.locator('#rack button',{hasText:'双面羊绒女大衣'}).count(),1)
   await p.close()
  }
@@ -105,25 +107,18 @@ try{
   await p.getByRole('button',{name:'购买',exact:true}).click()
   await p.locator('#payName',{hasText:'选的是雾灰'}).waitFor()
   await p.locator('#payShut').click()
-  // 批发询价也只列在售的这件，按颜色填件数；组织者台看得到，没有用纱数据，不给试算和接单排产
-  await p.getByRole('button',{name:'批发询价',exact:true}).click()
-  assert.deepEqual(await p.locator('#quoteStyle option').allInnerTexts(),['纯山羊绒双面羊绒女大衣'])
-  await p.getByLabel('雾灰件数').fill('30');await p.locator('#note').fill('回归，在售款批发')
-  await p.getByRole('button',{name:'登记需求',exact:true}).click()
-  await p.locator('#quoteMsg',{hasText:'已登记'}).waitFor()
-  const row=d.locator('#list article',{hasText:'回归，在售款批发'})
-  await row.getByText(/批发 30 件，在售款「样例品牌 纯山羊绒双面羊绒女大衣 货号 1234567」，雾灰 30，/).waitFor({timeout:9000})
-  assert.equal(await row.getByText('试算交期').count()+await row.getByText('接单排产').count(),0)
   // 定制询单：组织者台单独一行写联系电话，看图页地址是能点的链接
   const r=await p.request.post(room+'/api/inquiry',{headers:{Origin:room},data:{id:'9'.repeat(32),kind:'定制',counts:[0,0,0,0,0,0],phone:'13700137000',note:'DIY 新设计，看图 '+room+'/look/ab12cd34ef56ab75 留言：回归'}})
   assert.equal(r.status(),200)
-  const made=d.locator('#list article',{hasText:'13700137000'});await made.waitFor({timeout:9000})
+  await d.goto(desk+'/operations#leads')
+  const made=d.locator('#list article',{hasText:'13700137000'});await made.waitFor({timeout:9000});await made.locator('summary').click()
   assert.equal(await made.locator('a',{hasText:'设计图'}).getAttribute('href'),room+'/look/ab12cd34ef56ab75')
   assert.match(await made.innerText(),/联系电话　13700137000/)
   await p.close()
  }
  // 推荐和加微信优惠：组织者台点两下设好，试衣间默认停在「推荐」，商品卡、预览、购买弹窗都有入口；留手机号记成「优惠」线索，不进 ERP
  {
+  await d.goto(desk+'/operations#goods')
   await d.getByRole('button',{name:'设为推荐',exact:true}).click()
   await d.getByRole('button',{name:'取消推荐',exact:true}).waitFor()
   d.once('dialog',x=>x.accept('4 折'));await d.getByRole('button',{name:'微信优惠',exact:true}).click()
@@ -132,6 +127,16 @@ try{
   await p.goto(room);await p.getByRole('button',{name:'走近帕阑蒂'}).click()
   await p.locator('#shelves .on',{hasText:'推荐'}).waitFor()
   assert.deepEqual(await p.locator('#shelves button').allInnerTexts(),['推荐','全部','女士'])
+  // 彩蛋独立于在售推荐。进出试衣镜后，商品、数量和优惠都不变。
+  assert.equal(await p.locator('#count').innerText(),'1 件')
+  await p.locator('#culture',{hasText:'非卖品'}).click()
+  await p.locator('#mirror[open] #picks button',{hasText:'男款'}).click()
+  assert(await p.locator('#after').isHidden())
+  await p.locator('#shut').click()
+  await p.locator('#shelves button',{hasText:'全部'}).click()
+  assert(await p.locator('#culture').isHidden())
+  await p.locator('#shelves button',{hasText:'推荐'}).click()
+  assert(await p.locator('#culture').isVisible())
   assert.equal(await p.locator('#rack em').innerText(),'加微信 4 折')
   // 没配顾问二维码、微信号时只收手机号，不摆空的码框
   await p.getByRole('button',{name:'加微信享 4 折',exact:true}).click()
@@ -147,7 +152,8 @@ try{
   await p.locator('#payOffer').click();await p.locator('#deal[open]').waitFor()
   assert.equal(await p.locator('#pay').evaluate(x=>x.open),false)
   await p.close()
-  const lead=d.locator('#list article',{hasText:'13600136000'});await lead.waitFor({timeout:9000})
+  await d.goto(desk+'/operations#leads')
+  const lead=d.locator('#list article',{hasText:'13600136000'});await lead.waitFor({timeout:9000});await lead.locator('summary').click()
   assert.match(await lead.innerText(),/加微信享 4 折，在售款「样例品牌 纯山羊绒双面羊绒女大衣 货号 1234567」/)
   assert.equal(await lead.getByText(/交给|试算交期|接单排产/).count(),0)
   // 配了二维码和微信号的：弹窗摆码，微信号点一下就复制
@@ -161,6 +167,7 @@ try{
   await ctx.close()
  }
  // 下架：试衣间不再摆，扫码页也打不开
+ await d.goto(desk+'/operations#goods')
  await d.getByRole('button',{name:'下架',exact:true}).first().click()
  await d.locator('#gList td',{hasText:'已下架'}).waitFor()
  const p=watch(await browser.newPage())

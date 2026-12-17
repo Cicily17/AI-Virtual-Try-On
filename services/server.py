@@ -4,7 +4,7 @@ from starlette.routing import Route, Mount
 from starlette.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.concurrency import run_in_threadpool
-from . import store, fitting, diy
+from . import store, fitting, diy, magic
 from .erp import ROOT, CFG, STYLES, need_by
 import os, math, secrets, re, html
 
@@ -217,6 +217,8 @@ app = Starlette(
     + [Mount("/fit", app=StaticFiles(directory=ROOT / "web/fit"))]
     # DIY 定制的对话、出图和效果图，见 services/diy.py。
     + diy.routes
+    # AI 魔镜：看照片、挑衣服、出上身图，见 services/magic.py。
+    + magic.routes
     + [Route("/api/{action}", api, methods=["POST"])]
 )
 # ORDOS_EXTRA_HOST：公网域名之外也放行的地址（服务器上是裸 IP），和商户台一致。

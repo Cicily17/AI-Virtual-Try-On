@@ -103,12 +103,26 @@ header{display:flex;align-items:center;gap:24px;flex-wrap:wrap;padding:18px clam
 #closet{position:sticky;top:96px;display:flex;flex-direction:column;gap:12px;max-height:max(440px,calc(100dvh - 152px));margin-bottom:0}
 #closet>*{flex:none}
 /* 第一层分类是凹槽分段，第二层品类是更轻的小标签 */
+/* 让镜子帮我挑：不用先点开商品，列表顶上直接进 */
+#count{margin-left:10px;font-weight:400}
+#lucky{padding:9px 15px;font-size:13px;white-space:nowrap}
+#whom button{flex:1}
+#lucky svg{width:16px;height:16px;margin-right:6px}
 #shelves{overflow-x:auto;scrollbar-width:none}
 #shelves button{padding:8px 12px}
 #kinds{display:flex;flex-wrap:wrap;gap:8px}
 #kinds button{padding:5px 13px;font-size:12px;font-weight:400;color:var(--sub);background:none;box-shadow:inset 0 0 0 1px var(--line);border-radius:16px}
 #kinds .on{color:var(--accent);font-weight:650;background:#f3e6da;box-shadow:inset 0 0 0 1px #d9b799}
 #kinds i{margin-left:5px;font-style:normal;font-size:11px;opacity:.7}
+/* 文化体验独立于货架，打开前只露女款。 */
+#culture{position:relative;isolation:isolate;overflow:hidden;display:grid;justify-items:start;gap:5px;text-align:left;padding:17px 20px;border-radius:18px;background:linear-gradient(108deg,#60241f,#291a14 76%);color:#fff3db;box-shadow:var(--key)}
+#culture:hover{color:white;filter:brightness(1.08)}
+#culture img{position:absolute;z-index:-1;right:0;top:0;height:100%;width:min(47%,176px);object-fit:cover;object-position:50% 10%;mask:linear-gradient(90deg,transparent,#000 30%)}
+#culture small{display:flex;align-items:center;gap:10px;color:#efce9e;letter-spacing:.16em}
+#culture small span,.costumeOnly small{display:inline-block;border:1px solid #ecc79180;border-radius:6px;padding:1px 6px;letter-spacing:.04em;font-size:11px}
+#culture b{display:flex;align-items:center;gap:12px;font:600 19px/1.5 "Songti SC","Noto Serif SC",serif;letter-spacing:.08em}
+#culture svg{width:22px;margin:0;color:#efce9e}
+@media(min-width:981px) and (max-height:740px){#culture{padding-block:9px;gap:2px}}
 #rack{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:16px;padding:12px;margin:0 -12px -8px;flex:0 1 auto;min-height:0;overflow:auto;scrollbar-width:thin;align-content:start}
 #rack button{position:relative;display:flex;flex-direction:column;gap:5px;border-radius:20px;padding:7px 7px 11px;font-size:13px;text-align:left}
 #rack .pic{position:relative;display:block;aspect-ratio:1;border-radius:14px;overflow:hidden;background:#e9e8e4}
@@ -119,6 +133,7 @@ header{display:flex;align-items:center;gap:24px;flex-wrap:wrap;padding:18px clam
 #rack small{padding:0 5px}
 #rack em{align-self:flex-start;margin:1px 4px 0;padding:2px 8px;border-radius:9px;font-style:normal;font-size:11px;color:var(--accent);background:#f3e1d0}
 #rack i{position:absolute;right:8px;top:8px;padding:2px 8px;border-radius:9px;font-style:normal;font-size:11px;color:#fffaf3;background:#292c2bcc}
+#rack .more{grid-column:1/-1;align-items:center;padding:13px}
 #rack .on{box-shadow:var(--in),0 0 0 2px var(--accent)}
 #rack .on b{color:var(--accent);font-weight:650}
 #caption{font-size:12.5px;line-height:1.55}
@@ -135,18 +150,13 @@ header{display:flex;align-items:center;gap:24px;flex-wrap:wrap;padding:18px clam
 .stage:has(#variants:not([hidden])) .frame{height:calc(100dvh - 344px)}
 #hero.tile{height:60%}
 
-/* 批发询价：单栏 */
-.single{max-width:780px;margin:0 auto;display:grid;gap:14px}
-#request{display:grid;gap:12px}
-#matrix{display:grid;align-items:center;gap:6px;text-align:center}
-#matrix input{width:100%;text-align:center;padding-inline:4px}
 /* DIY 定制：左边画架看图，右边和设计师聊 */
-#diy{display:grid;gap:2.6vw;grid-template-columns:minmax(0,1fr) clamp(380px,32vw,500px);align-items:start}
-#talk{display:grid;gap:12px;grid-template-rows:auto 1fr;height:calc(100dvh - 124px);min-height:540px;margin:0}
+#diy,#magic{display:grid;gap:2.6vw;grid-template-columns:minmax(0,1fr) clamp(380px,32vw,500px);align-items:start}
+#talk,#advice{display:grid;gap:12px;grid-template-rows:auto 1fr;height:calc(100dvh - 124px);min-height:540px;margin:0}
 /* 左右两块一样高：画架占满左边剩下的高度 */
-#diy .stage{position:static;display:grid;grid-template-rows:minmax(0,1fr);grid-auto-rows:auto;grid-template-columns:minmax(0,1fr);height:calc(100dvh - 124px);min-height:540px}
-#easel{height:auto;min-height:0;background:#efede9}
-#diy .stage>#easel,#sides,#share{grid-area:1/1}
+:is(#diy,#magic) .stage{position:static;display:grid;grid-template-rows:minmax(0,1fr);grid-auto-rows:auto;grid-template-columns:minmax(0,1fr);height:calc(100dvh - 124px);min-height:540px}
+#easel,#glass{height:auto;min-height:0;background:#efede9}
+#diy .stage>#easel,#magic .stage>#glass,#sides,#share,#shots{grid-area:1/1}
 #look{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;animation:reveal .5s ease-out}
 /* 试穿图的底和画架同色，左右边缘化开，看不到图的边 */
 #look:not(.ad){width:auto;margin:auto;mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
@@ -166,12 +176,14 @@ button.tile:hover img{transform:scale(1.035)}
 @keyframes sheen{from{background-position:130% 0}to{background-position:-30% 0}}
 /* 看哪张图、保存、分享：宽屏浮在画架两个角上，手机上排在图下面，不压图 */
 #bar{display:contents}
-#sides{z-index:4;place-self:start;margin:16px}
-#sides button{padding:6px 15px}
+#sides,#shots{z-index:4;place-self:start;margin:16px}
+#sides button,#shots button{padding:6px 15px}
 #share{z-index:4;place-self:end;margin:16px;display:flex;gap:8px}
-#share button{padding:6px 16px;font-size:13px}
-#drawing{position:absolute;z-index:4;right:16px;top:16px;display:flex;align-items:center;gap:10px;padding:9px 16px;border-radius:24px;font-size:13px;background:#f3f1edec;box-shadow:0 3px 12px #463d3426}
-#drawing i{width:15px;height:15px;border-radius:50%;border:2px solid #92552f3d;border-top-color:var(--accent);animation:spin .9s linear infinite}
+#share button,#mine button{padding:7px 16px;font-size:13px}
+#mine{align-items:center}
+#mine #wearSet{padding:12px 24px;font-size:15px}
+#drawing,#scan{position:absolute;z-index:4;right:16px;top:16px;display:flex;align-items:center;gap:10px;padding:9px 16px;border-radius:24px;font-size:13px;background:#f3f1edec;box-shadow:0 3px 12px #463d3426}
+#drawing i,#scan i{width:15px;height:15px;border-radius:50%;border:2px solid #92552f3d;border-top-color:var(--accent);animation:spin .9s linear infinite}
 #reel{display:flex;gap:12px;overflow-x:auto;padding:4px 6px 8px;scrollbar-width:thin}
 #reel:empty{display:none}
 #reel button{position:relative;flex:0 0 58px;height:74px;padding:3px;border-radius:13px;font-size:12px;overflow:hidden}
@@ -194,6 +206,64 @@ button.tile:hover img{transform:scale(1.035)}
 #chatHost>p{padding:18px 20px}
 #leave{flex:none;font-size:12px;padding:7px 12px}
 
+/* AI 魔镜：左边是照片和上身图，右边先填三样，之后是和搭配师的对话，分析、理由、这一套都排在对话里 */
+#you{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;animation:reveal .5s ease-out}
+#you.raw{filter:saturate(.9)}
+#drop{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:8px;padding:24px;text-align:center;cursor:pointer}
+#drop svg{width:clamp(96px,17vh,170px);height:auto;color:#a39c90;margin-bottom:8px}
+#drop b{font:600 22px/1.35 "Songti SC","Noto Serif SC",STSong,serif}
+#drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
+#glass.over{box-shadow:var(--in),0 0 0 2px var(--accent)}
+#drop:focus-within{outline:2px solid var(--accent);outline-offset:-6px;border-radius:24px}
+/* 看照片时从上往下扫一道光 */
+#glass.busy #you.raw{animation:none}
+/* 验真结果盖在上身图左下角，点它看逐件对比；手机上卡片在一屏以外 */
+#seal{position:absolute;left:16px;bottom:16px;z-index:4;padding:7px 13px;border-radius:20px;font-size:12px;font-weight:600;color:#2b2a26;background:#f7e9dcf0;box-shadow:0 2px 8px #463d3424}
+#glass.busy:before{content:"";position:absolute;inset:0;z-index:2;height:34%;background:linear-gradient(#fff0,#ffffff8f 92%,#fff);animation:sweep 2.4s ease-in-out infinite alternate;pointer-events:none}
+@keyframes sweep{from{transform:translateY(-100%)}to{transform:translateY(295%)}}
+#setName{font-family:"Songti SC","Noto Serif SC",STSong,serif;font-size:22px;line-height:1.35}
+#setLine,#magicMsg{font-size:13px}
+#begin{display:grid;gap:18px;align-content:start;overflow:auto;padding:4px;margin:-4px}
+#begin p{font-size:16px;line-height:1.7}
+#begin .acts button{flex:1;padding:15px 18px;font-size:16px}
+/* 三步进度压在照片下沿，做到哪一步一眼看见 */
+#steps{position:absolute;z-index:4;inset:auto 0 22px;margin:0 auto;padding:12px 22px;width:max-content;max-width:calc(100% - 24px);display:flex;gap:22px;list-style:none;border-radius:26px;font-size:14px;color:var(--sub);background:#f3f1edf2;box-shadow:0 6px 22px #463d3433}
+#steps li{display:flex;align-items:center;gap:8px;white-space:nowrap}
+#steps li:before{content:"";width:14px;height:14px;box-sizing:border-box;border-radius:50%;border:2px solid #92552f3d}
+#steps .now{color:var(--text);font-weight:650}
+#steps .now:before{border-top-color:var(--accent);animation:spin .9s linear infinite}
+#steps .ok:before{border-color:var(--accent);background:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{padding:6px 14px;font-size:13px}
+#feed{min-height:0;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:20px;background:var(--well);box-shadow:var(--in);scrollbar-width:thin;overscroll-behavior:contain}
+#feed>*{flex:none;max-width:88%;padding:10px 14px;border-radius:16px;background:#f6f5f1;box-shadow:0 1px 4px #5a574c26;overflow-wrap:anywhere}
+#feed .me{align-self:flex-end;color:#fffaf3;background:#3c3f3d}
+#feed .bad{color:var(--accent)}
+#feed .sheet{max-width:none;display:grid;gap:12px;padding:16px}
+#feed .chips{max-width:none;padding:0;background:none;box-shadow:none}
+.sheet summary{cursor:pointer;font-size:13px;color:var(--accent)}
+.sheet details>:not(summary){margin-top:10px}
+.sheet .lead{font-size:15px;line-height:1.6}
+.sheet h3{margin:0;font-size:12px;font-weight:400;color:var(--sub)}
+.sheet .type{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px}
+.sheet .type b{font:600 24px/1.2 "Songti SC","Noto Serif SC",STSong,serif}
+.sheet .type button{margin-left:auto;padding:4px 12px;font-size:12px}
+.sheet .palette{display:flex;gap:8px}
+.sheet .palette i{width:30px;height:30px;border-radius:50%;box-shadow:inset 0 0 0 1px #0000000f,0 2px 5px #5a574c2b}
+.sheet dl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:0}
+.sheet dt{color:var(--accent);font-weight:650}
+.sheet dd{margin:0}
+.proof{display:grid;gap:8px;padding:12px 14px;border-radius:16px;background:var(--well);box-shadow:var(--in)}
+.proof>div{display:flex;align-items:center;gap:8px}
+.proof i{width:22px;height:22px;border-radius:7px;box-shadow:inset 0 0 0 1px #0000001f}
+.proof i+i{margin-left:-6px}
+.ware{display:grid;grid-template-columns:54px 1fr;gap:4px 12px;align-items:center}
+.ware img{grid-row:1/3;align-self:start;width:54px;height:54px;object-fit:cover;border-radius:12px;background:#e9e8e4}
+.ware .chips button{padding:4px 12px;font-size:12px}
+#tell{display:flex;gap:10px}
+#tell input{flex:1;padding:11px 16px}
+#tell button{flex:none;min-width:72px}
+
 /* 试衣镜弹窗：商品页和 DIY 定制都从这里开镜 */
 #mirror{border:0;padding:0;border-radius:32px;background:var(--bg);color:inherit;box-shadow:0 30px 90px #2b282066;width:min(980px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto}
 #mirror::backdrop{background:#2b2a2670;backdrop-filter:blur(6px)}
@@ -205,6 +275,28 @@ button.tile:hover img{transform:scale(1.035)}
 #local.mini{left:auto;top:auto;bottom:16px;right:14px;width:24%;height:29%;border:1.5px solid white;border-radius:10px;overflow:hidden;cursor:pointer}
 #mbadge,#compare{position:absolute;left:16px;top:16px;z-index:4;padding:6px 12px;border-radius:20px;font-size:12px;color:white;background:#182333bc;box-shadow:none;backdrop-filter:blur(16px)}
 #compare{top:auto;bottom:16px;user-select:none;touch-action:none}
+/* 让镜子帮我挑：画面上一行字说像哪一型、这件排第几 */
+#why{position:absolute;left:16px;top:52px;z-index:4;max-width:calc(100% - 92px);padding:6px 12px;border-radius:20px;font-size:13px;font-weight:600;color:#2b2a26;background:#f7e9dcf0}
+#picks small{display:block;font-size:10px;color:var(--accent)}
+#mbadge{max-width:calc(100% - 92px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 全屏：按钮在画面右上角，进出同一个位置；全屏时只留镜头画面，换装小图贴在底部 */
+#full{position:absolute;right:16px;top:16px;z-index:4;display:grid;place-items:center;width:36px;height:36px;padding:0;border-radius:50%;color:white;background:#182333bc;box-shadow:none;backdrop-filter:blur(16px)}
+#full:hover:enabled{color:white}
+#full svg{margin:0;vertical-align:0}
+#full .out,#mirror.full #full .in{display:none}
+#mirror.full #full .out{display:block}
+#mirror.full{width:100%;height:100dvh;max-width:none;max-height:none;margin:0;border-radius:0;overflow:hidden;background:#12151b}
+#mirror.full .mirror{position:relative;display:block;height:100%;padding:0;background:#12151b}
+#mirror.full .camera{height:100%;max-height:none;aspect-ratio:auto;border-radius:0;box-shadow:none}
+#mirror.full .camera:after{display:none}
+#mirror.full .panel>:not(#picks){display:none}
+#mirror.full #picks{position:absolute;left:0;right:0;bottom:0;z-index:5;margin:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#12151bb3;backdrop-filter:blur(16px)}
+#mirror.full #picks>:first-child{margin-left:auto}
+#mirror.full #picks>:last-child{margin-right:auto}
+#mirror.full :is(#mbadge,#full){top:calc(16px + env(safe-area-inset-top))}
+#mirror.full #why{top:calc(52px + env(safe-area-inset-top))}
+#mirror.full #local.mini{width:min(24%,200px);height:auto;aspect-ratio:3/4}
+#mirror.full:has(#picks:not([hidden])) :is(#local.mini,#compare){bottom:calc(112px + env(safe-area-inset-bottom))}
 .panel{display:grid;gap:12px;align-content:start;min-width:0}
 #shut,#payShut,#askShut,#dealShut{width:38px;height:38px;border-radius:50%;padding:0;font-size:20px;line-height:1;flex:none}
 .pop{border:0;padding:0;border-radius:32px;background:var(--bg);color:inherit;box-shadow:0 30px 90px #2b282066;width:min(600px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto}
@@ -241,6 +333,18 @@ button.tile:hover img{transform:scale(1.035)}
 #picks button{flex:0 0 84px;border-radius:16px;padding:7px 4px;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #picks img{display:block;width:100%;height:68px;object-fit:contain;mix-blend-mode:multiply;border-radius:10px;margin-bottom:3px}
 #picks .on{background:var(--well);box-shadow:var(--in);color:var(--accent);font-weight:650}
+#mirror:not(.costume) .costumeOnly,#mirror.costume .shopOnly{display:none}
+.costumeOnly small{vertical-align:middle;margin-left:8px;color:#80392c;border-color:#b07d66;font-weight:500}
+#mirror.costume .camera{width:100%;background:#291b15}
+#mirror.costume .camera:has(#garment:not([hidden])):before{content:"";position:absolute;inset:0;background:var(--portrait) center/100% 100%;filter:blur(14px)}
+#mirror.costume #garment{width:auto;max-width:100%;margin:auto;mix-blend-mode:normal;mask:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
+#mirror.costume:not(.full) #picks button{display:flex;align-items:center;gap:10px;flex:1;padding:6px;font-size:14px}
+#mirror.costume #picks img{object-fit:cover;object-position:50% 7%;mix-blend-mode:normal}
+#mirror.costume #picks button+button img{object-position:center top}
+#mirror.costume:not(.full) #picks img{width:40%;margin:0}
+#mirror.costume #picks .on{outline:2px solid var(--accent);outline-offset:-2px}
+#costumeDetail{font-size:13px;line-height:1.7;border-left:2px solid #b07d66;padding-left:12px;margin-bottom:6px;color:#614538}
+#mirror.costume #open{background:linear-gradient(120deg,#79342a,#50221e)}
 #state{font-size:16px;font-weight:600}
 #status{overflow-wrap:anywhere}
 #open:disabled{display:none}
@@ -249,10 +353,10 @@ button.tile:hover img{transform:scale(1.035)}
 #loading[hidden]{display:none}
 #loading i{width:44px;height:44px;border-radius:50%;border:3px solid #ffffff40;border-top-color:white;animation:spin .9s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){:is(#loading,#drawing) i{animation-duration:2.4s}#look,.tile img,.tile.wait{animation:none}}
+@media(prefers-reduced-motion:reduce){:is(#loading,#drawing,#scan) i{animation-duration:2.4s}#look,#you,.tile img,.tile.wait,#glass.busy:before{animation:none}#steps .now:before{animation-duration:2.4s}}
 
 /* 欢迎页：盖住整页，左边创始人照片（拱形框，没放照片时是品牌青底上的白色标），右边品牌故事，「走近帕阑蒂」进 AI 试穿。
-   按钮上方两枚小标签既是提示也是直达：AI 试穿、AI 定制 */
+   按钮上方三枚小标签既是提示也是直达：AI 试穿、AI 魔镜、AI 定制 */
 #hello{--accent:var(--brand);position:fixed;inset:0;z-index:20;overflow:auto;overscroll-behavior:contain;background:radial-gradient(110% 80% at 88% 0%,#f4f0e9,var(--bg) 62%)}
 body:has(#hello:not([hidden])){overflow:hidden}
 .hello{min-height:100%;max-width:1180px;margin:0 auto;display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(28px,5.5vw,96px);align-items:center;padding:clamp(28px,6vh,72px) clamp(22px,5vw,64px)}
@@ -308,6 +412,8 @@ body:has(#hello:not([hidden])){overflow:hidden}
  .acts button{flex:1;min-width:0}
  #shop .acts{flex-wrap:wrap}
  #shop .acts:has(#offer:not([hidden])) #try{flex-basis:100%}
+ #mine{flex-wrap:wrap}
+ #mine #wearSet{flex-basis:100%}
  #facts{top:auto;bottom:8px;left:8px;right:auto;max-width:calc(100% - 16px);max-height:calc(100% - 16px);border-radius:17px}
  .open #facts{width:calc(100% - 16px);background:#f8f7f3cc}
  #factsKey{min-height:36px;padding:7px 10px 7px 14px;font-size:12px}
@@ -329,9 +435,11 @@ body:has(#hello:not([hidden])){overflow:hidden}
  #variantName{min-width:4.5em;font-size:11px}
  #swatches button{width:40px;height:40px}
  .stage:has(#variants:not([hidden])) .frame{height:44svh}
- #diy{display:block}
- #diy .stage{display:flex;height:auto;min-height:0}
- #easel{height:54svh;flex:none}
+ #diy,#magic{display:block}
+ :is(#diy,#magic) .stage{display:flex;height:auto;min-height:0}
+ #easel,#glass{height:54svh;flex:none}
+ #shots{margin:0;place-self:auto}
+ #drop b,#setName{font-size:19px}
  #bar{display:flex;align-items:center;justify-content:space-between;gap:10px}
  #bar>*{margin:0}
  #look.ad{inset:8px;width:calc(100% - 16px);height:calc(100% - 16px)}
@@ -342,8 +450,10 @@ body:has(#hello:not([hidden])){overflow:hidden}
  #reel button{flex-basis:50px;height:64px}
  #reel .all{flex-basis:auto}
  #lookName{font-size:19px}
- #drawing{top:10px;right:10px;padding:7px 12px;font-size:12px}
- #talk{height:auto;min-height:0;grid-template-rows:auto}
+ #drawing,#scan{top:10px;right:10px;padding:7px 12px;font-size:12px}
+ #talk,#advice{height:auto;min-height:0;grid-template-rows:auto}
+ #feed{max-height:74svh}
+ #steps{gap:14px;padding:10px 14px;font-size:12px;inset-block-end:12px}
  #chatHost{height:56svh}
  #mirror{border-radius:24px;width:calc(100vw - 16px);max-height:calc(100dvh - 16px)}
  .mirror{grid-template-columns:1fr;gap:12px;padding:12px}
@@ -363,6 +473,12 @@ body:has(#hello:not([hidden])){overflow:hidden}
 }
 /* 手机上模特图铺满画框；平板画框宽，铺满会切掉头，照旧放完整的 */
 @media(max-width:600px){#hero:not(.flat){object-fit:cover;width:100%;mask:none}}
+@media(max-width:980px) and (max-height:740px){
+ #mirror.costume:not(.full) .camera{height:clamp(166px,100svh - 402px,42svh)}
+ #mirror.costume:not(.full) .panel{gap:6px}
+ #mirror.costume:not(.full) #picks{padding-block:4px}
+ #costumeDetail{margin-bottom:0}
+}
 </style>
 <main><section id="hello" hidden aria-labelledby="helloTitle"><div class="hello">
 <figure class="founder"><img src="/fit/brand/founder.jpg" alt="帕阑蒂创始人" onerror="this.remove()"><figcaption>帕阑蒂创始人</figcaption></figure>
@@ -372,7 +488,7 @@ body:has(#hello:not([hidden])){overflow:hidden}
 <h1 id="helloTitle">择一事，终一生<small>不为繁华易匠心</small></h1>
 <p>在羊绒市场上，有这么一对夫妻，用勤劳的双手和坚韧的意志实现梦想，用口碑与诚信创立了自己的品牌。丈夫杨润平很爱妻子，同行打趣他“怕老婆”：妻子叫阑蒂，公司就叫帕阑蒂，谐音“怕”阑蒂。</p>
 <p>原料甄选内蒙古阿尔巴斯草原的白中白小山羊绒，严选头道绒；从原料收购到成品织造，全产业链把控每一件。帕阑蒂不只是一件羊绒衫，我们想把爱与温暖，传递给更多的人。</p>
-<div class="enter"><div class="ways" aria-label="直接进入"><button data-go="0"><b>AI 试穿</b> 实时看上身</button><button data-go="2"><b>AI 定制</b> 一句话出设计</button></div>
+<div class="enter"><div class="ways" aria-label="直接进入"><button data-go="0"><b>AI 试穿</b> 实时看上身</button><button data-go="1"><b>AI 魔镜</b> 看哪件衬你</button><button data-go="2"><b>AI 定制</b> 一句话出设计</button></div>
 <button class="cta" id="enter">走近帕阑蒂</button></div>
 </div></div></section>
 <script>
@@ -381,7 +497,7 @@ body:has(#hello:not([hidden])){overflow:hidden}
  if(!location.hash&&!q.get('m')&&!q.get('ep')&&!seen)document.getElementById('hello').hidden=false})()
 </script>
 <header><button class="logo" id="home" title="品牌故事" aria-label="帕阑蒂 · 品牌故事"><i aria-hidden="true"><img src="/fit/brand/mark.png" alt=""></i><span>帕阑蒂<small>PALANDI</small></span></button>
-<nav id="tabs" aria-label="栏目"><button class="on">AI 试穿</button><button>批发询价</button><button>AI 定制</button></nav>
+<nav id="tabs" aria-label="栏目"><button class="on">AI 试穿</button><button>AI 魔镜</button><button>AI 定制</button></nav>
 <small id="brand"></small>
 </header>
 
@@ -397,19 +513,39 @@ body:has(#hello:not([hidden])){overflow:hidden}
 <small id="tryNote"><i class="dot" id="tryDot"></i><span id="tryState">正在检查服务</span><span id="tryHint"></span></small>
 </div>
 <section aria-label="商品选择">
-<div id="closet" class="card"><div class="line"><h2>选一件</h2><small id="count"></small></div>
+<div id="closet" class="card"><div class="line"><h2>选一件<small id="count"></small></h2><button class="cta" id="lucky" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.900 5.100L19 10l-5.100 1.900L12 17l-1.900-5.100L5 10l5.100-1.900zM19 16v4M17 18h4"/></svg>让镜子帮我挑</button></div>
 <nav id="shelves" aria-label="分类" hidden></nav>
 <div id="kinds" role="group" aria-label="品类" hidden></div>
+<button id="culture" hidden aria-haspopup="dialog" aria-controls="mirror">
+<img src="/fit/catalog/mongol-women.jpg" alt="" loading="lazy">
+<small>蒙古文化<span>非卖品</span></small>
+<b>蒙古服饰体验<svg aria-hidden="true" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9h19m-7-7 7 7-7 7"/></svg></b>
+</button>
 <div id="rack"></div></div>
 </section></article>
 
-<article id="wholesale" class="view" hidden><div class="card single">
-<h2>批发询价</h2>
-<p class="muted" id="quoteWhy">选本厂款，填各颜色尺码的件数和期望交期。登记后由销售复核，交期由工厂在 ERP 排产里试算后答复，这里不自动成交。</p>
-<label>款式　<select id="quoteStyle" aria-label="款式"></select></label>
-<form id="request"><div id="matrix"></div><label>期望交期（可改，清空则不判断赶不赶得上）　<input type="date" id="due"></label><label for="note">收货城市与其他要求</label><textarea required id="note" rows="2" maxlength="140" placeholder="例如：送至呼和浩特，可分两批发货"></textarea><small id="quoteNote"></small><button class="cta">登记需求</button></form>
-<output id="quoteMsg" aria-live="polite"></output>
-</div></article>
+<article id="magic" class="view" hidden>
+<div class="stage" aria-label="照片和上身图">
+<div class="frame" id="glass"><img id="you" alt="" hidden>
+<label id="drop"><svg aria-hidden="true" viewBox="0 0 80 120" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="40" cy="19" r="10"/><path d="M33 31c-11 2-16 7-17 16l-3 25M47 31c11 2 16 7 17 16l3 25M27 45l1 24-2 43M53 45l-1 24 2 43M40 72l-3 40M40 72l3 40M33 31c2 4 12 4 14 0"/><path d="M8 14V6h8M72 14V6h-8M8 106v8h8M72 106v8h-8" opacity=".6"/></svg><b>传一张正面照</b><small>脸露出来就行，拍到全身更像你</small><input type="file" id="shot" accept="image/*" aria-label="选一张正面照"></label>
+<button id="seal" hidden></button>
+<div id="scan" role="status" hidden><i></i><span></span></div>
+<ol id="steps" aria-label="进度" hidden><li>看照片</li><li>挑衣服</li><li>画上身图</li></ol></div>
+<nav id="shots" aria-label="看哪张图" hidden><button>正面平光</button><button>摄影光</button></nav>
+<div class="buybar"><div><b id="setName">照一照，直接给你搭一套</b><small id="setLine">从店里的羊绒里挑，出你的上身图，告诉你为什么</small><output id="magicMsg" aria-live="polite"></output></div>
+<div class="acts" id="mine" hidden><button class="cta" id="wearSet" hidden>AI 试穿整套</button><button id="keepPic">保存</button><button id="again">换照片</button><button id="wipe">删除</button></div></div>
+</div>
+<section class="card" id="advice" aria-label="魔镜搭配师">
+<div class="line"><h2>魔镜搭配师</h2></div>
+<form id="begin">
+<p>传一张照片，直接给你搭好一套。<br>不满意，说一句就换。</p>
+<div class="acts"><button class="cta" data-want="女">搭女款</button><button class="cta" data-want="男">搭男款</button></div>
+<output id="beginMsg" aria-live="polite"></output>
+<small>点「搭女款」「搭男款」即同意：照片是我本人，或对方已经同意；照片会传给第三方 AI 服务分析和出图。我们不保存原照片，上身图 24 小时后自动删除，也可以随时点「删除」。</small>
+</form>
+<div id="feed" role="log" aria-label="和魔镜搭配师的对话" hidden></div>
+<form id="tell" hidden><input id="saying" maxlength="300" placeholder="想怎么调？说一句就换" aria-label="想怎么调"><button class="cta">发送</button></form>
+</section></article>
 
 <article id="diy" class="view" hidden>
 <div class="stage" aria-label="设计稿">
@@ -453,17 +589,20 @@ body:has(#hello:not([hidden])){overflow:hidden}
 <small>加好友后告诉顾问想要哪一件。优惠和库存以顾问在微信里的答复为准。</small>
 </div></dialog>
 <dialog id="mirror" aria-labelledby="mirrorTitle"><div class="mirror">
-<div class="camera"><img id="garment" alt=""><video id="film" hidden controls playsinline loop muted></video><div id="remote" hidden></div><div id="local" hidden></div><div id="loading" hidden aria-hidden="true"><i></i><span></span></div><span id="mbadge"></span><button hidden id="compare">按住看原画</button></div>
-<div class="panel"><div class="line"><h2 id="mirrorTitle"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2M16 10l6-4v12l-6-4"/></svg>AI 实时试穿</h2><button id="shut" aria-label="关闭试衣镜" title="关闭">×</button></div>
+<div class="camera"><img id="garment" alt=""><video id="film" hidden controls playsinline loop muted></video><div id="remote" hidden></div><div id="local" hidden></div><div id="loading" hidden aria-hidden="true"><i></i><span></span></div><span id="mbadge"></span><span id="why" hidden></span><button hidden id="compare">按住看原画</button><button hidden id="full" aria-label="全屏" title="全屏"><svg class="in" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg><svg class="out" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v3a2 2 0 0 1-2 2H3M21 8h-3a2 2 0 0 1-2-2V3M3 16h3a2 2 0 0 1 2 2v3M16 21v-3a2 2 0 0 1 2-2h3"/></svg></button></div>
+<div class="panel"><div class="line"><h2 id="mirrorTitle"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2M16 10l6-4v12l-6-4"/></svg><span class="shopOnly">AI 实时试穿</span><span class="costumeOnly">蒙古服饰体验<small>非卖品</small></span></h2><button id="shut" aria-label="关闭试衣镜" title="关闭">×</button></div>
 <div id="picks" aria-label="换一件"></div>
+<p class="costumeOnly" id="costumeDetail" aria-live="polite"></p>
 <div class="line"><div><i class="dot" id="dot"></i><span id="state">正在检查服务</span></div><span id="clock"></span></div>
 <small id="status" role="status"></small>
+<div class="acts" id="whom" hidden><button class="cta" data-who="女">挑女款</button><button class="cta" data-who="男">挑男款</button></div>
 <button class="cta" id="open" disabled><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2M16 10l6-4v12l-6-4"/></svg>开启摄像头试穿</button>
+<button id="auto" hidden>让镜子帮我挑</button>
 <button id="preview"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2M16 10l6-4v12l-6-4"/></svg>仅预览摄像头</button>
 <button class="cta" id="stop" hidden>结束试穿并关闭摄像头</button>
 <button id="after" hidden></button>
 <button id="replay">看录制示例</button>
-<small id="privacy">正对镜头，让肩膀和腰部入镜。开启试穿后，实时画面和衣服图会传给第三方 AI 服务（Xmax）生成效果，不开麦，不录制。AI 效果仅供看款，不能用来定尺码，以实物为准。</small>
+<small id="privacy"><span class="shopOnly">正对镜头，让肩膀和腰部入镜。</span><span class="costumeOnly">退后几步，让全身入镜，头顶为帽饰留点空间。</span>开启试穿后，实时画面和衣服图会传给第三方 AI 服务（Xmax）生成效果，不开麦，不录制。<span class="shopOnly">「让镜子帮我挑」在本机量肤色，只把几个颜色数值交给服务器打分。AI 效果仅供看款，不能用来定尺码，以实物为准。</span></small>
 </div></div></dialog>
 </main>
 <script>
@@ -471,8 +610,8 @@ const $=s=>document.querySelector(s)
 function select(id,i){[...$(id).children].forEach((b,j)=>{b.classList.toggle('on',i===j);b.setAttribute('aria-pressed',i===j)})}
 const src=(q=>({ch:q.get('ch')||'',ep:q.get('ep')||'',m:q.get('m')||''}))(new URLSearchParams(location.search))
 async function post(k,data={}){const r=await fetch('/api/'+k,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,src}),keepalive:k==='end'});const x=await r.json();if(!r.ok)throw Error(x.error||'服务不可用');return x}
-// 三个栏目各占一屏，地址栏带 #wholesale、#diy 可以直接进对应栏目。
-const pages=['#shop','#wholesale','#diy']
+// 三个栏目各占一屏，地址栏带 #magic、#diy 可以直接进对应栏目。
+const pages=['#shop','#magic','#diy']
 function go(i){
  pages.forEach((p,j)=>$(p).hidden=i!==j)
  select('#tabs',i)
@@ -483,13 +622,13 @@ function go(i){
 ;[...$('#tabs').children].forEach((b,i)=>b.onclick=()=>go(i))
 select('#tabs',0)
 addEventListener('DOMContentLoaded',()=>{const i=pages.indexOf(location.hash);if(i>0)go(i)})
-// 页面开着的时候改地址栏里的 #wholesale、#diy 也跟着换栏目。
+// 页面开着的时候改地址栏里的 #magic、#diy 也跟着换栏目。
 addEventListener('hashchange',()=>go(Math.max(0,pages.indexOf(location.hash))))
-// 欢迎页：「走近帕阑蒂」进 AI 试穿，上方两枚小标签直达 AI 试穿、AI 定制；点顶部品牌标回来看品牌故事，Esc 关掉回原栏目。
+// 欢迎页：「走近帕阑蒂」进 AI 试穿，上方三枚小标签直达 AI 试穿、AI 魔镜、AI 定制；点顶部品牌标回来看品牌故事，Esc 关掉回原栏目。
 const hello=$('#hello')
 function enter(i){hello.hidden=true;try{sessionStorage.setItem('hello','1')}catch{}if(i!==undefined)go(i)}
 $('#enter').onclick=()=>enter(0)
 hello.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>enter(+b.dataset.go))
 $('#home').onclick=()=>{hello.hidden=false;hello.scrollTop=0;$('#enter').focus({preventScroll:true})}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!hello.hidden)enter()})
-</script><script src="/fit/inquiry.js"></script><script type="module" src="/fit/room.js"></script><script type="module" src="/fit/diy.js"></script></html>
+</script><script src="/fit/inquiry.js"></script><script type="module" src="/fit/room.js"></script><script type="module" src="/fit/magic.js"></script><script type="module" src="/fit/diy.js"></script></html>

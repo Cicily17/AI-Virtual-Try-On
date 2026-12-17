@@ -222,6 +222,120 @@ def library():
     )
 
 
+# ---------- 选题分析 ----------
+
+LENGTHS = ((15, "15 秒以内"), (30, "15–30 秒"), (60, "30–60 秒"), (120, "1–2 分钟"), (10**9, "2 分钟以上"))
+# 一组至少这么多条、来自这么多个账号，才拿来下判断；少于这个数只列出来。
+ENOUGH, VOICES = 10, 4
+
+
+def length(seconds):
+    return next(name for top, name in LENGTHS if seconds < top) if seconds else ""
+
+
+def insight(days=0, acct=""):
+    """选题分析：只统计内容库里判为羊绒相关、有互动数的内容，不另外取数。
+    每组给条数、账号数和中位数；样本少或大半来自同一个账号的标 thin，不进建议。互动不代表销量。"""
+    from collections import Counter
+    from statistics import median
+    from . import content
+
+    days = int(days or 0)
+    data = library()
+    since = (
+        datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=days)
+    ).strftime("%Y-%m-%dT%H:%M:%SZ") if days else ""
+    rows = [
+        x
+        for x in data["rows"]
+        if x["relevant"] == "是"
+        and x["metrics"]
+        and (not acct or x["account_type"] == acct)
+        and (x["published"] or "") >= since
+    ]
+    used = Counter((e.get("source") or {}).get("vid") for e in content.history()["episodes"])
+    mid = lambda values, digits=None: round(median(values), digits) if values else None
+
+    def saved(group):
+        # 互动太少时占比没有意义，只算 20 次以上的。
+        return mid(
+            [
+                (x["metrics"]["favorites"] + x["metrics"]["shares"]) / x["metrics"]["total"]
+                for x in group
+                if x["metrics"]["total"] >= 20
+            ],
+            2,
+        )
+
+    def groups(key):
+        found = {}
+        for x in rows:
+            if key(x):
+                found.setdefault(key(x), []).append(x)
+        out = []
+        for name, group in found.items():
+            voices = Counter(x["account"] for x in group)
+            best = sorted(
+                group, key=lambda x: (x["ref"], x["has"]["transcript"], x["metrics"]["total"]), reverse=True
+            )
+            out.append(
+                dict(
+                    name=name,
+                    n=len(group),
+                    accounts=len(voices),
+                    total=mid([x["metrics"]["total"] for x in group]),
+                    saved=saved(group),
+                    multiple=mid([x["multiple"] for x in group if x["multiple"] is not None], 1),
+                    refs=sum(x["ref"] for x in group),
+                    thin=len(group) < ENOUGH
+                    or len(voices) < VOICES
+                    or voices.most_common(1)[0][1] * 2 > len(group),
+                    made=sum(used[x["vid"]] for x in group),
+                    vids=[x["vid"] for x in best],
+                )
+            )
+        return sorted(out, key=lambda g: (g["thin"], -(g["total"] or 0)))
+
+    dims = [
+        dict(key="pain", name="顾客在犹豫什么", rows=groups(lambda x: x["pain"])),
+        dict(key="kind", name="哪类内容有人看", rows=groups(lambda x: x["kind"])),
+        dict(key="hook", name="开头怎么说", rows=groups(lambda x: "没有明显钩子" if x["hook"] == "无" else x["hook"])),
+        dict(key="length", name="拍多长", rows=groups(lambda x: length(x["duration"]))),
+        dict(key="account", name="谁在发", rows=groups(lambda x: x["account_type"])),
+    ]
+    for d in dims:
+        d["missing"] = len(rows) - sum(g["n"] for g in d["rows"])
+    total = mid([x["metrics"]["total"] for x in rows])
+    by = {x["vid"]: x for x in rows}
+    leads = []
+    for g in dims[0]["rows"]:
+        if g["thin"] or not total or g["total"] < total * 1.5:
+            continue
+        x = by[g["vids"][0]]
+        leads.append(
+            dict(
+                g,
+                times=round(g["total"] / total, 1),
+                kinds=[k for k, _ in Counter(by[v]["kind"] for v in g["vids"]).most_common(2)],
+                sample=dict(vid=x["vid"], account=x["account"], text=x["text"][:90], total=x["metrics"]["total"], transcript=bool(x["has"]["transcript"])),
+            )
+        )
+    return dict(
+        at=data["at"],
+        platform=PLATFORM,
+        all=len(data["rows"]),
+        n=len(rows),
+        accounts=len({x["account"] for x in rows}),
+        total=total,
+        saved=saved(rows),
+        account_types=data["account_types"],
+        enough=ENOUGH,
+        voices=VOICES,
+        dims=dims,
+        leads=leads[:3],
+    )
+
+
 def item(vid):
     """一条内容的全部资料：文案、口播转写、评论、拆解卡、互动走势。"""
     vid = int(vid)

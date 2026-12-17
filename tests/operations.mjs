@@ -1,0 +1,80 @@
+// 只读浏览器回归。通过浏览器拦截模拟断连，不改变服务和数据。
+import assert from 'node:assert/strict'
+import { chromium } from '../demo/xmax/node_modules/playwright-core/index.mjs'
+const base = 'http://127.0.0.1:' + (process.env.ORDOS_DESK_PORT || 18766)
+const browser = await chromium.launch({ channel: 'chrome' })
+try {
+  for (const width of [1360, 390]) {
+    const page = await browser.newPage({ viewport: { width, height: 900 } })
+    const errors = []
+    page.on('pageerror', (e) => errors.push(e.message))
+    page.setDefaultTimeout(15000)
+    async function fit() {
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+    }
+    async function go(id) {
+      if (width < 960) await page.click('.menu')
+      await page.click('[data-page="' + id + '"]')
+      await page.waitForSelector('[data-view="' + id + '"]')
+    }
+    await page.goto(base + '/operations')
+    await page.waitForSelector('#refresh:enabled')
+    assert.equal(await page.locator('.kpi').count(), 4)
+    await page.getByRole('button', { name: '30 天' }).click()
+    assert.equal(await page.locator('#chart rect').count(), 30)
+    await fit()
+    await page.click('.kpi:first-child')
+    await page.waitForSelector('#refresh:enabled')
+    assert.equal(await page.inputValue('select[name=status]'), '待跟进')
+    await page.fill('#query', '14099120200')
+    await page.click('#filters button')
+    await page.waitForSelector('#list .empty')
+    assert(!page.url().includes('14099120200'))
+    await page.click('#reset')
+    await page.waitForSelector('#refresh:enabled')
+    assert.equal(await page.inputValue('#query'), '')
+    await fit()
+    await go('connections')
+    await page.waitForSelector('#refresh:enabled')
+    assert.match(await page.locator('#sources').innerText(), /样本编号/)
+    assert.match(await page.locator('#sources').innerText(), /按商品编号核对/)
+    await fit()
+    await go('reviews')
+    await page.waitForSelector('#refresh:enabled')
+    const previous = await page.locator('#tally').innerText()
+    await page.route('**/api/reviews', (route) => route.fulfill({ status: 503, json: { error: '模拟断连' } }))
+    await page.click('#refresh')
+    await page.waitForSelector('#errors:visible')
+    assert.match(await page.locator('#errors').innerText(), /保留上次结果/)
+    assert.equal(await page.locator('#tally').innerText(), previous)
+    await page.unroute('**/api/reviews')
+    await page.click('#refresh')
+    await page.waitForSelector('#errors', { state: 'hidden' })
+    await go('goods')
+    await page.waitForSelector('#refresh:enabled')
+    await fit()
+    const product = page.locator('#gList a[href*="goods="]').last()
+    if (await product.count()) {
+      const id = new URL(await product.getAttribute('href'), base).searchParams.get('goods')
+      await product.click()
+      await page.waitForSelector('#kbGoods')
+      assert.equal(await page.inputValue('#kbGoods'), id)
+      await page.click('[data-kbtab=evidence]')
+      await page.fill('#sourceQuery', '无法命中的样本测试字样')
+      assert.match(await page.locator('#sources').innerText(), /没有符合/)
+      await fit()
+    }
+    await page.goto(base + '/industry-admin.html')
+    await page.click('#activePacks button')
+    await page.click('#check')
+    await page.waitForSelector('#publish:enabled')
+    await page.locator('#fields label').filter({ hasText: '标题' }).first().locator('input').fill('测试暂存')
+    assert(await page.isDisabled('#publish'))
+    await fit()
+    assert.deepEqual(errors, [])
+    await page.close()
+    console.log('管理导航、统计、断连提示、商品选题、知识库校验', width, 'OK')
+  }
+} finally {
+  await browser.close()
+}

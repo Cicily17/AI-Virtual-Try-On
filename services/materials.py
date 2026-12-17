@@ -170,8 +170,9 @@ def draft(code=None):
     )
 
 
-def basis(script, excerpts=(), code=None):
-    """逐句核对依据，返回 [{n, text, ids, facts, demo}]。有句子没标或编号不存在就报错。"""
+def basis(script, excerpts=(), code=None, own=None):
+    """逐句核对依据，返回 [{n, text, ids, facts, demo}]。有句子没标或编号不存在就报错。
+    own 是稿件自带的依据（故事片带的是商品页参数），给了就不去 ERP 取素材库。"""
     quoted = {x["text"]: x for x in excerpts}
     lib, rows, missing = None, [], []
     for n, line in enumerate(script, 1):
@@ -190,7 +191,7 @@ def basis(script, excerpts=(), code=None):
             rows.append(dict(n=n, text=text, ids=ids, demo=False, facts=["过渡句，不含需要举证的事实"]))
         else:
             if lib is None:
-                lib = {x["id"]: x for x in library(code)}
+                lib = {x["id"]: x for x in (library(code) if own is None else own)}
             unknown = [x for x in ids if x not in lib]
             if unknown:
                 raise ValueError(f"第 {n} 段的素材编号「{unknown[0]}」不在素材库里")
