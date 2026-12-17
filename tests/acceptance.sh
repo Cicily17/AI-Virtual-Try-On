@@ -59,3 +59,5 @@ python3 -B -m tests.library
 node tests/operations.mjs
 # 故事片：模型接口全是假的，不联网、不花额度，合成真跑 ffmpeg。
 "$py" -B -m tests.film
+"$py" -B -m tests.film_research
+"$py" -B -m tests.footage

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import path from 'node:path'
 const base=new URL(process.env.FILM_URL||'http://127.0.0.1:18766').origin
 const pair=process.env.FILM_PAIR||''
-assert.match(pair,/^[a-f0-9]{12},[a-f0-9]{12}$/)
+assert.match(pair,/^[a-f0-9]{12}(,[a-f0-9]{12}){1,2}$/)
 const ids=pair.split(',')
 const browser=await chromium.launch({channel:'chrome'})
 try{
@@ -22,14 +22,14 @@ try{
   }
   await p.route('**/api/**',async route=>{
    const key=new URL(route.request().url()).pathname.split('/').pop()
-   if(!['history','films','film'].includes(key)){
+   if(!['history','films','film','film_compare'].includes(key)){
     errors.push(key)
     return route.abort()
    }
-   if(key!=='film')return route.continue()
+   if(key!=='film_compare')return route.continue()
    const response=await route.fetch()
    const x=await response.json()
-   scripts.set(x.id,x)
+   for(const row of x.rows)scripts.set(row.id,row)
    return route.fulfill({response})
   })
   async function check(view){
@@ -41,7 +41,7 @@ try{
   await p.locator('.compare img').evaluateAll(images=>Promise.all(images.map(img=>img.decode())))
   const rows=ids.map(id=>scripts.get(id))
   assert(rows.every(x=>x.script))
-  assert.equal(await p.locator('.compare .verse strong').count(),10)
+  assert.equal(await p.locator('.compare .verse strong').count(),5*ids.length)
   const content=()=>p.locator('.compare .verse .pair').evaluateAll(all=>all.map(e=>[...e.children].map(c=>c.innerText)))
   const spoken=await content()
   for(const [i,x] of rows.entries()){
@@ -60,16 +60,21 @@ try{
    }
    await check(kind)
   }
+  if(rows.some(x=>x.adoption)){
+   await p.click('[data-compare="4"]')
+   await p.locator('.compare .use-status').first().waitFor()
+   await check('adoption')
+  }
   await p.locator('.compare .pane a').last().click()
   await p.waitForSelector('#stage .shots')
-  assert((await p.innerText('#stage')).includes(rows[1].script.title))
+  assert((await p.innerText('#stage')).includes(rows.at(-1).script.title))
+  if(rows.at(-1).adoption)assert.equal(await p.locator('.adoption .check').count(),rows.at(-1).adoption.total)
   await p.click('#leave')
   await p.locator('[data-film]').first().waitFor()
   const recent=await p.locator('[data-film]').evaluateAll(tiles=>tiles.map(t=>t.dataset.film))
   if(ids.every(id=>recent.includes(id))){
-   await p.click('#choosePair')
-   await p.click('[data-film="'+ids[0]+'"]')
-   await p.click('[data-film="'+ids[1]+'"]')
+   await p.click(ids.length===3?'#chooseThree':'#choosePair')
+   for(const id of ids)await p.click('[data-film="'+id+'"]')
    await p.waitForSelector('.compare .verses')
    assert.equal(new URL(p.url()).searchParams.get('compare'),pair)
   }

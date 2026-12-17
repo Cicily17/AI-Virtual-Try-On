@@ -2,7 +2,7 @@ from starlette.applications import Starlette
 from starlette.responses import FileResponse, JSONResponse, Response
 from starlette.routing import Route
 from starlette.middleware.trustedhost import TrustedHostMiddleware
-from . import operations, review_links
+from . import operations, review_links, footage
 from . import store, erp, content, production, analyze, materials, factories, library, film, craft, industry, industry_study
 import os, subprocess, uvicorn, base64, secrets, re, threading, time
 from concurrent.futures import ThreadPoolExecutor, TimeoutError as Pending
@@ -219,6 +219,14 @@ def dispatch(key, data, desk_url=""):
             result = analyze.remix(data["vid"], data.get("style", ""), data.get("ask", ""))
         elif key == "films":
             result = film.board()
+        elif key == "film_plan":
+            result = film.preview(data.get("goods"), data.get("research"))
+        elif key == "film_attach":
+            result = film.attach(ident, data.get("n"), data.get("asset"), data.get("expected"))
+        elif key == "film_assets":
+            result = footage.available(store.listed(data.get("goods"))["id"])
+        elif key == "film_compare":
+            result = film.compare(data.get("ids"))
         elif key == "film":
             result = film.detail(ident)
         elif key == "film_chat":
@@ -354,6 +362,7 @@ async def lifespan(app):
 app = Starlette(
     lifespan=lifespan,
     routes=[
+        *footage.routes,
         Route("/", page),
         Route("/operations", page),
         Route("/operations.css", script),
@@ -384,13 +393,13 @@ app = Starlette(
 OPEN = {
     "history", "review_version", "enroll", "mine", "terms", "study", "detail", "ai", "choose", "send", "pack", "sync", "save",
     "finish", "materials", "library", "scheme", "item", "tag", "remix", "feedback", "insight",
-    "industry", "film_screen", "film_wait", "films", "film", "film_chat", "film_make", "film_redo", "film_send",
+    "industry", "film_plan", "film_attach", "film_assets", "film_compare", "film_screen", "film_wait", "films", "film", "film_chat", "film_make", "film_redo", "film_send",
 }
 
 
 def free(path):
     """内容工作台的页面、接口、小样、封面视频，和试衣间本来就公开的商品图。"""
-    return path in ("/", "/film.js", "/research", "/industry.js", "/industry.css") or path.startswith(("/draft/", "/cover/", "/media/", "/listing/", "/film/")) or (
+    return path in ("/", "/film.js", "/research", "/industry.js", "/industry.css") or path.startswith(("/draft/", "/cover/", "/media/", "/listing/", "/film/", "/footage/", "/cutaway/")) or (
         path.startswith("/api/") and path[5:] in OPEN
     )
 

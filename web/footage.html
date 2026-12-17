@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>商品素材库 · 绒序</title>
+<link rel="stylesheet" href="./app.css">
+<script src="./app.js" defer></script>
+</head>
+<body>
+<header><div class="wrap bar"><strong>绒序 <span>商户工作台</span></strong><a id="back" href="#">返回制作台 ↗</a></div></header>
+<main class="wrap">
+<div class="row lead"><div><small>商户实拍　/　按商品归档</small><h1>商品素材库</h1></div>
+<button id="refresh">刷新素材</button></div>
+<div id="message" role="status" aria-live="polite">正在核对商户权限…</div>
+<section id="product" hidden>
+ <img id="picture" alt="">
+ <div class="grow"><label for="goods">选择要补拍的商品</label>
+ <select id="goods"></select><small id="sku"></small></div>
+</section>
+<div id="desk" hidden>
+<div class="columns">
+<form id="upload">
+ <h2>添加照片或视频</h2>
+ <label for="kind">这份画面拍的是什么？</label>
+ <select id="kind"></select>
+ <p id="tip"></p>
+ <label class="pick" for="file"><b id="filename">选择文件或用手机拍摄</b><span>JPG、PNG、WebP、MP4、MOV、WebM<br>每份最多 40 MB，视频不超过 60 秒</span></label>
+ <input id="file" required type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm">
+ <div id="range" hidden><label for="start">从视频第几秒开始剪？</label><input id="start" type="number" value="0" step="0.1" min="0" max="59.5">
+ <small>取最多 4 秒。短镜头会停在末帧，实际入片时长随口播调整。</small></div>
+ <button id="submit" class="primary">上传并私存</button>
+ <small>先私存，再预览。确认是本款商品且有使用权后，才可授权制作。请先遮住人脸、地址、手机号和单号等隐私。</small>
+</form>
+<div class="library"><div class="row"><h2>本款素材</h2><small id="count"></small></div>
+ <p>已授权的画面可以直接用于后续分镜。切换商品不会带入其他款的素材。</p>
+ <div class="filter" id="filters"><button data-filter="all" aria-pressed="true">全部</button><button data-filter="yes">可用于制作</button><button data-filter="no">仅商户可见</button></div>
+ <div id="list"></div>
+</div>
+</div></div>
+<dialog id="inspect">
+ <div class="row"><h2 id="title">确认画面</h2><button id="close">关闭</button></div>
+ <video controls playsinline muted loop id="preview"></video>
+ <p id="consent"></p>
+ <button class="primary" id="access">授权用于制作</button>
+</dialog>
+</main></body></html>

@@ -261,7 +261,8 @@ const Industry = (() => {
      g
        ? `<div class="kb-bind"><img alt="" src="${esc(g.image)}"><div><select aria-label="要拍的商品" id="kbGoods">${options.map((x) => opt(x.id, x.title, goods)).join('')}</select>
     <small class="${miss.length ? 'kb-missing' : ''}">${miss.length ? '待补 ' + esc(miss.join('、')) + '。仅以提问切入，不补编答案。' : '商品页已有 ' + esc(t.needs.join('、')) + ' 信息，发布前仍需核实。'}</small></div>
-    <button class="solid" id="kbUse">带入制作 →</button></div>`
+    <button class="solid" id="kbUse">带入制作 →</button></div>
+    <a class="stock-link" target="_blank" rel="noopener" href="${footageLink(g.id)}">上传这款的补拍素材 ↗</a>`
        : '<p>暂无匹配的在售商品，可先按上面的提示补齐素材。</p>'
    }
    <small>带入后可编辑故事方向，确认前不会开拍。</small>
@@ -282,14 +283,18 @@ const Industry = (() => {
       goods = e.target.value
       detail(t)
     }
-    $('#kbUse').onclick = () => {
+    $('#kbUse').onclick = () => act(async () => {
+      const context = { id: p.id, version: p.version, topic: t.id, segment: a.id }
+      const info = await api('film_plan', { goods: g.id, research: context })
       pickFilm('', g.id)
-      T.context = { id: p.id, version: p.version, topic: t.id, segment: a.id }
-      T.brief = { name: p.name, version: p.version, topic: t, segment: a, missing: miss }
+      T.context = context
+      T.brief = info.research
+      T.plan = info.plan
+      T.assets = info.assets
       v = 1
       making = 'film'
       draw()
-    }
+    })
   }
   return { open, browse }
 })()

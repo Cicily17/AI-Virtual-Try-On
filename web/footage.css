@@ -1,0 +1,39 @@
+*{box-sizing:border-box} [hidden]{display:none!important}
+:root{--ink:#20362e;--muted:#5c6d65;--line:#d7dfd8;--green:#225343;--paper:#fffefa}
+body{margin:0;background:#f3f4ef;color:var(--ink);font:15px/1.58 -apple-system,BlinkMacSystemFont,"PingFang SC",system-ui,sans-serif}
+.wrap{width:min(1120px,92vw);margin:auto}
+header{background:#183e34;color:#fff}.bar,.row,#product,.filter{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.bar{min-height:62px}.bar strong{font-size:19px;letter-spacing:.1em}.bar span{font-size:13px;font-weight:400;letter-spacing:0;border-left:1px solid #ffffff50;padding-left:13px;margin-left:4px}
+a{color:inherit;font-size:14px;text-decoration:none}
+.lead{padding:30px 0 18px}h1,h2,p{margin:0}h1{font-size:30px}h2{font-size:19px}
+small,.pick span,p{display:block;color:var(--muted);font-size:13px}p,small{margin:7px 0}
+button,select,input{font:inherit;color:inherit;border:1px solid var(--line);border-radius:10px;background:var(--paper);padding:9px 12px;max-width:100%}
+button,select,.pick{cursor:pointer}button:hover,select:hover,.pick:hover{border-color:var(--green)}
+:focus-visible{outline:3px solid #ae7545;outline-offset:3px}button:disabled{opacity:.55;cursor:wait}
+.primary{background:var(--green);color:white;border-color:transparent;width:100%;padding:11px;font-weight:600;margin:12px 0 4px}
+#product,#upload,.library{border:1px solid var(--line);background:var(--paper);border-radius:18px;padding:22px;min-width:0}
+#product{justify-content:flex-start;flex-wrap:nowrap;margin-bottom:20px;gap:20px}
+#picture{width:82px;height:100px;object-fit:cover;border-radius:10px}
+.grow{min-width:0;flex:1}
+#goods{font-size:17px;font-weight:600;max-width:560px}
+.columns{display:grid;grid-template-columns:minmax(300px,340px) minmax(0,1fr);gap:20px;align-items:start;margin-bottom:40px}
+label{display:block;font-size:14px;font-weight:600;margin:14px 0 6px}#product label{margin-top:0}
+input,select{width:100%}
+.pick{padding:22px 10px;background:#f3f6ef;text-align:center;border-radius:14px;border:1px dashed #8eaa99;overflow-wrap:anywhere}
+.pick span{margin-top:8px;font-weight:400;font-size:12px}
+#file{font-size:12px;border:0;padding:5px}
+#message:not(:empty){background:#dfebdf;border-radius:10px;padding:12px;margin-bottom:14px}
+#message.error{background:#f6e5dc;color:#863613}
+.filter{justify-content:flex-start;gap:6px;margin:18px 0}
+.filter button{padding:6px 12px;border-radius:30px;font-size:13px}
+[aria-pressed=true]{background:#235646;color:white}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:15px}
+.tile{overflow:hidden;text-align:left;padding:0 0 10px}
+.tile img{width:100%;height:210px;object-fit:contain;background:#191b1b}
+.tile b,.tile small{display:block;margin:5px 12px}.tile small{font-size:12px}
+.state{font-size:12px;color:#704627;background:#f8edda;padding:3px 7px;display:inline-block;margin:8px 10px 2px;border-radius:6px}
+.ok{background:#dfebdf;color:#185844}
+.empty{grid-column:1/-1;text-align:center;padding:48px 16px;background:#f6f7f2;color:var(--muted);border-radius:12px}
+dialog{width:min(450px,94vw);max-height:94dvh;border:0;border-radius:18px;padding:19px;color:var(--ink)}dialog::backdrop{background:#0c211cc9}
+video{display:block;background:#191b1b;border-radius:12px;width:100%;height:min(51dvh,510px);margin:12px auto}
+@media(max-width:760px){.columns{grid-template-columns:1fr;gap:12px}.lead{padding:12px 0}h1{font-size:24px}h2{font-size:17px}#product,#upload,.library{padding:15px}#product{gap:12px;margin-bottom:12px}#picture{width:66px;height:90px}#goods{font-size:15px}.filter button{padding:6px 9px}#list{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tile img{height:176px}.pick{padding:12px}.bar a{font-size:12px}.tile b{font-size:14px}}

@@ -414,8 +414,9 @@ def update(
                 if x["ref"] in ep["refs"]
             ]
             if goods:
+                visuals = "含商户提供的素材，详见分镜备注，配音为合成声音。" if goods.get("sources") else "画面和配音是 AI 生成的。"
                 lines.append(
-                    f'商品　{one(goods["title"])}，依据是店铺商品页上的参数，没有核对过质检报告。画面和配音是 AI 生成的，片尾是店铺原图。'
+                    f'商品　{one(goods["title"])}，依据是店铺商品页上的参数，没有核对过质检报告。{visuals}片尾是店铺原图。'
                 )
             if ep.get("source"):
                 lines.append(

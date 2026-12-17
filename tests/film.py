@@ -161,6 +161,7 @@ def check():
     assert all(x in told for x in ("第 1 句有", "质检报告", "selling 要有", "全网第一")), told
     assert not f["screening"] and f["screenKey"] != seen["screenKey"]
     assert f["version"] == 1 and f["script"]["shots"][3]["basis"] == ["面料"] and f["shots"][0]["frame"] == "", f["script"]
+    assert f["adoption"]["stage"] == "脚本" and f["adoption"]["version"] == 1
     # 只提问不改东西
     assert film.chat(ident, "", "男的能戴吗")["version"] == 1
 
@@ -185,6 +186,7 @@ def check():
     film.make(ident)
     x = wait()
     assert x["state"] == "做好了" and len(calls["video"]) == 5 and len(calls["image"]) == 4 and len(calls["voice"]) == 5, (x, {k: len(v) for k, v in calls.items()})
+    assert x["adoption"]["stage"] == "成片" and x["adoption"]["key"] == x["screenKey"]
     assert film.spent() == (1, round(before + whole, 4)) and x["need"] == 0 and not x["film"]["stale"]
     # 参考图：第二镜没有商品、和第一镜同一个地方，只带第一镜；第三镜只带商品图
     refs = [len(b.get("image") or []) for b in calls["image"]]
@@ -226,6 +228,7 @@ def check():
     # 存成稿件：依据一起带过去，再存一次还是同一份；片子变了才出新版
     ep = content.get("episodes", film.send(ident)["episode"])
     assert ep["research"]["topic"]["id"] == "wrap" and "非商品依据" in ep["notes"]
+    assert "调研采用" in ep["notes"]
     assert ep["tag"] == "故事片" and ep["version"] == 1 and ep["revision"] == "帕阑蒂 精纺羊绒围巾" and len(ep["script"]) == 6, ep
     assert film.send(ident)["episode"] == ep["id"] and content.get("episodes", ep["id"])["version"] == 1
     rows = materials.basis(ep["script"], [], None, ep["goods"]["rows"])
