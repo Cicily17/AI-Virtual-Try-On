@@ -63,6 +63,18 @@ def execute(
             )
         ]
     frappe.only_for("Manufacturing User")
+    # 上架商品的故事片只审内容。商品名用于展示，与工厂款版和封样无关。
+    if action == "expert" and request.get("film"):
+        stage = {"脚本": "S", "成片": "V"}.get(request.get("stage"))
+        if (
+            not stage
+            or not re.fullmatch(r"[a-f0-9]{12}", str(request["film"]))
+            or not re.fullmatch(r"RV-[a-f0-9]{12}-[1-9]\d{0,8}-" + stage, request["ticket"])
+            or not (revision and len(revision) <= 60)
+            or frappe.db.exists("Cashmere Revision", revision)
+        ):
+            frappe.throw("店铺故事片只能送审本片的脚本或成片，不关联工厂款版")
+        return _expert(revision, request)
     if not frappe.db.exists("Cashmere Revision", revision):
         frappe.throw("未知款版")
     doc = frappe.get_doc("Cashmere Revision", revision)
@@ -85,37 +97,7 @@ def execute(
         demo=True,
     )
     if action == "expert":
-        name = request["ticket"]
-        if not frappe.db.exists("Ordos Review", name):
-            doc = frappe.get_doc(
-                dict(
-                    doctype="Ordos Review",
-                    ticket=name,
-                    revision=revision,
-                    stage=request["stage"],
-                    brief=request["brief"],
-                )
-            ).insert()
-            frappe.db.commit()
-        else:
-            doc = frappe.get_doc("Ordos Review", name)
-        doc.check_permission("read")
-        return dict(
-            ticket=name,
-            todo=frappe.db.get_value(
-                "ToDo",
-                {
-                    "reference_type": "Ordos Review",
-                    "reference_name": doc.name,
-                    "allocated_to": "review@ordos.example",
-                },
-                "name",
-            ),
-            stage=doc.stage,
-            state=doc.workflow_state,
-            opinion=doc.opinion or "",
-            by=doc.modified_by,
-        )
+        return _expert(revision, request)
     if action == "order":
         # 接单排产只给计划岗：报价生效、销售订单、工单草稿、采购申请草稿一次落齐。
         if frappe.session.user != PLANNER:
@@ -160,6 +142,40 @@ def execute(
             ),
         )
     frappe.throw("未知动作")
+
+
+def _expert(revision, request):
+    name = request["ticket"]
+    if not frappe.db.exists("Ordos Review", name):
+        doc = frappe.get_doc(
+            dict(
+                doctype="Ordos Review",
+                ticket=name,
+                revision=revision,
+                stage=request["stage"],
+                brief=request["brief"],
+            )
+        ).insert()
+        frappe.db.commit()
+    else:
+        doc = frappe.get_doc("Ordos Review", name)
+    doc.check_permission("read")
+    return dict(
+        ticket=name,
+        todo=frappe.db.get_value(
+            "ToDo",
+            {
+                "reference_type": "Ordos Review",
+                "reference_name": doc.name,
+                "allocated_to": "review@ordos.example",
+            },
+            "name",
+        ),
+        stage=doc.stage,
+        state=doc.workflow_state,
+        opinion=doc.opinion or "",
+        by=doc.modified_by,
+    )
 
 
 def lead(revision, quotation, request):

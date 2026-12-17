@@ -12,6 +12,8 @@ import json
 import frappe
 import requests
 
+from cashmere_hub import knit
+
 QA = "【回归测试】"
 TOL = 10  # 打样衣长、半胸宽允差 mm（演示公差，入企后按厂里标准改）
 DESIGN = ["Cashmere Patternmaker", "Manufacturing Manager", "System Manager"]
@@ -508,19 +510,22 @@ def _bom_rows(doc):
     return rows
 
 
-def _knit(doc, rec):
-    if not (doc.wales_10cm and doc.courses_10cm):
-        return None
-    return [
-        dict(
-            piece=k,
-            width_cm=p["width"] / 10,
-            length_cm=p["height"] / 10,
-            needles=round(p["width"] / 100 * doc.wales_10cm),
-            courses=round(p["height"] / 100 * doc.courses_10cm),
-        )
-        for k, p in (rec.get("pieces") or {}).items()
-    ]
+def _sizes(doc):
+    """要排哪几个码：本版的成品料号（款号-颜色-尺码-版次），还没有就看来源版，再没有只排样衣码。"""
+    for rev in (doc.name, doc.previous_revision):
+        got = {item.rsplit("-", 2)[-2] for item in _items(rev)} if rev else set()
+        if got:
+            return sorted(got, key=knit.order)
+    return [doc.sample_size]
+
+
+def knit_sheet(doc):
+    """小工艺排针单：按版次尺寸、厂里量法尺寸和洗后密度现算（cashmere_hub/knit.py），不存库。
+    这些字段旧存档里可能没有，一律 doc.get。"""
+    spec = {k: doc.get(k) for k, _ in DIMS} | {k: doc.get(k) for k in knit.FIELDS}
+    density = dict(gauge=doc.get("gauge"), wales=doc.get("wales_10cm"), courses=doc.get("courses_10cm"), rib=doc.get("rib_courses_10cm"))
+    style = frappe.db.get_value("Cashmere Style", doc.style, "style_name")
+    return knit.sheet(spec, density, _sizes(doc), doc.sample_size, shape=doc.get("shape_mark"), style_name=style)
 
 
 @frappe.whitelist()
@@ -567,7 +572,7 @@ def detail(revision):
             offline=offline,
         ),
         boms=_bom_rows(doc),
-        knit=dict(gauge=doc.gauge, wales=doc.wales_10cm, courses=doc.courses_10cm, rows=_knit(doc, rec)),
+        knit=dict(gauge=doc.gauge, wales=doc.wales_10cm, courses=doc.courses_10cm, sheet=knit_sheet(doc)),
         tickets=tickets(doc),
         sample=dict(
             length=doc.sample_length_mm,
@@ -770,13 +775,17 @@ def _brief(doc):
             + f"　{r['state']}　工时 {r['minutes']} 分/件："
             + "、".join(f"{s['name'].split('-')[-1]} {s['minutes']:g}" for s in r["steps"])
         )
-    knit = _knit(doc, rec)
-    lines.append(
-        f"横机换算　{doc.gauge or '针型未填'}，洗后横密 {doc.wales_10cm:g}、纵密 {doc.courses_10cm:g}：" + "；".join(f"{k['piece']} 起针 {k['needles']}、{k['courses']} 转" for k in knit)
-        if knit
-        else "横机换算　待试片密度（版次单「横机工艺」填写后自动换算）"
-    )
-    lines.append("请核对：尺寸改动、按面积估算的克重、工序工时是否可用。通过后安排打样；打样实测在版次单录入。")
+    sheet = knit_sheet(doc)
+    d = sheet["density"]
+    if not sheet["ok"]:
+        lines.append("小工艺排针　" + "；".join(sheet["warn"]))
+    elif d["demo"]:
+        lines.append("小工艺排针　待试片密度（版次单「小工艺」页填好针型和洗后密度后自动排针）")
+    else:
+        lines.append(
+            f"小工艺排针（基础版草稿）　{d['gauge'] or '针型未填'}，洗后横密 {d['wales']:g}、纵密 {d['courses']:g}、罗纹纵密 {d['rib']:g}：{sheet['summary']}"
+        )
+    lines.append("请核对：尺寸改动、按面积估算的克重、工序工时、排针单是否可用。通过后安排打样；打样实测在版次单录入。")
     return "\n".join(lines)
 
 

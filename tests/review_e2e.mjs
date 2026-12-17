@@ -16,6 +16,7 @@ const click=async name=>page.getByRole('button',{name,exact:true}).first().click
 // 进门是内容库，调研在「选题」页签。
 await page.locator('.funnel').waitFor()
 await click('选题')
+await page.locator('#toStudy').click()
 await page.locator('#go').waitFor()
 await page.locator('#q').fill('通勤保暖')
 await page.locator('#go').click()

@@ -1,4 +1,5 @@
 """只安装在比赛站。专家从 Desk 打开审核单；提交不代替款版封样。"""
+import json
 import frappe
 
 assert frappe.local.site == "c01-ordos-7b29.lab.localhost"
@@ -95,8 +96,26 @@ frappe.ui.form.on('Ordos Review', {
    const field=frm.fields_dict.brief.$wrapper;
    field.find('.ordos-evidence').remove();
    const box=$('<div class="ordos-evidence"></div>').prependTo(field);
-   const url=(frm.doc.brief||'').match(/^http:\/\/127\.0\.0\.1:18766\/draft\/[a-f0-9]{12}\/\d+$/m);
-   if(url) $('<video controls playsinline preload="metadata" style="max-height:390px;max-width:100%"></video>').attr('src',url[0]).appendTo(box);
+   // 只认结构化制作单号。域名来自本站部署配置，不能由送审人填写。
+   const linked=/^RV-([a-f0-9]{12})-([1-9]\d{0,8})-([SVP])$/.exec(frm.doc.name);
+   const desk=__CONTENT_DESK__;
+   if(linked && {S:'脚本',V:'成片',P:'工艺'}[linked[3]]===frm.doc.stage){
+     const target=desk+'/?review='+encodeURIComponent(frm.doc.name);
+     $('<a class="btn btn-default btn-sm mb-2" target="_blank" rel="noopener noreferrer"></a>')
+       .attr('href',target).text('查看第 '+linked[2]+' 版送审稿 ↗').appendTo(box);
+     const url=desk+'/draft/'+linked[1]+'/'+linked[2];
+     const lines=(frm.doc.brief||'').split(/\r?\n/);
+     if(frappe.user.has_role('Ordos Expert') && lines.some(s=>/^[a-f0-9]{64}$/.test(s)) && !desk.startsWith('http://127.0.0.1:')){
+       const api='/api/method/cashmere_hub.review_media.preview?ticket='+encodeURIComponent(frm.doc.name);
+       $('<p class="text-muted small"></p>').text('第 '+linked[2]+' 版 · 专家内部审阅').appendTo(box);
+       $('<video controls playsinline preload="metadata" style="display:block;max-height:460px;max-width:100%"></video>')
+         .on('error',function(){
+           $(this).replaceWith($('<p class="text-muted small"></p>').text('本单暂无已核验的私有视频。请查看送审稿或联系制作人。'));
+         }).attr('src',api).appendTo(box);
+     }else if(desk.startsWith('http://127.0.0.1:') && lines.includes(url)){
+       $('<video controls playsinline preload="metadata" style="display:block;max-height:390px;max-width:100%"></video>').attr('src',url).appendTo(box);
+     }
+   }
    // 送审单里一句一段：S1　原句，下一行是〔素材编号〕和这条素材写了什么。排成表给专家逐句对。
    const lines=[...(frm.doc.brief||'').matchAll(/^(S\d+)　(.*)\n　　〔([^〕\n]*)〕(.*)$/mg)];
    if(lines.length){
@@ -124,6 +143,7 @@ frappe.ui.form.on('Ordos Review', {
  }
 })
 """
+script = script.replace("__CONTENT_DESK__",json.dumps((frappe.conf.get("ordos_desk_url") or "http://127.0.0.1:18766").rstrip("/")))
 title = "绒序专家审阅"
 if frappe.db.exists("Client Script", title):
     cs = frappe.get_doc("Client Script", title)

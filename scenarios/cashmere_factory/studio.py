@@ -32,8 +32,10 @@ if frappe.db.exists("Workspace", "绒序样厂"):
             blocks.insert(
                 0, dict(type="shortcut", data=dict(shortcut_name=label, col=3))
             )
-    workspace.content = json.dumps(blocks, ensure_ascii=False)
-    workspace.save()
+    # 没变化就不重存：服务器上 frappe 程序比数据库旧，工作区一存就报错。
+    if old or blocks != json.loads(workspace.content):
+        workspace.content = json.dumps(blocks, ensure_ascii=False)
+        workspace.save()
 frappe.db.commit()
 
 # 工艺管理工作区：按岗位数谁在等什么，下面是在开发的版次和相关单据。版次单本身是干活的地方。
@@ -89,6 +91,7 @@ values = dict(
     content=json.dumps(content, ensure_ascii=False),
 )
 ws = frappe.get_doc("Workspace", "工艺管理") if frappe.db.exists("Workspace", "工艺管理") else frappe.new_doc("Workspace")
+same = json.loads(ws.content or "[]") == content and [x.label for x in ws.shortcuts] == [x[0] for x in shortcuts]
 ws.update(values)
 ws.set("number_cards", [dict(number_card_name=label, label=label) for label, _, _ in cards])
 ws.set(
@@ -100,7 +103,8 @@ ws.set(
     [dict(document_type=RV, label="在开发的版次", quick_list_filter=json.dumps([[RV, "docstatus", "=", 0, False]]))],
 )
 ws.set("roles", [dict(role=r) for r in VIEW])
-ws.save(ignore_permissions=True) if not ws.is_new() else ws.insert(ignore_permissions=True)
+if not same:
+    ws.save(ignore_permissions=True) if not ws.is_new() else ws.insert(ignore_permissions=True)
 
 # 侧栏和标题里的单据名用中文。
 for source, target in [("Cashmere Revision", "版次单"), ("Cashmere Style", "款式")]:
