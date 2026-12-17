@@ -21,6 +21,7 @@ if(local){
 }
 try{
  await p.goto('http://127.0.0.1:'+(process.env.ORDOS_PORT||18765))
+ await p.getByRole('button',{name:'走近帕阑蒂'}).click()
  await p.locator('#rack button').first().waitFor()
  await p.locator('#hero').evaluate(x=>x.decode())
  await p.screenshot({path:'/tmp/ord-room.png'})

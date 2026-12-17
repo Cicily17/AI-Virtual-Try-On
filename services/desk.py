@@ -133,6 +133,8 @@ def dispatch(key, data):
             result = store.list_add(data.get("text"), data.get("title"), data.get("kind"), data.get("image"))
         elif key == "list_image":
             result = store.list_image(ident, data.get("image"))
+        elif key == "list_mark":
+            result = store.list_mark(ident, data.get("pick"), data.get("offer"))
         elif key == "list_off":
             result = store.list_off(ident, bool(data.get("off", True)))
         elif key == "feedback":

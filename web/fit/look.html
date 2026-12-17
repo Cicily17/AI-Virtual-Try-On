@@ -1,0 +1,30 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><link rel="icon" href="data:,"><title>帕阑蒂 · 羊绒定制</title>
+<style>
+body{margin:0;padding:clamp(18px,4vw,48px);background:#e8e7e3;color:#303332;font:15px/1.6 -apple-system,"PingFang SC",system-ui,sans-serif}
+main{max-width:1040px;margin:auto;display:grid;gap:22px}
+h1{margin:0;font:600 clamp(30px,6vw,46px)/1.2 "Songti SC","Noto Serif SC",STSong,serif;text-wrap:balance}
+p{margin:4px 0 0;color:#636661}
+#pair{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+figure{margin:0;display:grid;gap:8px}
+img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:22px;background:#e0dfda;box-shadow:8px 10px 24px #605e552e}
+figcaption,small{font-size:13px;color:#636661}
+a{justify-self:start;color:#fffaf3;text-decoration:none;font-weight:600;border-radius:16px;padding:13px 24px;background:linear-gradient(155deg,#494c49,#292c2b)}
+</style>
+<main><header><h1 id="name">正在打开</h1><p id="line"></p></header>
+<div id="pair"></div>
+<small id="note" hidden>搭配的其他衣服只作示意，不在定制范围。图片由 AI 生成，尺码和工艺以工厂确认为准。长按图片可以保存。</small>
+<a href="/#diy">我也做一件</a></main>
+<script type="module">
+import {card} from '/fit/card.js'
+const $=s=>document.querySelector(s),pair=$('#pair')
+const add=(src,text)=>{const f=document.createElement('figure'),i=new Image(),c=document.createElement('figcaption');i.src=src;i.alt=c.textContent=text;f.append(i,c);pair.append(f)}
+try{
+ const r=await fetch('/diy/'+location.pathname.split('/').pop()+'.json')
+ if(!r.ok)throw 0
+ const look=await r.json()
+ document.title=look.label+' · 帕阑蒂羊绒定制'
+ $('#name').textContent=look.label;$('#line').textContent=look.line;$('#note').hidden=false
+ add(look.src,'试穿图。搭配：'+look.match)
+ if(look.flat)add(await card(look),'介绍图。'+look.kind+'，'+look.points.join('、'))
+}catch{$('#name').textContent='这款设计不在了';$('#line').textContent='链接可能过期，也可能没有复制完整。'}
+</script></html>

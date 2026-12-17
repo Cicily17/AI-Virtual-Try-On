@@ -453,6 +453,49 @@ async def test():
             and row["tryon"] == f"/listing/{scarf['id']}-a.jpg" and row["gender"] == "男女"
             and next(x for x in store.listings() if x["id"] == first["id"])["gender"] == "女",
         )
+        # 一次贴好几件：按商品拆开，店铺主页认得出来；「【抖音商城】短链 商品名」的商品名在链接后面
+        many = store.split(
+            "5- 长按复制此条消息，打开抖音搜索，查看TA的更多作品。 https://v.douyin.com/AAAAAAAAAAA/ 5@1.com\n"
+            "9.43 【抖音商城】https://v.douyin.com/_BBBBBBBBBB/ 样例品牌 | DK1234纯山羊绒女大衣\n长按复制此条消息，打开抖音搜索，查看商品详情！\n"
+            "【样例品牌 | 5678羊绒保暖内衣】长按此条消息，查看商品详情##AbCdEf67890##\n" + wx
+        )
+        check(
+            "一次贴多件分享文字，按商品拆开",
+            [x["home"] for x in many] == [True, False, False]
+            and [(x["brand"], x["article"], x["title"], x["kind"]) for x in many[1:]]
+            == [("样例品牌", "DK1234", "纯山羊绒女大衣", "羊绒外套"), ("样例品牌", "5678", "羊绒保暖内衣", "羊绒内衣")]
+            and many[1]["link"] == "https://v.douyin.com/_BBBBBBBBBB/" and not many[1]["wechat"]
+            and bool(many[2]["wechat"]),
+        )
+        # 推荐排最前，封面就是店铺第一张主图；没设优惠的不收「加微信」线索，收了也不能交给 ERP
+        ask = dict(id="6" * 32, kind="优惠", listing=scarf["id"], color="驼色", phone="13600136000")
+        try:
+            store.inquiry(ask)
+        except ValueError:
+            early = True
+        else:
+            early = False
+        store.list_mark(first["id"], pick=True)
+        top = store.listings()[0]["id"]
+        store.list_mark(first["id"], pick=False)
+        store.list_mark(scarf["id"], pick=True, offer="4 折")
+        store.list_info(scarf["id"], pack)
+        row = store.listings()[0]
+        store.inquiry(ask)
+        lead = store.leads(contact=True)[0]
+        try:
+            store.handoff(lead["id"])
+        except ValueError:
+            kept = True
+        else:
+            kept = False
+        check(
+            "推荐和加微信优惠：排最前，重采资料不冲掉，线索只留在组织者台",
+            early and top == first["id"] and row["id"] == scarf["id"] and row["pick"] and row["offer"] == "4 折"
+            and row["cover"] == f"/listing/{scarf['id']}-a.jpg" and row["product"] == ""
+            and lead["kind"] == "优惠" and lead["phone"] == "13600136000" and "驼色" in lead["summary"]
+            and "13600136000" not in lead["summary"] and kept,
+        )
     data = dict(
         passed=checks,
         tools=tools,

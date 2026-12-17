@@ -11,9 +11,9 @@ body{max-width:1280px;margin:22px auto;background:#f2f0e9;color:#23332e;font-siz
 <section id="approvals" hidden><h2>待批事项　/　AI 提请</h2><p><small>AI 助手只能提请，批准后才会写入 ERP 或发起跟催。</small></p><div id="queue"></div></section>
 <section><h2>询单与分配</h2><p><small>试算把产区里能做这一款的厂放在一起比：接了 ERP 的按台账实算，其余按产能表估算。完工日不含打样、运输，未封样不承诺交期。</small></p><div id="list"></div></section>
 <section><div class="row"><h2>内容审核队列</h2><small id="tally"></small></div><p><small>商户的口播逐句带素材编号，先过专家。通过和退回只能由专家在 ERP 里做，这里只看进度。</small></p><div id="reviews" class="scroll">正在读取…</div></section>
-<section id="goods"><h2>商品上架</h2><p><small>在抖音、微信小店的商品页点「分享」复制链接，把复制到的文字一起贴进来，再选一张商品图。系统拆出商品名和两个渠道的口令，上架后试衣间就摆出这件，顾客点「购买」出两个码，扫码一键复制口令去店里下单。在售商品不进 ERP，也不走批发询价。</small></p>
+<section id="goods"><h2>商品上架</h2><p><small>在抖音、微信小店的商品页点「分享」复制链接，把复制到的文字一起贴进来，再选一张商品图。系统拆出商品名和两个渠道的口令，上架后试衣间就摆出这件，顾客点「购买」出两个码，扫码一键复制口令去店里下单。在售商品不进 ERP；批发询价只记件数，不试算交期。</small></p>
 <textarea id="paste" rows="3" placeholder="例如：【品牌 | 货号商品名】长按此条消息，查看商品详情##……##&#10;#微信小店://店铺名/……"></textarea>
-<div class="row"><label>商品名 <input id="gTitle" maxlength="40" size="24"></label><label>品类 <select id="gKind"><option>羊绒衫</option><option>羊绒外套</option><option>羊绒围巾</option></select></label><label>商品图 <input id="gPhoto" type="file" accept="image/jpeg,image/png,image/webp"></label><button id="gAdd">上架</button></div>
+<div class="row"><label>商品名 <input id="gTitle" maxlength="40" size="24"></label><label>品类 <select id="gKind"><option>羊绒衫</option><option>羊绒外套</option><option>羊绒围巾</option><option>羊绒内衣</option><option>羊绒配饰</option></select></label><label>商品图 <input id="gPhoto" type="file" accept="image/jpeg,image/png,image/webp"></label><button id="gAdd">上架</button></div>
 <small id="gFound"></small><output id="gMsg"></output><div id="gList" class="scroll"></div></section>
 <section><h2>入驻商户</h2><p><small>商户只登记店名和选的款。从商户链接进来的访问、试穿和询单记在商户名下。</small></p><div id="shops" class="scroll"></div></section>
 <section id="craft"><div class="row"><small>素材区　/　羊绒工艺路线　·　ERPNext</small><a href="http://c01-ordos-7b29.lab.localhost:8190/desk/工艺管理">进入 ERPNext 工艺管理 ↗</a></div>
@@ -25,6 +25,8 @@ body{max-width:1280px;margin:22px auto;background:#f2f0e9;color:#23332e;font-siz
 const $=s=>document.querySelector(s)
 async function post(k,id,extra){const r=await fetch('/api/'+k,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,...extra})});if(!r.ok)throw Error((await r.json().catch(()=>({}))).error||'');return r.json()}
 function told(r){if(!r)return '';if(typeof r==='string'){try{r=JSON.parse(r)}catch{return r}}return r.todo?'已交'+(r.岗位||'销售')+' · '+r.todo+(r.quotation?'　报价草稿 '+r.quotation:''):JSON.stringify(r)}
+// 询单里带看图页地址的（DIY 新设计），地址换成能点的链接。
+function linked(p,text){for(const x of text.split(/(https?:\/\/\S+\/look\/[a-f0-9]+)/)){if(/^https?:/.test(x))p.append(Object.assign(document.createElement('a'),{href:x,target:'_blank',rel:'noopener',textContent:'设计图 ↗'}));else p.append(x)}}
 const money=n=>'¥'+Math.round(n).toLocaleString('en-US')
 // 试算结果：一行一个方案，列是完工日、赶不赶得上、补纱、成本、毛利。
 // 产区里还有按产能表估算的厂时，每家厂各占两行，可以把询单分给其中一家。
@@ -109,9 +111,10 @@ for(const [key,n] of Object.entries({'入驻商户':m.入驻商户||0,'试衣间
 function describe(x){return x&&typeof x==='object'?Object.entries(x).map(([k,v])=>k+' '+describe(v)).join('　')||'暂无':String(x??'暂无')}
 for(const [k,v] of Object.entries(m))node('div',k+'　　'+describe(v),$('#metrics'))
 for(const r of items){
-let a=node('article','',$('#list'));if(!first&&!seen.has(r.id))a.className='fresh';seen.add(r.id);node('small',r.id.slice(0,8)+'　'+r.status+(r.factory?' · '+r.factory:'')+(r.merchant?'　商户 '+r.merchant:'')+(r.source?'　来自 '+r.source:'')+(r.phone?'　电话 '+r.phone:''),a);node('p',r.summary,a)
+let a=node('article','',$('#list'));if(!first&&!seen.has(r.id))a.className='fresh';seen.add(r.id);node('small',r.id.slice(0,8)+'　'+r.status+(r.factory?' · '+r.factory:'')+(r.merchant?'　商户 '+r.merchant:'')+(r.source?'　来自 '+r.source:''),a);linked(node('p','',a),r.summary)
+if(r.phone){const t=node('p','联系电话　',a);node('b','',t).append(Object.assign(document.createElement('a'),{href:'tel:'+r.phone,textContent:r.phone}))}
 function action(title,key){let b=node('button',title,a);b.onclick=async()=>{if(key==='assign'&&!confirm('将这条模拟需求写入'+desk+'岗 ERP 待办'+(r.kind==='批发'?'，并建一张报价草稿':'')+'？'))return;if(key==='accept'&&!confirm('接单排产：在 ERP 让报价生效、生成销售订单，并建工单草稿和补纱申请草稿。款版须已封样。继续？'))return;b.disabled=true;let o;try{let x=await post(key,r.id);o=key==='plan'?{plan:x}:{text:key==='accept'?order(x):x.todo?'已交'+desk+' · '+x.todo+(x.quotation?'　报价草稿 '+x.quotation:''):x.状态}}catch(e){o={text:e.message||'请检查数量矩阵及 ERP 连接。'}}finally{outs[r.id]=o;show(out,o,r);b.disabled=false}}}
-const desk=r.kind==='定制'?'版师':'销售';if(r.kind==='批发')action('试算交期','plan');action('交给'+desk,'assign');if(r.kind==='批发')action('接单排产','accept');action('标记已处理','done');const out=node('output','',a);show(out,outs[r.id],r)
+const desk=r.kind==='定制'?'版师':'销售';const sized=r.matrix??r.kind==='批发';if(sized)action('试算交期','plan');if(r.kind!=='优惠')action('交给'+desk,'assign');if(sized)action('接单排产','accept');action('标记已处理','done');const out=node('output','',a);show(out,outs[r.id],r)
 }if(!items.length)$('#list').textContent='暂无询单'
 first=false}
 async function tick(){try{const d=await post('overview'),t=JSON.stringify(d);if(t===last||document.querySelector('#list button:disabled,#queue button:disabled'))return;last=t;draw(d)}catch{}}
@@ -126,15 +129,18 @@ $('#paste').oninput=()=>{clearTimeout(parsing);parsing=setTimeout(async()=>{
 },300)}
 // 商品图在页面上缩到 1280 像素以内再传。
 async function shrink(file){const img=await createImageBitmap(file),r=Math.min(1,1280/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*r);c.height=Math.round(img.height*r);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.86)}
-// 商品图可以后补：没图也能上架，试衣间先摆占位图，补图后才能试穿。
+// 商品图可以后补：没图也能上架，补图后才摆进试衣间。
 $('#gAdd').onclick=async()=>{const b=$('#gAdd'),file=$('#gPhoto').files[0]
  b.disabled=true;try{const x=await post('list_add',null,{text:$('#paste').value,title:$('#gTitle').value,kind:$('#gKind').value,image:file?await shrink(file):''})
-  $('#gMsg').value=x.existed?'「'+x.title+'」已经在售，没有重复上架'+(x.added?.length?'，补上了'+x.added.join('、')+'。':'。'):'已上架「'+x.title+'」'+(file?'，试衣间刷新就能看到。':'，还没有商品图，在下面补图后才能试穿。');$('#paste').value=$('#gTitle').value='';$('#gPhoto').value='';$('#gFound').textContent='';typed=false;shelf()
+  $('#gMsg').value=x.existed?'「'+x.title+'」已经在售，没有重复上架'+(x.added?.length?'，补上了'+x.added.join('、')+'。':'。'):'已上架「'+x.title+'」'+(file?'，试衣间刷新就能看到。':'，还没有商品图，在下面补图后才会摆进试衣间。');$('#paste').value=$('#gTitle').value='';$('#gPhoto').value='';$('#gFound').textContent='';typed=false;shelf()
  }catch(e){$('#gMsg').value=e.message||'没上架成功'}finally{b.disabled=false}}
 async function shelf(){const box=$('#gList');box.replaceChildren();const rows=await post('listings').catch(()=>[]);if(!rows.length)return
  const t=node('table','',box),head=node('tr','',t);for(const h of ['图','商品','品类','购买码','状态',''])node('th',h,head)
- for(const r of rows){const tr=node('tr','',t),cell=node('td',r.image?'':'待补图',tr);if(r.image)node('img','',cell).src=r.image;node('td',[r.brand,r.title,r.article&&'货号 '+r.article].filter(Boolean).join(' · '),tr);node('td',r.kind,tr);node('td',r.channels.join('、'),tr);node('td',r.off?'已下架':'在售',tr)
+ for(const r of rows){const tr=node('tr','',t),cell=node('td',r.cover?'':'待补图',tr);if(r.cover)node('img','',cell).src=r.cover;node('td',[r.brand,r.title,r.article&&'货号 '+r.article].filter(Boolean).join(' · '),tr);node('td',r.kind,tr);node('td',r.channels.join('、'),tr);node('td',(r.off?'已下架':'在售')+(r.pick?' · 推荐':'')+(r.offer?' · 加微信 '+r.offer:''),tr)
   const act=node('td','',tr),b=node('button',r.off?'重新上架':'下架',act);b.onclick=async()=>{b.disabled=true;await post('list_off',r.id,{off:!r.off}).catch(e=>alert(e.message));shelf()}
+  // 推荐的排在试衣间最前面的「推荐」里；优惠是加微信好友才给的，写短一点，清空就是取消
+  const top=node('button',r.pick?'取消推荐':'设为推荐',act);top.onclick=async()=>{top.disabled=true;await post('list_mark',r.id,{pick:!r.pick}).catch(e=>alert(e.message));shelf()}
+  const cut=node('button','微信优惠',act);cut.onclick=async()=>{const v=prompt('加微信好友给什么优惠？比如：4 折。留空就是取消。',r.offer||'');if(v===null)return;await post('list_mark',r.id,{offer:v}).catch(e=>alert(e.message));shelf()}
   const pic=node('button',r.image?'换图':'补图',act),pick=node('input','',act);pick.type='file';pick.accept='image/jpeg,image/png,image/webp';pick.hidden=true
   pic.onclick=()=>pick.click();pick.onchange=async()=>{if(!pick.files[0])return;pic.disabled=true;await post('list_image',r.id,{image:await shrink(pick.files[0])}).catch(e=>alert(e.message));shelf()}}}
 shelf()

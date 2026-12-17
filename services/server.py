@@ -109,13 +109,15 @@ async def api(req):
                     contact=dict(
                         name=str((CFG.get("contact") or {}).get("name") or "定制顾问")[:12],
                         qr=store.picture((CFG.get("contact") or {}).get("qr")),
+                        # 微信号：在手机上看这页时扫不了自己，复制微信号去加。
+                        wechat=str((CFG.get("contact") or {}).get("wechat") or "")[:30],
                     ),
                     styles=[
                         {k: s.get(k) for k in keys + ("group", "kind", "image", "desc", "demo")}
                         for s in own
                     ],
-                    # 组织者台上架的在售商品：不是本厂款，只供试穿和扫码去店里买。
-                    listings=store.listings(),
+                    # 组织者台上架的在售商品：不是本厂款，只供试穿和扫码去店里买。还没有图的先不摆，补了图才出现。
+                    listings=[x for x in store.listings() if x["cover"]],
                 )
             )
         if action == "play":
@@ -193,7 +195,7 @@ async def go(req):
     return HTMLResponse(
         GO.format(
             title=q(row["title"]), shop=q(" · ".join(x for x in (row["brand"], row["shop"]) if x)),
-            image=q("/listing/" + row["image"] if row["image"] else "/fit/catalog/pending.svg"),
+            image=q("/listing/" + store.cover(row) if store.cover(row) else "/fit/catalog/pending.svg"),
             text=q(row[way["key"]]), button=q(way["button"]),
             how=q(way["how"]), ok=q(way["ok"]), scheme=q(way["scheme"]),
         ),

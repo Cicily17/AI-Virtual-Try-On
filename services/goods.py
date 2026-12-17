@@ -7,6 +7,9 @@
   python3 -m services.goods image <编号> <商品图路径>       补图或换图
   python3 -m services.goods info <编号> <目录>              存采来的资料：目录里一份 info.json 加图片（多张主图、颜色款式图），
                                                            整份替换这件原来的资料，字段见 .claude/skills/shop-listing/SKILL.md
+  python3 -m services.goods parse < 分享文字                一次贴了好几件时按商品拆开，只看不写；一键上架用它认链接
+  python3 -m services.goods mark <编号> [--pick|--unpick] [--offer "4 折"]
+                                                           设推荐位、加微信好友的优惠；--offer "" 取消优惠
   python3 -m services.goods list                           在售和已下架的都列出来
   python3 -m services.goods off <编号> / on <编号>          下架、重新上架
 
@@ -43,6 +46,12 @@ def main(args):
         result = store.list_image(args[1], picture(args[2]))
     elif cmd == "info":
         result = store.list_info(args[1], args[2])
+    elif cmd == "parse":
+        result = store.split(sys.stdin.read())
+    elif cmd == "mark":
+        pick = True if "--pick" in args else False if "--unpick" in args else None
+        offer = args[args.index("--offer") + 1] if "--offer" in args else None
+        result = store.list_mark(args[1], pick, offer)
     elif cmd in ("off", "on"):
         result = store.list_off(args[1], cmd == "off")
     elif cmd == "list":

@@ -30,6 +30,9 @@ COLUMNS = (
     ("leads", "phone"),
     # 在售商品采来的资料（多张图、颜色款式、参数、服务），整份 JSON，见 list_info。
     ("listings", "info"),
+    # 推荐位（'1' 是推荐）和加微信好友的优惠（如「4 折」），运营定的，重采资料不会冲掉，见 list_mark。
+    ("listings", "pick"),
+    ("listings", "offer"),
 )
 ready = set()
 opening = threading.Lock()
@@ -205,12 +208,45 @@ def shops(code=None, src=None, listing=None):
 
 
 # 上架：组织者把抖音、微信小店里「分享 → 复制」得到的文字贴进来，拆出商品名和两个渠道的口令，再配一张商品图，
-# 试衣间就摆出这件商品，点「购买」出两个码。在售商品不是本厂款，不进 ERP，不走批发询价。
-KINDS = ("羊绒衫", "羊绒外套", "羊绒围巾")
+# 试衣间就摆出这件商品，点「购买」出两个码。在售商品不是本厂款，不进 ERP；批发询价只记件数，不试算。
+KINDS = ("羊绒衫", "羊绒外套", "羊绒围巾", "羊绒内衣", "羊绒配饰")
+LINK = re.compile(r"https://(?:v\.douyin\.com|haohuo\.jinritemai\.com)/[\w./?=&%-]+")
+
+
+def sort_kind(words):
+    """按商品名猜品类，从上往下先中先得。"""
+    for kind, hints in (
+        ("羊绒外套", "大衣|外套|风衣|夹克|斗篷"),
+        ("羊绒围巾", "围巾|披肩|围脖"),
+        ("羊绒配饰", "手套|护膝|护腰|护颈|帽|袜|毯"),
+        ("羊绒内衣", "内衣|内裤|内背心|秋裤|打底裤|裤"),
+    ):
+        if re.search(hints, words):
+            return kind
+    return KINDS[0]
+
+
+def split(text):
+    """一次贴进来的好几段分享文字，按商品拆开：一段抖音分享加上紧跟着的微信小店链接算一件。
+    每件给出 parse 的结果，外加 text（这件的原文）和 link（抖音链接，采资料用）；home 为真的是店铺主页，不是商品。"""
+    items = []
+    for line in str(text or "")[:60000].splitlines():
+        line = line.strip()
+        wx = "微信小店://" in line
+        mark = LINK.search(line) or re.search(r"##[A-Za-z0-9]{6,}##", line)
+        if not wx and not mark:
+            continue
+        if wx and items and not items[-1]["wechat"] and not items[-1]["home"]:
+            items[-1].update(wechat=line, text=items[-1]["text"] + "\n" + line)
+            continue
+        links = LINK.findall(line)
+        items.append(dict(text=line, wechat=line if wx else "", link=links[0] if links else "",
+                          home=bool(re.search("查看TA的更多作品|/share/user/", line)), crowded=len(links) > 1))
+    return [dict(parse(x["text"]), text=x["text"], link=x["link"], home=x["home"], crowded=x["crowded"]) for x in items]
 
 
 def parse(text):
-    """把分享文字拆成商品信息。只认得出的部分，其余留空，人在组织者台上补。"""
+    """把一件商品的分享文字拆成商品信息。只认得出的部分，其余留空，人在组织者台上补。"""
     out = dict(title="", brand="", article="", kind=KINDS[0], shop="", douyin="", wechat="")
     for line in str(text or "")[:3000].splitlines():
         line = line.strip()
@@ -222,8 +258,11 @@ def parse(text):
         name = re.search(r"【([^】]{2,80})】", line)
         if name or re.search(r"##[A-Za-z0-9]{6,}##|douyin\.com|jinritemai\.com|抖音", line):
             out["douyin"] = out["douyin"] or line[:400]
-        if name and not out["title"]:
-            title = name.group(1).strip()
+        # 抖音商城的分享是「【抖音商城】短链 商品名」：商品名在链接后面，括号里的不是。
+        mall = name and re.fullmatch(r"抖音(商城)?", name.group(1).strip())
+        tail = re.sub(r"\s*长按复制.*$", "", LINK.sub("\n", line).split("\n")[-1]).strip() if mall and LINK.search(line) else ""
+        if (tail or (name and not mall)) and not out["title"]:
+            title = tail or name.group(1).strip()
             parts = re.split(r"\s*[|｜]\s*", title, maxsplit=1)
             if len(parts) == 2:
                 out["brand"], title = parts[0][:20], parts[1]
@@ -231,12 +270,7 @@ def parse(text):
             if art and art.end() < len(title):
                 out["article"], title = art.group(0), title[art.end():]
             out["title"] = title.strip()[:40]
-    words = out["title"]
-    out["kind"] = (
-        "羊绒外套"
-        if re.search("大衣|外套|风衣|夹克|斗篷", words)
-        else "羊绒围巾" if re.search("围巾|披肩|围脖", words) else "羊绒衫"
-    )
+    out["kind"] = sort_kind(out["title"])
     return out
 
 
@@ -251,31 +285,61 @@ def listed(ident, every=False):
 
 
 def listings(every=False):
-    """上架的商品，新上的在前。every 为真时连下架的一起给（组织者台用）。
-    采过资料的（info）多给：主图组 gallery、颜色款式 variants、货架小图 thumb、试穿参考图 tryon、性别、价格、参数、服务。"""
+    """上架的商品，推荐的在前，其余新上的在前。every 为真时连下架的一起给（组织者台用）。
+    采过资料的（info）多给：封面 cover（店铺里的第一张主图）、主图组 gallery、颜色款式 variants、试穿参考图 tryon、
+    性别、价格、参数、服务、抖音商品编号 product（重复上架时认得出是同一件）。"""
     with db() as c:
         c.row_factory = sqlite3.Row
-        rows = [dict(r) for r in c.execute("select * from listings order by rowid desc")]
+        rows = [dict(r) for r in c.execute("select * from listings order by coalesce(pick,'')='' , rowid desc")]
     media = lambda name: "/listing/" + name if name else ""
     out = []
     for r in rows:
         if r["off"] and not every:
             continue
         info = json.loads(r.get("info") or "{}")
+        number = re.search(r"[?&]id=(\d{12,})", info.get("source", "") + " " + (r["douyin"] or ""))
         out.append(dict(
             id=r["id"], title=r["title"], brand=r["brand"], article=r["article"], kind=r["kind"],
             shop=r["shop"] or info.get("shop", ""), image=media(r["image"]), off=bool(r["off"]),
+            cover=media(cover(r)), pick=bool(r["pick"]), offer=r["offer"] or "",
+            product=info.get("product") or (number.group(1) if number else ""),
             channels=[ch for ch, key in (("抖音", "douyin"), ("微信小店", "wechat")) if r[key]],
             gallery=[dict(src=media(g["file"]), label=g.get("label", ""), model=bool(g.get("model")), detail=bool(g.get("detail")))
                      for g in info.get("gallery", [])],
             variants=[dict(name=v["name"], src=media(v["file"]), photo=media(v.get("photo", ""))) for v in info.get("variants", [])],
-            thumb=media(info.get("thumb", "")), tryon=media(info.get("try", "")),
-            # 没采资料时按商品名猜：带「男女」「女」「男」的。
-            gender=info.get("gender") or next((g for g in ("男女", "女", "男") if g in (r["title"] or "")), ""),
+            tryon=media(info.get("try", "")),
+            # 没采资料时按商品名猜：带「儿童」「男女」「女」「男」的。
+            gender=info.get("gender") or wearer(r["title"]),
             price=info.get("price", ""),
             params=info.get("params", []), services=info.get("services", []), collected=info.get("collected", ""),
         ))
     return out
+
+
+def cover(row):
+    """封面图的文件名：店铺里的第一张主图，顾客扫码进店看到的也是它；没采资料时用补的那张商品图。"""
+    gallery = json.loads(row.get("info") or "{}").get("gallery") or [{}]
+    return gallery[0].get("file") or row["image"] or ""
+
+
+def wearer(title):
+    """按商品名猜给谁穿。"""
+    title = title or ""
+    if re.search("儿童|童装|宝宝", title):
+        return "童"
+    return next((g for g in ("男女", "女", "男") if g in title), "")
+
+
+def list_mark(ident, pick=None, offer=None):
+    """设推荐位和加微信好友的优惠。不传的不动；offer 传空串是取消优惠。"""
+    row = listed(ident, every=True)
+    pick = row["pick"] or "" if pick is None else "1" if pick else ""
+    offer = row["offer"] or "" if offer is None else str(offer).strip()
+    if len(offer) > 12:
+        raise ValueError("优惠写短一点，比如「4 折」")
+    with db() as c:
+        c.execute("update listings set pick=?, offer=? where id=?", (pick, offer, row["id"]))
+    return dict(id=row["id"], title=row["title"], pick=bool(pick), offer=offer)
 
 
 def photo(ident, image):
@@ -372,9 +436,9 @@ def list_info(ident, folder):
     text = lambda x: isinstance(x, str) and x.strip() != ""
     if not isinstance(info, dict):
         raise ValueError("info.json 要是一个对象")
-    if info.get("gender", "") not in ("", "女", "男", "男女"):
-        raise ValueError("gender 只能是 女、男、男女")
-    for key in ("price", "shop", "collected", "source", "thumb", "try"):
+    if info.get("gender", "") not in ("", "女", "男", "男女", "童"):
+        raise ValueError("gender 只能是 女、男、男女、童")
+    for key in ("price", "shop", "collected", "source", "product", "thumb", "try"):
         if not isinstance(info.get(key, ""), str):
             raise ValueError(key + " 要是文字")
     params, services = info.get("params", []), info.get("services", [])
@@ -448,13 +512,20 @@ def inquiry(data):
     if not re.fullmatch("[a-f0-9]{32}", ident):
         raise ValueError()
     kind = data["kind"]
+    if kind == "优惠":
+        return deal(ident, data)
     note = data["note"].strip()
-    if not 1 <= len(note) <= 140:
+    # 定制的备注里还带款名和看图页地址，比顾客能写的 140 字长。
+    if not 1 <= len(note) <= (300 if kind == "定制" else 140):
         raise ValueError()
     counts = data["counts"]
+    # 在售商品也能批发询价：不是本厂款，没有用纱和工时，只按颜色记件数，不试算、不接单排产。
+    item = listed(data["listing"]) if data.get("listing") else None
     # 询单记在顾客当时选中的本厂款上；没带款号的旧页面按主款。
     own = style(data.get("code") or None)
     colors, sizes = own["colors"], own["sizes"]
+    if item:
+        colors, sizes = [v["name"] for v in json.loads(item.get("info") or "{}").get("variants", [])] or [""], ["件"]
     if len(counts) != len(colors) * len(sizes) or any(
         type(n) != int or not 0 <= n <= 9999 for n in counts
     ):
@@ -473,7 +544,11 @@ def inquiry(data):
     )
     # 主款的摘要保持原样，其余款写明款号款名。
     name = "" if own is STYLES[0] else f"{own['style']} {own['style_name']}，"
-    if kind == "批发" and sum(counts):
+    if kind == "批发" and item and sum(counts):
+        goods = " ".join(x for x in (item["brand"], item["title"], item["article"] and "货号 " + item["article"]) if x)
+        rows = "、".join(f"{c} {n}" for c, n in zip(colors, counts) if c and n)
+        summary = f"批发 {sum(counts)} 件，在售款「{goods}」，" + (rows + "，" if rows else "") + (f"期望交期 {need_by}，" if need_by else "") + note
+    elif kind == "批发" and sum(counts):
         n = len(sizes)
         rows = " ".join(f"{c} {counts[i * n:(i + 1) * n]}" for i, c in enumerate(colors))
         summary = (
@@ -494,14 +569,14 @@ def inquiry(data):
     with db() as c:
         c.execute(
             "insert or ignore into leads(id,kind,summary,status,source,need_by,style,merchant,phone) values(?,?,?,?,?,?,?,?,?)",
-            (ident, kind, summary, "待跟进", source(data.get("src")), need_by, own["style"], who["code"] if who else "", phone),
+            (ident, kind, summary, "待跟进", source(data.get("src")), need_by, "" if item else own["style"], who["code"] if who else "", phone),
         )
         if (
             c.execute("select summary from leads where id=?", (ident,)).fetchone()[0]
             != summary
         ):
             raise ValueError()
-        if kind == "批发":
+        if kind == "批发" and not item:
             c.execute(
                 "insert or ignore into demand(id,counts) values(?,?)",
                 (
@@ -511,6 +586,27 @@ def inquiry(data):
                     ),
                 ),
             )
+    return ident
+
+
+def deal(ident, data):
+    """顾客想加微信好友拿优惠、留了手机号：记成一条「优惠」线索，由顾问去加好友。不进 ERP，不占询价。"""
+    item = listed(data["listing"])
+    phone = str(data.get("phone") or "").strip()
+    if not item["offer"]:
+        raise ValueError("这件没有优惠")
+    if not re.fullmatch(r"1[3-9]\d{9}", phone):
+        raise ValueError("请留一个 11 位手机号")
+    # 颜色只认这件真有的，页面传来的别的字不写进摘要。
+    color = next((v["name"] for v in json.loads(item["info"] or "{}").get("variants", []) if v["name"] == data.get("color")), "")
+    goods = " ".join(x for x in (item["brand"], item["title"], item["article"] and "货号 " + item["article"]) if x)
+    summary = f"加微信享 {item['offer']}，在售款「{goods}」" + (f"，{color}" if color else "")
+    who = member(data.get("src"))
+    with db() as c:
+        c.execute(
+            "insert or ignore into leads(id,kind,summary,status,source,need_by,style,merchant,phone) values(?,?,?,?,?,?,?,?,?)",
+            (ident, "优惠", summary, "待跟进", source(data.get("src")), "", "", who["code"] if who else "", phone),
+        )
     return ident
 
 
@@ -626,12 +722,15 @@ def leads(contact=False):
                 f"select {','.join(keys)} from leads order by rowid desc limit 25"
             )
         ]
+        # 有件数矩阵的才能试算和接单排产；在售商品的批发询价没有。
+        sized = {r[0] for r in c.execute("select id from demand")}
         shops = dict(c.execute("select code,name from merchants"))
     # 工厂和商户存的是代号，给人看的时候换成名字。
     plants = {f["id"]: f["name"] for f in factories.every()}
     for r in rows:
         r["factory"] = plants.get(r["factory"] or "", "")
         r["merchant"] = shops.get(r["merchant"] or "", "")
+        r["matrix"] = r["id"] in sized
     return rows
 
 
@@ -645,6 +744,8 @@ def handoff(ident):
             raise ValueError("没有这条询单")
         demand = c.execute("select counts from demand where id=?", (ident,)).fetchone()
     kind, summary, need_by, code = row
+    if kind == "优惠":
+        raise ValueError("加微信的线索在微信里跟进，不进 ERP")
     own = style(code or None)
     request = {"id": ident, "summary": summary, "kind": kind}
     if demand:

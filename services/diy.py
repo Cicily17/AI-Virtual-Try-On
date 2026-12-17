@@ -1,4 +1,8 @@
-"""DIY 定制：顾客用对话说出想要的羊绒衫、外套或围巾，可以带图案花纹，出一张效果图，随后可直接试穿。
+"""DIY 定制：顾客和设计师智能体对话，做出自己的羊绒衫、外套或围巾。
+
+一款设计两张图：
+- 试穿图：有搭配、有身形、没有模特的正面平光图，可以直接拿去实时试穿。首轮给四个方向，之后任意一版都能接着改。
+- 单品图：只有这一件羊绒的平铺图，拿选定的试穿图当参考出。介绍图的文字由页面排版（web/fit/card.js），不让模型写字。
 
 对话界面是开源组件 Deep Chat（web/fit/vendor）。这里只做转接：密钥留在服务端，
 对话模型决定什么时候出图，图像模型出图，图片落在本机供试衣镜当参考图。
@@ -22,8 +26,8 @@ CHAT_MODELS = [
 ]
 # 每天最多出多少张图，公开后防刷。
 DAILY = int(os.getenv("ORDOS_DIY_DAILY", "60"))
-# 一次对话最多出多少张图；同一张图最多重试几次。
-PER_SESSION, TRIES = 12, 3
+# 一次对话最多出多少张图；同一张图最多重试几次；一轮最多给几个方向。
+PER_SESSION, TRIES, OPTIONS = 24, 3, 4
 PUBLIC = os.getenv("ORDOS_PUBLIC_HOST", "")
 # 对外开放时的现场试衣码，和开镜试穿用同一个。
 CODE = os.getenv("ORDOS_ROOM_CODE", "")
@@ -39,42 +43,89 @@ if not KEY and not os.getenv("ORDOS_DATA"):
 DIR = store.DATA / "diy"
 lock = threading.Lock()
 sessions = {}
-PROMPT = """你是「绒序」的羊绒定制顾问，帮顾客把想法变成一张效果图。只做三类：羊绒衫、羊绒外套、羊绒围巾。
-- 顾客说出品类，再加颜色、领型版型、图案里的任意一项，就直接调用 generate_design 出图，不要反复追问。连品类都没有时只追问一句。
-- 顾客上传了图案或花纹并想用上时，use_uploads 设为 true，并在 prompt 里写清图案放在哪里（满身提花、胸前刺绣、围巾两端等）。
-- 顾客是在上一张设计稿上改（换颜色、改领型、挪图案）时，edit_last 设为 true，prompt 只写改什么、保持什么。
-- prompt 用中文写给图像模型：品类、颜色、领型与版型、针法与质感、图案位置。不写人物和场景。
-- reply 是给顾客的一句话：按什么出的图，还可以怎么改。不承诺价格、交期和成分含量。
-- 其他品类或与定制无关的问题，说明目前只做这三类。
-- 一律用简体中文，不超过两句。"""
+PROMPT = """你是羊绒品牌「帕阑蒂」的设计师，陪顾客把想法做成一件自己的羊绒单品。工厂只做三类：羊绒衫、羊绒外套、羊绒围巾。
+什么时候出图
+- 顾客第一次说想法，只要看得出品类，就直接调用 generate_design 给四个方向，不要追问。四个方向要一眼看出不同：主色分属不同色系，领型、针法、图案也不重样，又都符合顾客说的话。每个方向只定一个做法，不写「或」「可以」。
+- 针织的套衫、开衫、背心、半拉链、连衣裙都算羊绒衫；大衣、双面呢外套、斗篷算羊绒外套；围巾、披肩算羊绒围巾。看不出品类时只追问一句。顾客要帽子、手套、裤子等别的品类，说明工厂只做这三类，问要不要换成其中一类。
+- 顾客在已有的设计稿上改时，base 填那一版的编号，options 只给一个；没说哪一版，就是顾客正在看的那一版。顾客要几种颜色或几种做法比较时，才给多个。
+- 顾客想换个思路重来时，base 填 0，再给四个方向。
+怎么写
+- prompt 写给图像模型。新设计写全这件羊绒单品：颜色、领型、版型、衣长、针法与质感、图案在哪里。在已有设计上改时，只写改什么、改成什么样。不写拍法、姿势、平铺、背景和搭配，那些由系统补。
+- match 是搭配：内搭、下装、鞋，素净低调，衬托羊绒这一件。搭配不要帽子、包、首饰。
+- title 是款名，四到六个字，有画面感。line 是一句短文案，十八个字以内，像朋友推荐，不写含绒量、功效、价格，不用「最」「第一」。
+- points 是这件单品看得见的设计点，比如领型、针法、扣子，不写颜色，两到三个，每个八个字以内，按改完之后的样子写。colors 是羊绒这一件自己的颜色，不算搭配，名字加十六进制色值，主色在前，一到三个。
+- keep 是顾客说过、以后每一版都要遵守的要求，比如「不要太红」「给妈妈穿」。每次写完整清单，顾客改主意时去掉旧的。
+- next 是看了这一版以后可能想改的地方，两到三个，每个八个字以内，写成顾客会说的话，比如「领口再低一点」。
+- 顾客上传了图：uploads 填「花纹」表示把图里的花纹用到衣服上，填「款式」表示照图里衣服的样子做。不复刻品牌标志和有版权的卡通形象，遇到时说明并换成近似风格。
+- reply 是给顾客的话，一到两句：按什么想的、先看哪里。不承诺价格、交期和成分含量，不说图已经好了，图要等一会儿。
+- 一律用简体中文。"""
+TEXT = lambda note: {"type": "string", "description": note}
+LIST = lambda note: {"type": "array", "items": {"type": "string"}, "description": note}
 TOOLS = [
     {
         "type": "function",
         "function": {
             "name": "generate_design",
-            "description": "按顾客要求生成一张羊绒单品效果图",
+            "description": "出羊绒单品的试穿图：新设计给四个方向，改已有的设计给一个",
             "parameters": {
                 "type": "object",
                 "properties": {
                     "kind": {"type": "string", "enum": list(KINDS)},
-                    "title": {"type": "string", "description": "十个字以内的款名"},
-                    "prompt": {"type": "string", "description": "给图像模型的中文画面描述"},
-                    "use_uploads": {"type": "boolean", "description": "是否用顾客上传的图案花纹作参考"},
-                    "edit_last": {"type": "boolean", "description": "是否在上一张设计稿上修改"},
-                    "reply": {"type": "string", "description": "给顾客的一句话"},
+                    "base": {"type": "integer", "description": "在第几版上改；全新设计填 0"},
+                    "options": {
+                        "type": "array",
+                        "minItems": 1,
+                        "maxItems": OPTIONS,
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "title": TEXT("款名，四到六个字"),
+                                "line": TEXT("一句短文案，十八个字以内"),
+                                "prompt": TEXT("给图像模型的画面描述，只写这件羊绒单品"),
+                                "match": TEXT("搭配：内搭、下装、鞋"),
+                                "points": LIST("看得见的设计点，两到三个"),
+                                "colors": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object",
+                                        "properties": {"name": TEXT("颜色名"), "hex": TEXT("如 #8a6d5b")},
+                                        "required": ["name", "hex"],
+                                    },
+                                },
+                            },
+                            "required": ["title", "line", "prompt", "match", "points", "colors"],
+                        },
+                    },
+                    "uploads": {"type": "string", "enum": ["不用", "花纹", "款式"]},
+                    "keep": LIST("顾客一直要遵守的要求，完整清单"),
+                    "next": LIST("接下来可能想改的地方，两到三个"),
+                    "reply": TEXT("给顾客的话，一到两句"),
                 },
-                "required": ["kind", "title", "prompt", "reply"],
+                "required": ["kind", "base", "options", "reply", "keep", "next"],
             },
         },
     }
 ]
-# 试衣镜要的是一件干净的衣服图：正面、完整、没有人。
-FRAME = {
-    "羊绒衫": "单件羊绒衫正面平铺完整展示，袖子自然摆放",
-    "羊绒外套": "单件羊绒外套正面完整展示，衣长完整入画",
-    "羊绒围巾": "单条羊绒围巾对折平铺完整展示，流苏入画",
+# 试穿图：Xmax 要的参考图是有搭配、有身形、没有模特的正面图。
+WORN = (
+    "隐形模特商品图：整套衣服像穿在一个看不见的人身上，有自然的肩、胸、腰和手臂体积，领口里看得到衣服内侧；"
+    "画面里没有人、没有皮肤、头、脖子、手和脚，也没有假人、衣架和支架。"
+    "正面平视，身体端正对着镜头，双臂自然下垂，左右对称，{crop}。"
+    "均匀柔和的平光，没有明暗反差和明显投影，干净的浅暖白纯色背景，没有文字、水印和道具。"
+    "高级成衣电商摄影，羊绒绒面细腻、针脚清楚，颜色准确。"
+)
+CROP = {
+    "羊绒衫": "从领口到小腿完整入画，羊绒衫占画面主要位置",
+    "羊绒外套": "从领口到鞋完整入画",
+    "羊绒围巾": "从围巾到膝盖完整入画，围巾完整可见，占画面主要位置",
 }
-SIZE = {"羊绒衫": "1728x2304", "羊绒外套": "1728x2304", "羊绒围巾": "2048x2048"}
+# 单品图：只有这一件羊绒，给介绍图排版用，工厂也靠它看清是哪一件。
+FLAT = {
+    "羊绒衫": "单件羊绒衫正面平铺，袖子自然摆放，领口在上、下摆在下，四边留白",
+    "羊绒外套": "单件羊绒外套正面平铺，衣长完整入画，领口在上、下摆在下，四边留白",
+    "羊绒围巾": "单条羊绒围巾对折后竖直平铺，流苏在下方，四边留白",
+}
+SIZE = "1728x2304"
 
 
 class Refused(Exception):
@@ -104,7 +155,7 @@ def session(ident):
     with lock:
         if ident not in sessions and len(sessions) >= 100:
             del sessions[min(sessions, key=lambda k: sessions[k]["seen"])]
-        s = sessions.setdefault(ident, dict(turns=[], uploads=[], last=None, jobs={}, seen=0))
+        s = sessions.setdefault(ident, dict(turns=[], uploads=[], looks={}, jobs={}, keep=[], count=0, seen=0))
         s["seen"] = time.monotonic()
         return s
 
@@ -155,8 +206,9 @@ async def ask(messages):
         try:
             data = await upstream(
                 "/chat/completions",
-                dict(model=model, messages=messages, tools=TOOLS, max_tokens=700),
-                70,
+                dict(model=model, messages=messages, tools=TOOLS, max_tokens=2400),
+                # 平常十几秒就回，卡住时早点换下一个，别让顾客干等。
+                40,
             )
             return data["choices"][0]["message"]
         except Exception:
@@ -202,6 +254,56 @@ async def status(req):
     return guard(req, 4096) or JSONResponse(dict(live=enabled(), code=bool(CODE)))
 
 
+def tidy(value, size):
+    """给顾客看的短句：去空、截长，汉字后面的半角逗号句号换成全角。"""
+    marks = {",": "，", ";": "；", ":": "：", "!": "！", "?": "？"}
+    return re.sub(r"(?<=[\u4e00-\u9fff])([,;:!?])\s*", lambda m: marks[m[1]], str(value or "").strip())[:size]
+
+
+def words(value, size, limit):
+    """模型给的一组短语：收拾干净，限个数。"""
+    rows = value if isinstance(value, list) else []
+    return [tidy(x, size) for x in rows if isinstance(x, (str, int)) and str(x).strip()][:limit]
+
+
+def options(raw, kind):
+    """把模型给的几个方向收拾干净，缺了画面描述的不要。"""
+    rows = []
+    for x in raw if isinstance(raw, list) else []:
+        if not isinstance(x, dict) or not str(x.get("prompt") or "").strip():
+            continue
+        colors = [
+            dict(name=str(c.get("name") or "").strip()[:8], hex=str(c["hex"]).lower())
+            for c in (x.get("colors") if isinstance(x.get("colors"), list) else [])
+            if isinstance(c, dict) and re.fullmatch("#[0-9a-fA-F]{6}", str(c.get("hex") or ""))
+        ]
+        rows.append(
+            dict(
+                label=tidy(x.get("title") or kind, 12),
+                line=tidy(x.get("line"), 30),
+                prompt=str(x["prompt"]).strip()[:800],
+                match=tidy(x.get("match"), 200),
+                points=words(x.get("points"), 12, 3),
+                colors=colors[:4],
+            )
+        )
+    return rows[:OPTIONS]
+
+
+def note(s, seen):
+    """告诉对话模型现在到哪一步了。对话只带最近几句，顾客一直要遵守的要求单独带，不会忘。"""
+    text = f"\n\n本次会话：顾客已上传 {len(s['uploads'])} 张图。"
+    if s["looks"]:
+        text += "已有设计稿：" + "；".join(
+            f"第 {n} 版「{d['label']}」（{d['kind']}，{'、'.join(d['points'])}）" for n, d in sorted(s["looks"].items())
+        ) + "。"
+    if seen in s["looks"]:
+        text += f"顾客正在看第 {seen} 版。"
+    if s["keep"]:
+        text += "顾客一直要遵守的要求：" + "；".join(s["keep"]) + "。"
+    return text
+
+
 async def chat(req):
     bad = guard(req, 3_000_000)
     if bad:
@@ -211,6 +313,7 @@ async def chat(req):
         ident = str(data.get("session", ""))
         text = str(data.get("text") or "").strip()[:600]
         images = data.get("images") or []
+        seen = data.get("seen") if type(data.get("seen")) is int else 0
         if (
             not re.fullmatch("[a-f0-9]{32}", ident)
             or not isinstance(images, list)
@@ -227,7 +330,7 @@ async def chat(req):
     except (ValueError, AttributeError):
         return JSONResponse({"error": "请写下想要的款式，或上传一张图案"}, 400)
     if not enabled():
-        return JSONResponse({"error": "DIY 定制还没有接通出图服务"}, 503)
+        return JSONResponse({"error": "出图服务还没有接通，可以先给设计师留言"}, 503)
     if CODE and not secrets.compare_digest(str(data.get("code", "")).encode(), CODE.encode()):
         return JSONResponse({"error": "试衣码不正确"}, 403)
     # 对话也花模型额度，句数按出图上限的十倍封顶。
@@ -236,16 +339,13 @@ async def chat(req):
     s = session(ident)
     if images:
         s["uploads"] = (s["uploads"] + images)[-3:]
-    note = f"\n本次会话：顾客已上传 {len(s['uploads'])} 张图案。"
-    if s["last"]:
-        note += f"上一张设计稿是「{s['last']['label']}」（{s['last']['kind']}）。"
-    said = text or "（只上传了图案，没有附文字）"
+    said = text or "（只上传了图，没有附文字）"
     content = [{"type": "text", "text": said}] + [
         {"type": "image_url", "image_url": {"url": u}} for u in images
     ]
     try:
         message = await ask(
-            [{"role": "system", "content": PROMPT + note}]
+            [{"role": "system", "content": PROMPT + note(s, seen)}]
             + s["turns"][-12:]
             + [{"role": "user", "content": content if images else said}]
         )
@@ -256,71 +356,128 @@ async def chat(req):
     except Exception:
         return JSONResponse({"error": "对话服务暂时不可用，请稍后再试"}, 502)
     s["turns"].append(
-        {"role": "user", "content": said + (f"（附 {len(images)} 张图案）" if images else "")}
+        {"role": "user", "content": said + (f"（附 {len(images)} 张图）" if images else "")}
     )
-    if not args:
-        reply = message.get("content") or ""
+    args = args or {}
+    base = args.get("base") if type(args.get("base")) is int else 0
+    if base and base not in s["looks"]:
+        # 模型说的那一版没出成或编号不对：改顾客正在看的，再不行改最新的。
+        base = seen if seen in s["looks"] else max(s["looks"], default=0)
+    # 工厂只做三类：品类对不上又不是在改已有的设计，就不出图。
+    kind = args.get("kind") if args.get("kind") in KINDS else s["looks"][base]["kind"] if base else ""
+    rows = options(args.get("options"), kind) if kind else []
+    if not rows:
+        reply = message.get("content") or args.get("reply") or ""
         if isinstance(reply, list):
             # 有的通道把回复拆成几段。
             reply = "".join(str(x.get("text", "")) for x in reply if isinstance(x, dict))
-        reply = str(reply).strip() or "可以再说说想要的品类、颜色或图案吗？"
+        reply = str(reply).strip() or "想做羊绒衫、外套还是围巾？再说说喜欢的颜色或样子。"
         s["turns"].append({"role": "assistant", "content": reply})
         return JSONResponse({"text": reply})
-    kind = args.get("kind") if args.get("kind") in KINDS else KINDS[0]
-    title = str(args.get("title") or kind).strip()[:20]
-    reply = str(args.get("reply") or "").strip() or "好的，按您说的出图。"
-    job = secrets.token_hex(8)
-    s["jobs"] = {
-        job: dict(
-            kind=kind,
-            label=title,
-            prompt=str(args.get("prompt") or said)[:800],
-            uploads=bool(args.get("use_uploads")),
-            edit=bool(args.get("edit_last")),
-            tries=0,
+    reply = tidy(args.get("reply"), 300) or "好的，按您说的画。"
+    s["keep"] = words(args.get("keep"), 24, 8)
+    jobs = []
+    for row in rows:
+        s["count"] += 1
+        spec = dict(row, n=s["count"], kind=kind, base=base, uploads=args.get("uploads"), tries=0)
+        job = secrets.token_hex(8)
+        s["jobs"][job] = spec
+        jobs.append(dict(job=job, n=spec["n"], label=spec["label"], kind=kind))
+    s["turns"].append(
+        {"role": "assistant", "content": f"{reply}（已提交出图：" + "、".join(f"第 {j['n']} 版「{j['label']}」" for j in jobs) + "）"}
+    )
+    return JSONResponse(dict(text=reply, jobs=jobs, keep=s["keep"], next=words(args.get("next"), 12, 3)))
+
+
+def encode(name):
+    kind = "jpeg" if name.endswith(".jpg") else "png"
+    return f"data:image/{kind};base64," + base64.b64encode((DIR / name).read_bytes()).decode()
+
+
+def brief(s, spec):
+    """拼出给图像模型的描述和参考图。参考图的先后就是描述里的图 1、图 2。"""
+    if spec.get("flat"):
+        look = spec["flat"]
+        return (
+            f"把图 1 里的{look['kind']}单独拿出来拍一张单品图：{FLAT[look['kind']]}。颜色、领型、版型、针法、图案、扣子和图 1 完全一致，"
+            "图 1 里搭配的其他衣服都不要。正上方俯拍，均匀柔和的平光，接近纯白的干净背景，没有人、衣架、文字、水印和道具。"
+            "高级成衣电商摄影，羊绒绒面细腻、针脚清楚。"
+        ), [encode(look["file"])]
+    refs, text = [], spec["prompt"]
+    worn = WORN.format(crop=CROP[spec["kind"]])
+    if spec["base"]:
+        refs.append(encode(s["looks"][spec["base"]]["file"]))
+        text = f"在图 1 上修改这件{spec['kind']}：{text}。只改这一处，衣服的其他部分、搭配、姿态、构图、光线和背景都和图 1 保持一致。"
+    else:
+        text = f"{spec['kind']}：{text}。搭配：{spec['match'] or '素色内搭和深色长裤'}。"
+    if s["uploads"] and spec["uploads"] in ("花纹", "款式"):
+        first = len(refs) + 1
+        refs += s["uploads"]
+        where = f"图 {first}" if len(refs) == first else f"图 {first} 到图 {len(refs)}"
+        text += (
+            f"{where}只取图案花纹，用到这件{spec['kind']}上，画面里不出现原图的样布或物品。"
+            if spec["uploads"] == "花纹"
+            else f"{where}是款式参考，只参考其中衣服的版型、领型和细节，不要里面的人物、品牌标志和文字。"
         )
-    }
-    s["turns"].append({"role": "assistant", "content": f"{reply}（已提交出图：{title}）"})
-    return JSONResponse(dict(text=reply, job=job, title=title, kind=kind))
+    return text + worn, refs
 
 
 async def make(s, spec):
     """出一张图并落盘。名额在进来之前已占，没出成就退回去。"""
     try:
-        refs = []
-        if spec["edit"] and s["last"]:
-            last = s["last"]["file"]
-            kind = "jpeg" if last.endswith(".jpg") else "png"
-            refs.append(
-                f"data:image/{kind};base64,"
-                + base64.b64encode((DIR / last).read_bytes()).decode()
-            )
-        if spec["uploads"]:
-            refs += s["uploads"]
-        prompt = (
-            spec["prompt"]
-            + ("。在参考图这件单品上修改，其余保持不变" if refs and spec["edit"] and s["last"] else "")
-            # 上传的图案只取花纹，不然样布会被画进成品图里。
-            + ("。参考图只取图案花纹，画面里只有这一件单品，不出现样布或其他物品" if spec["uploads"] and s["uploads"] else "")
-            + f"。{FRAME[spec['kind']]}，居中，浅灰白纯色背景，没有模特和人体，没有文字和水印，"
-            "电商产品图，柔和自然光，羊绒的细腻绒面质感。"
-        )
-        image = await paint(prompt, refs, SIZE[spec["kind"]])
+        prompt, refs = brief(s, spec)
+        image = await paint(prompt, refs, SIZE)
         if image[:3] != b"\xff\xd8\xff" and image[:8] != b"\x89PNG\r\n\x1a\n":
             raise ValueError("返回的不是图片")
         ident = secrets.token_hex(8)
         name = ident + (".jpg" if image[:3] == b"\xff\xd8\xff" else ".png")
         DIR.mkdir(parents=True, exist_ok=True)
         (DIR / name).write_bytes(image)
+        if spec.get("flat"):
+            # 单品图记在那一版名下，介绍图和工厂看图页都从这里取。
+            look = spec["flat"]
+            look["flat"] = name
+        else:
+            look = {k: spec[k] for k in ("n", "label", "line", "kind", "match", "points", "colors")}
+            look.update(id=ident, file=name, flat="")
+            s["looks"][spec["n"]] = look
+        (DIR / (look["id"] + ".json")).write_text(json.dumps(look, ensure_ascii=False))
     except BaseException as exc:
         print("DIY 出图未成功", type(exc).__name__, exc, file=sys.stderr)
         used(-1)
         spec["task"] = None
         raise
-    s["last"] = dict(id=ident, file=name, label=spec["label"], kind=spec["kind"])
     s["made"] = s.get("made", 0) + 1
-    spec["done"] = dict(id=ident, src="/diy/" + name, label=spec["label"], kind=spec["kind"])
+    spec["done"] = public(look)
     return spec["done"]
+
+
+def public(look):
+    """给页面用的一版设计：两张图加排版要的文字。"""
+    return dict(
+        {k: look[k] for k in ("id", "n", "label", "line", "kind", "match", "points", "colors")},
+        src="/diy/" + look["file"],
+        flat="/diy/" + look["flat"] if look["flat"] else "",
+    )
+
+
+async def card(req):
+    """给某一版配单品图，返回一个出图请求号；同一版只出一张，重复点拿到同一个。"""
+    bad = guard(req, 4096)
+    if bad:
+        return bad
+    try:
+        data = await req.json()
+        s = sessions.get(str(data.get("session", "")))
+        look = s["looks"].get(data.get("n")) if s else None
+    except (ValueError, AttributeError, TypeError):
+        look = None
+    if not look:
+        return JSONResponse({"error": "这一版已经失效，请重新描述一次"}, 404)
+    if not look.get("job"):
+        look["job"] = secrets.token_hex(8)
+        s["jobs"][look["job"]] = dict(flat=look, tries=0)
+    return JSONResponse(dict(job=look["job"]))
 
 
 async def render(req):
@@ -340,7 +497,7 @@ async def render(req):
         return JSONResponse(spec["done"])
     if not spec.get("task"):
         if not enabled():
-            return JSONResponse({"error": "DIY 定制还没有接通出图服务"}, 503)
+            return JSONResponse({"error": "出图服务还没有接通，可以先给设计师留言"}, 503)
         if spec["tries"] >= TRIES:
             return JSONResponse({"error": "这张图几次都没出成，请换个说法重新描述一次"}, 429)
         if s.get("made", 0) >= PER_SESSION:
@@ -358,8 +515,13 @@ async def render(req):
 
 async def picture(req):
     name = req.path_params["name"]
-    if not re.fullmatch(r"[a-f0-9]{16}\.(jpg|png)", name) or not (DIR / name).is_file():
+    if not re.fullmatch(r"[a-f0-9]{16}\.(jpg|png|json)", name) or not (DIR / name).is_file():
         return Response(status_code=404)
+    if name.endswith(".json"):
+        try:
+            return JSONResponse(public(json.loads((DIR / name).read_text())))
+        except (OSError, ValueError, KeyError):
+            return Response(status_code=404)
     return FileResponse(
         DIR / name,
         media_type="image/jpeg" if name.endswith(".jpg") else "image/png",
@@ -367,9 +529,18 @@ async def picture(req):
     )
 
 
+async def look(req):
+    """看图页：一款设计的两张图。发给工厂、发给朋友都是这个链接。"""
+    if not (DIR / (req.path_params["ident"] + ".json")).is_file():
+        return Response("这款设计不在了", status_code=404, media_type="text/plain; charset=utf-8")
+    return FileResponse(ROOT / "web/fit/look.html", media_type="text/html")
+
+
 routes = [
     Route("/api/diy/status", status, methods=["POST"]),
     Route("/api/diy/chat", chat, methods=["POST"]),
     Route("/api/diy/render", render, methods=["POST"]),
+    Route("/api/diy/card", card, methods=["POST"]),
+    Route("/look/{ident}", look),
     Route("/diy/{name}", picture),
 ]

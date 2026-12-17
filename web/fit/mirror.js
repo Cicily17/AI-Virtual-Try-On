@@ -1,23 +1,27 @@
 // 试衣镜弹窗：商品页和 DIY 定制共用。openMirror(衣服列表, 先试哪一件) 打开，关掉弹窗即关摄像头、结束会话。
 // 每件衣服是 {label, src, kind, preset}：src 是给 Xmax 的参考图，preset 是 Xmax 示范款（直接用平台上的图）。
+// 可选：short 是换装小图下的短名，show 是给顾客看的图（参考图是裁过的就摆封面），rough 表示只有小图，after 是 {text, run}，试完想买时点的键。
 import * as sdk from '/sdk/index.js'
 const dialog=$('#mirror'),label=$('#state'),status=$('#status'),clock=$('#clock'),local=$('#local'),remote=$('#remote'),badge=$('#mbadge')
-let items=[],current=0,room,config={},busy=false,down=false
+let items=[],current=0,room,config={},busy=false,down=false,film=true,tried=false
+// 有没有和货对得上的录制示例；没有就不摆「看录制示例」。
+export const example=on=>{film=on;controls()}
 const text=(s,n='')=>{label.textContent=s;status.textContent=n}
 // 等 AI 首帧时盖在镜头画面上的转圈，首帧一出就撤。
 const loading=(s='')=>{$('#loading').hidden=!s;$('#loading span').textContent=s}
-const idle=()=>down?text('服务未就绪','请检查本机服务'):config.live?text('可以开始试穿','先开摄像头，AI 画面首次出来约 20 秒。出画后每轮试穿 '+config.seconds+' 秒，到时自动断开，可重新开启。切到后台自动关闭。'):text('实时试穿暂未接通','可预览镜头或查看录制示例。')
-// 围巾是往身上加一件，衣服不换；其余品类替换上衣。
+const idle=()=>down?text('服务未就绪','请稍后再试'):config.live?text('可以开始试穿','开镜后约 20 秒出画面，每轮 '+config.seconds+' 秒。'+(items.length>1?'试穿中点小图就能换。':'')+(items[current]?.rough?'这个颜色只有小图，上身细节会粗一些。':'')):text('实时试穿暂未接通',film?'可预览镜头或查看录制示例。':'可以先预览镜头。')
+// 围巾是往身上加一件，衣服不换；其余品类替换上衣。DIY 的试穿图带整套搭配（look），整套一起换。
 const ask=g=>g.kind==='羊绒围巾'
  ?'给视频中人物围上参考图中的'+g.label+'，还原参考图的颜色、花纹和材质，保持脸部、发型、身上的衣服、动作和背景不变。'
+ :g.look?'将视频中人物的穿着整套替换成参考图中的搭配，主角是'+g.label+'，还原参考图里每件衣服的颜色、领型、材质、剪裁和层次，保持脸部、发型、动作和背景不变。'
  :'仅将视频中人物的上衣替换成参考图中的'+g.label+'，还原参考图颜色、领型、材质和剪裁，保持脸部、发型、动作和背景不变。'
 // 没开镜头时，左边放所选衣服的参考图，或者录制示例。
 function still(film=false){
  $('#film').pause()
  $('#garment').hidden=film;$('#film').hidden=!film
  if(film){$('#film').src='/example';$('#film').play().catch(()=>{});post('play').catch(()=>{})}
- else if(items[current])$('#garment').src=items[current].src
- badge.textContent=film?'录制示例 · C01　左原片 / 右换装':'所选参考图 · '+(items[current]?.label||'')
+ else if(items[current])$('#garment').src=items[current].show||items[current].src
+ badge.textContent=film?'录制示例　左原片 / 右换装':items[current]?.label||''
  $('#replay').textContent=film?'回到所选衣服':'看录制示例'
 }
 function picks(){
@@ -25,8 +29,8 @@ function picks(){
  row.replaceChildren()
  items.forEach((item,i)=>{
   const btn=document.createElement('button'),img=document.createElement('img')
-  img.alt='';img.src=item.src
-  btn.append(img,item.label)
+  img.alt='';img.src=item.show||item.src
+  btn.append(img,item.short||item.label)
   btn.title=item.label
   btn.setAttribute('aria-pressed',i===current)
   btn.classList.toggle('on',i===current)
@@ -38,22 +42,30 @@ function picks(){
 }
 function choose(i){
  if(current===i)return
- current=i;picks()
- if(!room)still()
+ current=i;picks();next()
+ if(!room){still();idle()}
  else if(room.session){room.desired=i;apply(room)}
 }
+// 看到上身效果以后才问要不要：关镜，去加微信或去店铺。
+function next(){
+ const x=items[current]?.after
+ $('#after').hidden=!x||!tried
+ $('#after').textContent=x?.text||''
+}
+$('#after').onclick=()=>{const x=items[current].after;dialog.close();x.run()}
 function controls(){
  const running=!!room
  $('#open').hidden=running
- $('#preview').hidden=running
+ // 开启试穿本来就先出镜头原画，接通时不再单摆「仅预览」。
+ $('#preview').hidden=running||!!config.live
  $('#open').disabled=!config.live||busy
  $('#preview').disabled=busy
  $('#stop').hidden=!running
- $('#replay').hidden=running
+ $('#replay').hidden=running||!film
  $('#compare').hidden=true
  local.hidden=!running
- if(!running){remote.hidden=true;local.className='';clock.textContent='';$('#dot').className='dot';loading()}
- else{$('#film').pause();$('#film').hidden=$('#garment').hidden=true}
+ if(!running){remote.hidden=true;local.className='';clock.textContent='';$('#dot').className='dot'+(config.live?' green':'');loading()}
+ else{$('#dot').className='dot';$('#film').pause();$('#film').hidden=$('#garment').hidden=true}
 }
 async function stop(reason='已关闭摄像头',hint=''){
  const r=room
@@ -68,7 +80,9 @@ async function stop(reason='已关闭摄像头',hint=''){
  try{await r.rt?.close()}catch{}
  const result=await end
  busy=false;controls()
- text(reason,(!result.ended?'临时凭证将在有效期结束后失效。':result.spent!=null?'本次平台记录 '+result.spent+' 积分。':'已停止传输。')+hint)
+ // 平台记的积分是我们的成本，不给顾客看，留在元素上方便排查。
+ status.dataset.spent=result.spent??''
+ text(reason,(result.ended?'已停止传输。':'连接会自动断开。')+hint)
 }
 function bindVideo(track,node){
  const v=new sdk.XmaxRealtimeVideoView({isInteractionEnabled:false})
@@ -103,7 +117,7 @@ function nativeTrack(r,track){
 }
 function ready(r,i){
  if(room!==r)return
- r.shown=i;r.waiting=false;clearTimeout(r.watchdog);loading()
+ r.shown=i;r.waiting=false;tried=true;next();clearTimeout(r.watchdog);loading()
  // 一分钟从 AI 画面出来算起，到点自动断开，要再试得重新开启。
  if(!r.timer){const deadline=Date.now()+r.seconds*1000;r.timer=setInterval(()=>{const s=Math.ceil((deadline-Date.now())/1000);clock.textContent=Math.max(0,s)+' 秒';if(s<=0&&room===r)stop('一分钟到了，本轮试穿已结束','如需继续，请重新点「开启摄像头试穿」。')},250)}
  local.className='mini';remote.hidden=false;$('#compare').hidden=false
@@ -146,7 +160,7 @@ async function apply(r){
  text('已选 · '+items[i].label,'新款已提交，画面更新需要几秒。按住左下角可看原画。')
  }
  }
- }catch(error){if(room===r)await stop('换装中断 · '+(error.code||'请检查网络或账户积分'))}
+ }catch(error){if(room===r)await stop('换装中断 · '+(error.code||'请检查网络后再试'))}
  finally{r.pending=false;if(room===r&&!r.waiting&&r.desired!==r.shown)queueMicrotask(()=>apply(r))}
 }
 async function start(ai){
@@ -165,7 +179,7 @@ async function start(ai){
  text('本机预览',config.live?'画面只留在本机。关闭预览后可开启实时试穿。':'画面只留在本机。实时试穿暂未接通，关闭预览后可以看录制示例。');return
  }
  if(room!==r)return
- text('正在连接试衣镜','摄像头已开启，正在领取本轮凭证。')
+ text('正在连接试衣镜','摄像头已开启。')
  const ticket=await post('open',{consent:true,code:config.code?prompt('请输入现场试衣码')||'':undefined}).catch(e=>{throw Object.assign(e,{say:e.message})})
  if(room!==r){await post('end',{session:ticket.session});return}
  r.session=ticket.session;r.desired=current;r.seconds=ticket.seconds
@@ -199,7 +213,7 @@ async function start(ai){
  if(room!==r)return
  r.watchdog=setTimeout(()=>{if(room===r)stop('未收到实时画面，请检查连接')},34000)
  await apply(r)
- }catch(e){if(room===r)await stop(e.say||(e.name==='NotAllowedError'?'摄像头未获授权':e.name==='NotFoundError'?'未找到摄像头':e.name==='NotReadableError'?'摄像头被占用，请关闭其他视频应用':e.code?'摄像头或连接不可用 · '+e.code:'无法开启试穿，请检查浏览器权限、网络及剩余积分'))}
+ }catch(e){if(room===r)await stop(e.say||(e.name==='NotAllowedError'?'摄像头未获授权':e.name==='NotFoundError'?'未找到摄像头':e.name==='NotReadableError'?'摄像头被占用，请关闭其他视频应用':e.code?'摄像头或连接不可用 · '+e.code:'无法开启试穿，请检查浏览器权限和网络'))}
 }
 $('#open').onclick=()=>start(true)
 $('#preview').onclick=()=>start(false)
@@ -228,7 +242,9 @@ export const service=post('start').then(x=>{config=x;controls();if(!room)idle();
 service.catch(()=>{down=true;idle()})
 export function openMirror(list,index=0){
  if(!list?.length||room)return
- items=list;current=Math.min(Math.max(0,index),list.length-1)
- picks();controls();still();idle()
+ tried=false;items=list;current=Math.min(Math.max(0,index),list.length-1)
+ picks();next();controls();still();idle()
  if(!dialog.open)dialog.showModal()
+ // 选中的颜色排在后面时滚进来。
+ $('#picks .on')?.scrollIntoView({block:'nearest',inline:'center'})
 }

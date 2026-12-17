@@ -1,9 +1,9 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="data:,"><title>绒序 · 羊绒试衣间</title>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="/fit/brand/mark.png"><title>帕阑蒂 PALANDI · AI 试衣间</title>
 <style>
 /* 新拟态 · 统一左上光源，区分面板、实体键和凹槽 */
 :root{
  --bg:#e8e7e3;--panel:var(--bg);--well:#e3e2de;--text:#303332;--sub:#636661;
- --line:#cfceca;--accent:#92552f;--radius:26px;
+ --line:#cfceca;--accent:#92552f;--brand:#45968d;--radius:26px;
  --shadow:-8px -8px 18px #ffffffd9,10px 11px 23px #605e552e,inset 1px 1px 1px #ffffff90;
  --key:-4px -4px 8px #ffffffed,4px 5px 9px #68645747,inset 1px 1px 1px #ffffffa6,inset -1px -1px 2px #827e7018;
  --in:inset 3px 4px 7px #58554a38,inset -4px -4px 8px #ffffffda,0 1px 1px #ffffffcb;
@@ -20,7 +20,7 @@ small{font-size:12px;display:block}
 output{display:block;color:var(--accent);overflow-wrap:anywhere}
 output:empty{display:none}
 button,input,textarea,select{min-width:0;max-width:100%;font:inherit;color:inherit;border:0;padding:8px 13px;accent-color:var(--accent)}
-button{-webkit-user-select:none;user-select:none}
+button{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 button,select{cursor:pointer;font-weight:500;background:var(--face);box-shadow:var(--key);border-radius:15px;transition:box-shadow .16s,color .16s,transform .16s}
 select{padding-inline:16px}
 button:hover:enabled{color:var(--accent);transform:translateY(-1px)}
@@ -44,53 +44,86 @@ nav button.on{background:linear-gradient(155deg,#f9f8f4,#e6e5e0);color:var(--acc
 .dot.green{background:#21b777}
 
 header{display:flex;align-items:center;gap:24px;flex-wrap:wrap;padding:18px clamp(18px,2.4vw,48px);position:sticky;top:0;z-index:8;background:var(--bg)}
-.logo{display:flex;align-items:center;gap:13px;font-size:20px;letter-spacing:2px}
-.logo svg{color:#a5663b;background:var(--face);padding:7px;width:39px;height:39px;box-shadow:var(--key);border-radius:13px}
+/* 品牌标：帕阑蒂 + PALANDI，点一下回到欢迎页（品牌故事） */
+.logo{display:flex;align-items:center;gap:13px;padding:0;background:none;box-shadow:none;border-radius:0;text-align:left;font-weight:600}
+.logo:active:enabled{box-shadow:none}
+.logo i{display:grid;place-items:center;width:39px;height:39px;border-radius:13px;background:var(--face);box-shadow:var(--key)}
+.logo img{width:74%;height:74%;object-fit:contain}
+.logo span{font:500 19px/1.1 "PingFang SC",-apple-system,sans-serif;letter-spacing:5px}
+.logo small{font:400 9.5px/1.4 "Avenir Next","Helvetica Neue",sans-serif;letter-spacing:.42em;margin-top:3px;color:var(--brand)}
 #tabs button{padding:9px 24px;font-size:14px}
 #brand{margin-left:auto}
-.view{padding:14px 2.5vw 24px}
+/* 直接打开带 #diy 的链接时浏览器会滚到这一块，留出顶部栏的位置 */
+.view{padding:14px 2.5vw 24px;scroll-margin-top:200px}
 
 /* AI 试穿：左边看商品，右边选商品 */
 #shop{display:grid;gap:2.6vw;grid-template-columns:minmax(0,1fr) clamp(395px,33vw,530px);align-items:start}
 #shop>section{min-width:0}
 .stage{position:sticky;top:96px;display:flex;flex-direction:column;gap:16px;padding:18px;box-shadow:var(--shadow);border-radius:35px}
 .frame,.camera{position:relative;overflow:hidden;isolation:isolate;border-radius:24px;background:#e0dfda;box-shadow:var(--in)}
-.frame{height:calc(100dvh - 284px);min-height:360px}
-.frame:has(#hero[src]:not(.flat)):before{content:"";position:absolute;inset:-60px;background:center/cover url(/model);filter:blur(80px);opacity:.34}
+.frame{--side:0px;height:calc(100dvh - 284px);min-height:360px}
 :is(.frame,.camera):after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 4px 5px 10px #4442382b,inset -4px -4px 8px #ffffffbf;border-radius:inherit;z-index:3}
-#hero{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform:scale(var(--zoom,1));transform-origin:var(--focus,50% 50%);touch-action:pan-y}
+#hero{position:absolute;inset:0 var(--side) 0 0;margin:auto;height:100%;max-width:calc(100% - var(--side));object-fit:contain;transform:scale(var(--zoom,1));transform-origin:var(--focus,50% 50%);touch-action:pan-y pinch-zoom;transition:opacity .2s}
+#hero:not(.flat){mask:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
 #hero.flat,#garment{mix-blend-mode:multiply}
 #badge{position:absolute;left:18px;bottom:18px;z-index:4;padding:6px 12px;border-radius:20px;font-size:12px;color:#454744;background:#efeee9d6;box-shadow:0 2px 8px #463d3414;backdrop-filter:blur(16px)}
 #badge:empty{display:none}
 .tools{position:absolute;z-index:4;display:flex;align-items:center}
 .tools button{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;padding:0}
 .tools svg{width:20px;height:20px;margin:0}
-.step{inset:50% 22px auto;transform:translateY(-50%);justify-content:space-between;pointer-events:none}
+.step{inset:50% calc(22px + var(--side)) auto 22px;transform:translateY(-50%);justify-content:space-between;pointer-events:none}
 .step button{pointer-events:auto}
 .magnify{bottom:18px;right:18px;gap:5px;padding:5px;border-radius:30px;background:var(--bg);box-shadow:0 4px 12px #40382830}
 .magnify button{width:34px;height:34px;box-shadow:none;background:none}
 .magnify #scale{width:52px;font-size:12px;box-shadow:var(--in);border-radius:22px;background:var(--well)}
+/* 商品信息：叠在大图上的半透明卡片。展开时大图往左让；收起只剩一条，露最要紧的两项 */
+#facts{position:absolute;z-index:5;top:16px;right:16px;max-width:calc(100% - 130px);max-height:calc(100% - 32px);display:flex;flex-direction:column;overflow:hidden;border-radius:20px;background:#f8f7f39e;backdrop-filter:blur(20px) saturate(1.3);box-shadow:0 10px 28px #3a332b24,inset 0 0 0 1px #ffffffa6}
+#factsKey{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:40px;padding:9px 12px 9px 16px;font-size:13px;background:none;box-shadow:none;transform:none;text-align:left}
+#factsKey span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#factsKey svg{flex:none;width:16px;height:16px;margin:0;transition:transform .2s}
+#factsBody{display:none;overflow:auto;padding:2px 16px 16px;scrollbar-width:thin}
+.open #facts{width:236px}
+.open #factsKey{font-weight:650}
+.open #factsKey svg{transform:rotate(180deg)}
+.open #factsBody{display:block}
+@media(min-width:1161px){.frame.open{--side:252px}}
 .buybar{display:flex;align-items:center;gap:16px;padding:0 6px}
 .buybar>div:first-child{flex:1;min-width:0}
 .buybar b{font-size:16px}
 #shopMsg{font-size:13px;margin-top:3px}
 .acts{display:flex;gap:12px;flex:none}
-#try{min-width:200px}
-#buy{min-width:120px;color:var(--accent);font-weight:650;border-radius:16px;padding:12px 18px}
+#try{min-width:176px}
+#buy{min-width:88px;font-weight:650;border-radius:16px;padding:12px 18px}
+#offer,#payOffer,#after{color:var(--accent);font-weight:650;border-radius:16px;padding:12px 18px;background:linear-gradient(138deg,#f7e9dc,#efdac7)}
+#payOffer{justify-self:start;padding:9px 16px;font-size:13px}
 #tryNote{display:flex;align-items:center;padding:0 6px;font-size:12px;margin-top:-4px}
 #tryNote .dot{margin-left:2px;flex:none}
 #tryHint:not(:empty):before{content:"　·　"}
-#closet{display:grid;gap:12px}
-#rack{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding:12px;margin:0 -12px;max-height:44vh;overflow:auto;scrollbar-width:thin}
-#rack button{position:relative;border-radius:18px;padding:9px 6px;font-size:12px}
-#rack img{display:block;width:100%;height:clamp(72px,10.6vh,150px);object-fit:contain;margin-bottom:4px;mix-blend-mode:multiply;border-radius:12px}
+/* 选品卡最高和左边预览齐平，商品多了在卡里滚，分类一直在眼前 */
+#closet{position:sticky;top:96px;display:flex;flex-direction:column;gap:12px;max-height:max(440px,calc(100dvh - 152px));margin-bottom:0}
+#closet>*{flex:none}
+/* 第一层分类是凹槽分段，第二层品类是更轻的小标签 */
+#shelves{overflow-x:auto;scrollbar-width:none}
+#shelves button{padding:8px 12px}
+#kinds{display:flex;flex-wrap:wrap;gap:8px}
+#kinds button{padding:5px 13px;font-size:12px;font-weight:400;color:var(--sub);background:none;box-shadow:inset 0 0 0 1px var(--line);border-radius:16px}
+#kinds .on{color:var(--accent);font-weight:650;background:#f3e6da;box-shadow:inset 0 0 0 1px #d9b799}
+#kinds i{margin-left:5px;font-style:normal;font-size:11px;opacity:.7}
+#rack{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:16px;padding:12px;margin:0 -12px -8px;flex:0 1 auto;min-height:0;overflow:auto;scrollbar-width:thin;align-content:start}
+#rack button{position:relative;display:flex;flex-direction:column;gap:5px;border-radius:20px;padding:7px 7px 11px;font-size:13px;text-align:left}
+#rack .pic{position:relative;display:block;aspect-ratio:1;border-radius:14px;overflow:hidden;background:#e9e8e4}
+#rack img{display:block;width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}
+#rack .photo img{object-fit:cover;mix-blend-mode:normal}
 #rack img[src="/goods"]{mask:radial-gradient(ellipse,#000 57%,transparent 77%)}
-#rack .on{background:var(--well);box-shadow:var(--in);color:var(--accent);font-weight:650}
-#rack .on:after{content:"✓";position:absolute;top:8px;right:8px;width:17px;font-size:11px;border-radius:50%;color:white;background:linear-gradient(145deg,#ce9366,#965931);box-shadow:0 2px 4px #5a3f234a}
-#caption{font-size:13px}
-#kinds{overflow-x:auto;scrollbar-width:none}
-#kinds button{padding:8px 12px}
-#specs{display:grid;grid-template-columns:auto 1fr;gap:5px 16px;margin:0;font-size:13px;line-height:1.5}
+#rack b{padding:0 5px;font-weight:500;line-height:1.4;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#rack small{padding:0 5px}
+#rack em{align-self:flex-start;margin:1px 4px 0;padding:2px 8px;border-radius:9px;font-style:normal;font-size:11px;color:var(--accent);background:#f3e1d0}
+#rack i{position:absolute;right:8px;top:8px;padding:2px 8px;border-radius:9px;font-style:normal;font-size:11px;color:#fffaf3;background:#292c2bcc}
+#rack .on{box-shadow:var(--in),0 0 0 2px var(--accent)}
+#rack .on b{color:var(--accent);font-weight:650}
+#caption{font-size:12.5px;line-height:1.55}
+#specs:empty+#caption{margin-top:0}
+#specs{display:grid;grid-template-columns:auto 1fr;gap:7px 14px;margin:0;font-size:13px;line-height:1.5}
 #specs dt{color:var(--sub)}
 #specs dd{margin:0}
 #variants{display:flex;align-items:center;gap:12px;min-width:0;margin:-4px 0}
@@ -100,15 +133,57 @@ header{display:flex;align-items:center;gap:24px;flex-wrap:wrap;padding:18px clam
 #swatches img{display:block;width:100%;height:100%;object-fit:cover;border-radius:9px;mix-blend-mode:multiply}
 #swatches .on{box-shadow:var(--in);outline:2px solid var(--accent);outline-offset:-2px}
 .stage:has(#variants:not([hidden])) .frame{height:calc(100dvh - 344px)}
-#hero.tile{inset:20%;width:60%;height:60%}
-.fine{margin:0 10px 14px}
+#hero.tile{height:60%}
 
-/* 批发询价、DIY 定制：单栏 */
+/* 批发询价：单栏 */
 .single{max-width:780px;margin:0 auto;display:grid;gap:14px}
 #request{display:grid;gap:12px}
 #matrix{display:grid;align-items:center;gap:6px;text-align:center}
 #matrix input{width:100%;text-align:center;padding-inline:4px}
-#diy .card{max-width:880px;height:calc(100dvh - 132px);min-height:520px;grid-template-rows:auto 1fr auto auto}
+/* DIY 定制：左边画架看图，右边和设计师聊 */
+#diy{display:grid;gap:2.6vw;grid-template-columns:minmax(0,1fr) clamp(380px,32vw,500px);align-items:start}
+#talk{display:grid;gap:12px;grid-template-rows:auto 1fr;height:calc(100dvh - 124px);min-height:540px;margin:0}
+/* 左右两块一样高：画架占满左边剩下的高度 */
+#diy .stage{position:static;display:grid;grid-template-rows:minmax(0,1fr);grid-auto-rows:auto;grid-template-columns:minmax(0,1fr);height:calc(100dvh - 124px);min-height:540px}
+#easel{height:auto;min-height:0;background:#efede9}
+#diy .stage>#easel,#sides,#share{grid-area:1/1}
+#look{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;animation:reveal .5s ease-out}
+/* 试穿图的底和画架同色，左右边缘化开，看不到图的边 */
+#look:not(.ad){width:auto;margin:auto;mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+#look.ad{inset:16px;width:calc(100% - 32px);height:calc(100% - 32px);filter:drop-shadow(0 8px 22px #3a332b3d)}
+@keyframes reveal{from{opacity:0;transform:scale(1.025)}}
+#board{position:absolute;inset:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px}
+#board:empty{display:none}
+.tile{container-type:size;position:relative;display:block;height:100%;padding:0;border-radius:0;background:none;box-shadow:none;overflow:hidden;text-align:left}
+button.tile:is(:hover,:active):enabled{transform:none;box-shadow:none}
+.tile:disabled{opacity:1}
+/* 画架又高又窄时按格子宽度收住图的高度，免得袖子被切掉；多出来的高度留给下面的字 */
+.tile img{--h:max(133.4cqw,min(100cqh,265cqw));position:absolute;height:var(--h);width:calc(var(--h)*.75);max-width:none;left:calc(50cqw - var(--h)*.375);top:min(0px,calc((100cqh - var(--h))/2));mask:linear-gradient(#000 90%,transparent);transition:transform .5s ease-out;animation:reveal .5s ease-out}
+button.tile:hover img{transform:scale(1.035)}
+.tile span{position:absolute;inset:auto 0 0;padding:38px 14px 16px;font-size:14px;font-weight:600;line-height:1.4;color:#303332;background:linear-gradient(#f1efeb00,#f1efebf2 46%)}
+.tile small{font-weight:400}
+.tile.wait{background:linear-gradient(100deg,#e6e4df 35%,#f3f1ed 50%,#e6e4df 65%) 0 0/260% 100%;animation:sheen 1.7s linear infinite}
+@keyframes sheen{from{background-position:130% 0}to{background-position:-30% 0}}
+/* 看哪张图、保存、分享：宽屏浮在画架两个角上，手机上排在图下面，不压图 */
+#bar{display:contents}
+#sides{z-index:4;place-self:start;margin:16px}
+#sides button{padding:6px 15px}
+#share{z-index:4;place-self:end;margin:16px;display:flex;gap:8px}
+#share button{padding:6px 16px;font-size:13px}
+#drawing{position:absolute;z-index:4;right:16px;top:16px;display:flex;align-items:center;gap:10px;padding:9px 16px;border-radius:24px;font-size:13px;background:#f3f1edec;box-shadow:0 3px 12px #463d3426}
+#drawing i{width:15px;height:15px;border-radius:50%;border:2px solid #92552f3d;border-top-color:var(--accent);animation:spin .9s linear infinite}
+#reel{display:flex;gap:12px;overflow-x:auto;padding:4px 6px 8px;scrollbar-width:thin}
+#reel:empty{display:none}
+#reel button{position:relative;flex:0 0 58px;height:74px;padding:3px;border-radius:13px;font-size:12px;overflow:hidden}
+#reel img{display:block;width:100%;height:100%;object-fit:cover;border-radius:10px}
+#reel b{position:absolute;left:6px;bottom:5px;min-width:18px;padding:0 5px;border-radius:9px;font-size:11px;line-height:17px;text-align:center;background:#f3f1edeb}
+#reel .on{outline:2px solid var(--accent);outline-offset:-2px}
+#reel .all{flex-basis:auto;padding-inline:14px}
+#lookName{font-family:"Songti SC","Noto Serif SC",STSong,serif;font-size:22px;line-height:1.35}
+#lookLine{font-size:13px}
+#diyMsg{font-size:13px;margin-top:3px}
+#wear{min-width:170px}
+#want{min-width:120px;color:var(--accent);font-weight:650;border-radius:16px;padding:12px 18px}
 .reach{display:flex;align-items:center;gap:16px}
 .reach label{flex:1;display:grid;gap:4px;font-size:13px;min-width:0}
 .contact{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--sub);flex:none}
@@ -116,8 +191,8 @@ header{display:flex;align-items:center;gap:24px;flex-wrap:wrap;padding:18px clam
 .contact .slot{display:grid;place-items:center;text-align:center;font-size:10px;line-height:1.3;background:none;border:1.5px dashed var(--line);padding:4px}
 #chatHost{min-height:0;border-radius:20px;background:var(--well);box-shadow:var(--in);overflow:hidden}
 #chatHost deep-chat{display:block;width:100%;height:100%}
-#leave{display:grid;gap:12px;align-content:start}
-#leaveSwitch{flex:none;font-size:12px;padding:7px 12px}
+#chatHost>p{padding:18px 20px}
+#leave{flex:none;font-size:12px;padding:7px 12px}
 
 /* 试衣镜弹窗：商品页和 DIY 定制都从这里开镜 */
 #mirror{border:0;padding:0;border-radius:32px;background:var(--bg);color:inherit;box-shadow:0 30px 90px #2b282066;width:min(980px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto}
@@ -131,14 +206,37 @@ header{display:flex;align-items:center;gap:24px;flex-wrap:wrap;padding:18px clam
 #mbadge,#compare{position:absolute;left:16px;top:16px;z-index:4;padding:6px 12px;border-radius:20px;font-size:12px;color:white;background:#182333bc;box-shadow:none;backdrop-filter:blur(16px)}
 #compare{top:auto;bottom:16px;user-select:none;touch-action:none}
 .panel{display:grid;gap:12px;align-content:start;min-width:0}
-#shut,#payShut{width:38px;height:38px;border-radius:50%;padding:0;font-size:20px;line-height:1;flex:none}
-#pay{border:0;padding:0;border-radius:32px;background:var(--bg);color:inherit;box-shadow:0 30px 90px #2b282066;width:min(600px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto}
-#pay::backdrop{background:#2b2a2670;backdrop-filter:blur(6px)}
+#shut,#payShut,#askShut,#dealShut{width:38px;height:38px;border-radius:50%;padding:0;font-size:20px;line-height:1;flex:none}
+.pop{border:0;padding:0;border-radius:32px;background:var(--bg);color:inherit;box-shadow:0 30px 90px #2b282066;width:min(600px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto}
+.pop::backdrop{background:#2b2a2670;backdrop-filter:blur(6px)}
 .paybox{display:grid;gap:14px;padding:24px}
+#ask{width:min(520px,calc(100vw - 24px))}
+#askBody{display:grid;gap:14px}
+#askBody[hidden]+output{font-size:15px}
+.note{display:flex;gap:14px;align-items:stretch}
+.note img{width:96px;height:128px;object-fit:cover;border-radius:14px;flex:none;background:#efede9;box-shadow:var(--key)}
+#wish{min-height:128px;padding:12px 14px}
+.brief{display:flex;gap:14px;align-items:center}
+.brief img{width:68px;height:68px;object-fit:cover;border-radius:14px;flex:none;background:#e9e8e4}
+#dealCode{display:flex;align-items:center;gap:20px;padding:16px;border-radius:22px;background:var(--well);box-shadow:var(--in)}
+#dealCode>div{display:grid;gap:6px;justify-items:start}
+#dealQr{width:148px;height:148px;object-fit:contain;background:white;border-radius:12px;flex:none}
+#dealCopy{margin-top:4px;font-size:13px}
+#dealForm{display:grid;gap:8px}
+#dealForm input{flex:1}
 #codes{display:flex;flex-wrap:wrap;justify-content:center;gap:18px;margin:6px 0}
 .code{margin:0;display:grid;justify-items:center;gap:8px;padding:16px 16px 14px;border-radius:22px;background:var(--panel);box-shadow:var(--shadow);text-align:center}
 .code img{width:190px;height:190px;background:white;border-radius:12px;image-rendering:pixelated;object-fit:contain}
 .code a{font-size:13px;color:var(--accent)}
+/* 手机扫不了自己屏幕上的码：直接去店铺的键放大摆在最前，码缩小，留给旁边的人扫 */
+@media(hover:none) and (pointer:coarse){
+ #codes{flex-direction:column;align-items:stretch}
+ .code a{order:-1;justify-self:stretch;padding:13px;border-radius:16px;font-size:15px;font-weight:600;text-align:center;text-decoration:none;color:#fffaf3;background:linear-gradient(155deg,#494c49,#292c2b)}
+ .code{grid-template-columns:auto 1fr;align-items:center;text-align:left;justify-items:start}
+ .code a{grid-column:1/-1}
+ .code img{width:84px!important;height:84px!important}
+ .magnify{display:none}
+}
 #picks{display:flex;gap:12px;overflow-x:auto;padding:8px 6px 12px;margin:0 -6px;scrollbar-width:thin}
 #picks button{flex:0 0 84px;border-radius:16px;padding:7px 4px;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #picks img{display:block;width:100%;height:68px;object-fit:contain;mix-blend-mode:multiply;border-radius:10px;margin-bottom:3px}
@@ -151,62 +249,139 @@ header{display:flex;align-items:center;gap:24px;flex-wrap:wrap;padding:18px clam
 #loading[hidden]{display:none}
 #loading i{width:44px;height:44px;border-radius:50%;border:3px solid #ffffff40;border-top-color:white;animation:spin .9s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){#loading i{animation-duration:2.4s}}
+@media(prefers-reduced-motion:reduce){:is(#loading,#drawing) i{animation-duration:2.4s}#look,.tile img,.tile.wait{animation:none}}
+
+/* 欢迎页：盖住整页，左边创始人照片（拱形框，没放照片时是品牌青底上的白色标），右边品牌故事，「走近帕阑蒂」进 AI 试穿。
+   按钮上方两枚小标签既是提示也是直达：AI 试穿、AI 定制 */
+#hello{--accent:var(--brand);position:fixed;inset:0;z-index:20;overflow:auto;overscroll-behavior:contain;background:radial-gradient(110% 80% at 88% 0%,#f4f0e9,var(--bg) 62%)}
+body:has(#hello:not([hidden])){overflow:hidden}
+.hello{min-height:100%;max-width:1180px;margin:0 auto;display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(28px,5.5vw,96px);align-items:center;padding:clamp(28px,6vh,72px) clamp(22px,5vw,64px)}
+.founder{position:relative;margin:0;justify-self:end;width:min(100%,calc((100dvh - 120px)*.8));aspect-ratio:4/5;display:grid;place-items:center;overflow:hidden;border-radius:50% 50% 28px 28px/40% 40% 28px 28px;background:linear-gradient(165deg,#a9d3cc,#5aa79e 58%,#3b847c);box-shadow:var(--shadow)}
+.founder:before{content:"";width:34%;aspect-ratio:139/150;background:#fffaf3;opacity:.5;mask:url(/fit/brand/mark.png) center/contain no-repeat}
+.founder img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.founder figcaption{position:absolute;inset:auto 0 0;padding:48px 20px 18px;text-align:center;font-size:13px;letter-spacing:.24em;color:#fffaf3;background:linear-gradient(#2b201800,#2b201870)}
+.founder:not(:has(img)) figcaption{display:none}
+.story{display:grid;gap:16px;max-width:540px}
+.word{display:flex;align-items:center;gap:clamp(14px,1.6vw,22px);color:var(--brand)}
+.word img{height:clamp(54px,6vw,74px)}
+.word span{display:grid;gap:8px;font:400 clamp(24px,2.6vw,32px)/1 "PingFang SC",-apple-system,sans-serif;letter-spacing:.5em}
+.word small{font:300 clamp(12px,1.2vw,15px)/1 "Avenir Next","Helvetica Neue",sans-serif;letter-spacing:.62em;color:inherit}
+.since{letter-spacing:.24em;font-size:11px}
+#hello h1{margin:10px 0 2px;font:600 clamp(24px,2.5vw,31px)/1.3 "Songti SC","Noto Serif SC",STSong,serif;letter-spacing:.1em}
+#hello h1 small{margin-top:8px;font-size:13px;font-weight:400;letter-spacing:.42em}
+.story p:not(.word){font-size:14.5px;line-height:1.95;color:#464946;text-align:justify}
+.enter{display:grid;justify-items:start;gap:14px;margin-top:14px}
+.ways{display:flex;flex-wrap:wrap;gap:10px}
+.ways button{padding:6px 14px;border-radius:20px;font-size:12px;font-weight:400;color:var(--sub);background:var(--well);box-shadow:var(--in)}
+.ways b{color:var(--accent);font-weight:650;margin-right:4px}
+#enter{padding:15px 46px;border-radius:20px;font-size:16px;letter-spacing:.32em}
+#enter:after{content:"→";content:"→"/"";margin-left:10px;letter-spacing:0}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+#hello:not([hidden]) .founder{animation:rise .8s ease-out both}
+#hello:not([hidden]) .story{animation:rise .8s .12s ease-out both}
+@media(prefers-reduced-motion:reduce){#hello .founder,#hello .story{animation:none}}
 
 @media(max-width:1160px){
  header{gap:12px;padding:15px 18px}
- #shop{grid-template-columns:minmax(0,1fr) 360px}
+ #shop{grid-template-columns:minmax(0,1fr) 340px}
+ .stage .buybar{flex-wrap:wrap;gap:10px}
+ #shop .acts{flex-basis:100%}
+ #shop .acts button{flex:1 1 auto}
 }
 @media(max-width:980px){
  :root{--shadow:-5px -5px 12px #ffffffdc,6px 7px 13px #605e5533}
  header{padding:12px 14px;gap:10px}
- .logo{font-size:16px;letter-spacing:1px;gap:8px}
- .logo svg{width:30px;height:30px;padding:5px}
+ .logo{gap:8px}
+ .logo i{width:30px;height:30px;border-radius:10px}
+ .logo span{font-size:16px;letter-spacing:2px}
+ .logo small{font-size:8px;margin-top:2px}
  #brand:empty{display:none}
  #tabs{order:3;flex-basis:100%}
  #tabs button{padding:8px 4px}
  .view{padding:10px 16px 20px}
  #shop{display:block}
- .stage{position:static;padding:10px 10px 12px;gap:10px;margin-bottom:20px;border-radius:26px}
- .frame{height:40svh;min-height:250px;border-radius:19px}
- #badge{bottom:10px;left:10px;font-size:10px;padding:4px 8px}
+ .stage{position:static;scroll-margin-top:118px;padding:10px 10px 12px;gap:10px;margin-bottom:20px;border-radius:26px}
+ .frame{height:44svh;min-height:250px;border-radius:19px}
+ #badge{top:10px;right:10px;bottom:auto;left:auto;font-size:11px;padding:4px 9px}
  .buybar{flex-wrap:wrap;gap:10px}
  .acts{flex-basis:100%}
  .acts button{flex:1;min-width:0}
+ #shop .acts{flex-wrap:wrap}
+ #shop .acts:has(#offer:not([hidden])) #try{flex-basis:100%}
+ #facts{top:auto;bottom:8px;left:8px;right:auto;max-width:calc(100% - 16px);max-height:calc(100% - 16px);border-radius:17px}
+ .open #facts{width:calc(100% - 16px);background:#f8f7f3cc}
+ #factsKey{min-height:36px;padding:7px 10px 7px 14px;font-size:12px}
+ #specs{gap:5px 12px}
  #tryNote{margin-top:0}
  .reach{gap:10px}
  .contact img,.contact .slot{width:56px;height:56px}
  .code img{width:160px;height:160px}
  .step{inset-inline:10px}
  .step button{width:40px;height:40px}
- .magnify{right:8px;bottom:8px;padding:1px;gap:0}
- .magnify #scale{width:42px;height:26px;font-size:10px}
- .magnify button{width:31px;height:31px}
+ .magnify{display:none}
  .tools svg{width:16px;height:16px}
  .card{padding:14px 16px;margin-bottom:18px}
  h2{font-size:17px}
- #rack{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:9px;margin:-4px -9px;max-height:none}
- #rack button{padding:5px 1px;font-size:10px;border-radius:12px}
- #rack img{height:64px}
- #rack .on:after{top:2px;right:2px;width:14px;font-size:9px}
- #caption{font-size:11px}
- #kinds button{padding:7px 10px;font-size:12px}
- #specs{font-size:12px;gap:4px 12px}
+ #closet{position:static;max-height:none}
+ #rack{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;padding:9px;margin:0 -9px -4px}
+ #shelves button{padding:7px 10px;font-size:13px}
  #variants{gap:8px}
  #variantName{min-width:4.5em;font-size:11px}
  #swatches button{width:40px;height:40px}
- .stage:has(#variants:not([hidden])) .frame{height:40svh}
- #diy .card{height:calc(100dvh - 150px)}
+ .stage:has(#variants:not([hidden])) .frame{height:44svh}
+ #diy{display:block}
+ #diy .stage{display:flex;height:auto;min-height:0}
+ #easel{height:54svh;flex:none}
+ #bar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+ #bar>*{margin:0}
+ #look.ad{inset:8px;width:calc(100% - 16px);height:calc(100% - 16px)}
+ #board{grid-auto-flow:row;grid-template-columns:1fr 1fr}
+ .tile span{padding:26px 10px 10px;font-size:12px}
+ .tile small{display:none}
+ #reel{gap:9px}
+ #reel button{flex-basis:50px;height:64px}
+ #reel .all{flex-basis:auto}
+ #lookName{font-size:19px}
+ #drawing{top:10px;right:10px;padding:7px 12px;font-size:12px}
+ #talk{height:auto;min-height:0;grid-template-rows:auto}
+ #chatHost{height:56svh}
  #mirror{border-radius:24px;width:calc(100vw - 16px);max-height:calc(100dvh - 16px)}
  .mirror{grid-template-columns:1fr;gap:12px;padding:12px}
  .camera{aspect-ratio:auto;height:42svh;border-radius:19px}
  .panel{gap:9px}
  #picks button{flex-basis:66px}
  #picks img{height:50px}
+ .hello{grid-template-columns:minmax(0,1fr);align-items:start;align-content:start;gap:22px;padding:22px 22px 0}
+ .founder{justify-self:center;width:min(64vw,260px)}
+ .story{gap:12px;justify-self:center}
+ .word{justify-content:center}
+ .since,#hello h1{text-align:center}
+ .story p:not(.word){font-size:14px;line-height:1.85}
+ /* 手机上按钮贴在底部，故事往上滑着看 */
+ .enter{position:sticky;bottom:0;justify-items:stretch;margin:2px -22px 0;padding:34px 22px calc(18px + env(safe-area-inset-bottom));background:linear-gradient(#e8e7e300,var(--bg) 30px)}
+ .ways{justify-content:center}
 }
+/* 手机上模特图铺满画框；平板画框宽，铺满会切掉头，照旧放完整的 */
+@media(max-width:600px){#hero:not(.flat){object-fit:cover;width:100%;mask:none}}
 </style>
-<main><header><b class="logo"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3.3" stroke-linecap="round" aria-hidden="true"><path d="M3 15 13 5Q16 2 19 5L29 15M3 23 13 13Q16 10 19 13L29 23M8 26 14 20Q16 18 18 20L24 26"/></svg>绒序</b>
-<nav id="tabs" aria-label="栏目"><button class="on">AI 试穿</button><button>批发询价</button><button>DIY 定制</button></nav>
+<main><section id="hello" hidden aria-labelledby="helloTitle"><div class="hello">
+<figure class="founder"><img src="/fit/brand/founder.jpg" alt="帕阑蒂创始人" onerror="this.remove()"><figcaption>帕阑蒂创始人</figcaption></figure>
+<div class="story">
+<p class="word" role="img" aria-label="帕阑蒂 PALANDI"><img src="/fit/brand/mark.png" alt=""><span>帕阑蒂<small>PALANDI</small></span></p>
+<small class="since">SINCE 2002　·　中国绒都 鄂尔多斯</small>
+<h1 id="helloTitle">择一事，终一生<small>不为繁华易匠心</small></h1>
+<p>在羊绒市场上，有这么一对夫妻，用勤劳的双手和坚韧的意志实现梦想，用口碑与诚信创立了自己的品牌。丈夫杨润平很爱妻子，同行打趣他“怕老婆”：妻子叫阑蒂，公司就叫帕阑蒂，谐音“怕”阑蒂。</p>
+<p>原料甄选内蒙古阿尔巴斯草原的白中白小山羊绒，严选头道绒；从原料收购到成品织造，全产业链把控每一件。帕阑蒂不只是一件羊绒衫，我们想把爱与温暖，传递给更多的人。</p>
+<div class="enter"><div class="ways" aria-label="直接进入"><button data-go="0"><b>AI 试穿</b> 实时看上身</button><button data-go="2"><b>AI 定制</b> 一句话出设计</button></div>
+<button class="cta" id="enter">走近帕阑蒂</button></div>
+</div></div></section>
+<script>
+// 欢迎页：从首页直接进来、这次打开浏览器还没看过时出现。带栏目（#diy）、商户（?m=）、带货（?ep=）链接进来的直接看商品。
+;(()=>{const q=new URLSearchParams(location.search);let seen=0;try{seen=sessionStorage.getItem('hello')}catch{}
+ if(!location.hash&&!q.get('m')&&!q.get('ep')&&!seen)document.getElementById('hello').hidden=false})()
+</script>
+<header><button class="logo" id="home" title="品牌故事" aria-label="帕阑蒂 · 品牌故事"><i aria-hidden="true"><img src="/fit/brand/mark.png" alt=""></i><span>帕阑蒂<small>PALANDI</small></span></button>
+<nav id="tabs" aria-label="栏目"><button class="on">AI 试穿</button><button>批发询价</button><button>AI 定制</button></nav>
 <small id="brand"></small>
 </header>
 
@@ -214,41 +389,68 @@ header{display:flex;align-items:center;gap:24px;flex-wrap:wrap;padding:18px clam
 <div class="stage" aria-label="商品预览">
 <div class="frame"><img id="hero" alt=""><span id="badge" aria-live="polite"></span>
 <div class="tools step"><button hidden id="back" title="上一张图" aria-label="上一张图"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button hidden id="next" title="下一张图" aria-label="下一张图"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div>
-<div class="tools magnify"><button id="minus" title="缩小" aria-label="缩小"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg></button><button id="scale" aria-label="还原比例" title="还原比例">100%</button><button id="plus" title="放大" aria-label="放大"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg></button></div></div>
+<div class="tools magnify"><button id="minus" title="缩小" aria-label="缩小"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg></button><button id="scale" aria-label="还原比例" title="还原比例">100%</button><button id="plus" title="放大" aria-label="放大"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg></button></div>
+<aside id="facts" aria-label="商品信息" hidden><button id="factsKey" aria-controls="factsBody" aria-expanded="false"><span></span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div id="factsBody"><dl id="specs"></dl><small id="caption"></small></div></aside></div>
 <div id="variants" hidden><small id="variantName"></small><div id="swatches" role="group" aria-label="颜色款式"></div></div>
 <div class="buybar"><div><b id="heroName"></b><small id="heroNote"></small><output id="shopMsg" aria-live="polite"></output></div>
-<div class="acts"><button class="cta" id="try"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2M16 10l6-4v12l-6-4"/></svg>AI 试穿这一件</button><button id="buy">购买</button></div></div>
+<div class="acts"><button class="cta" id="try"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2M16 10l6-4v12l-6-4"/></svg>AI 试穿这一件</button><button id="offer" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15.5 8.6C14.900 6 12.200 4 9 4c-3.900 0-7 2.700-7 6 0 1.900 1 3.500 2.600 4.600L4 17l2.700-1.300c.7.200 1.500.3 2.300.3M22 14.500c0-2.800-2.700-5-6-5s-6 2.200-6 5 2.700 5 6 5c.7 0 1.400-.1 2-.3l2.300 1.100-.5-2c1.300-.9 2.200-2.300 2.200-3.800"/></svg><span></span></button><button id="buy">购买</button></div></div>
 <small id="tryNote"><i class="dot" id="tryDot"></i><span id="tryState">正在检查服务</span><span id="tryHint"></span></small>
 </div>
 <section aria-label="商品选择">
-<div id="closet" class="card"><h2><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6a2.5 2.5 0 1 1 4 2l-2 2v2M12 12l9 6q2 2-1 2H4q-3 0-1-2z"/></svg><span id="styleName"></span></h2>
-<nav id="kinds" aria-label="分类"><button>全部</button><button>女士</button><button>男士</button><button>羊绒衫</button><button>羊绒外套</button><button>羊绒围巾</button></nav>
-<div id="rack"></div><small id="caption"></small><dl id="specs" hidden></dl></div>
-<small class="fine">实时效果仅供看款，不作商品图。AI 可能保留原领口或遮挡细节，不能据此确定尺码，成交以实物和封样为准。</small>
+<div id="closet" class="card"><div class="line"><h2>选一件</h2><small id="count"></small></div>
+<nav id="shelves" aria-label="分类" hidden></nav>
+<div id="kinds" role="group" aria-label="品类" hidden></div>
+<div id="rack"></div></div>
 </section></article>
 
 <article id="wholesale" class="view" hidden><div class="card single">
 <h2>批发询价</h2>
-<p class="muted">选本厂款，填各颜色尺码的件数和期望交期。登记后由销售复核，交期由工厂在 ERP 排产里试算后答复，这里不自动成交。</p>
+<p class="muted" id="quoteWhy">选本厂款，填各颜色尺码的件数和期望交期。登记后由销售复核，交期由工厂在 ERP 排产里试算后答复，这里不自动成交。</p>
 <label>款式　<select id="quoteStyle" aria-label="款式"></select></label>
 <form id="request"><div id="matrix"></div><label>期望交期（可改，清空则不判断赶不赶得上）　<input type="date" id="due"></label><label for="note">收货城市与其他要求</label><textarea required id="note" rows="2" maxlength="140" placeholder="例如：送至呼和浩特，可分两批发货"></textarea><small id="quoteNote"></small><button class="cta">登记需求</button></form>
 <output id="quoteMsg" aria-live="polite"></output>
 </div></article>
 
-<article id="diy" class="view" hidden><div class="card single">
-<div><div class="line"><h2>DIY 定制</h2><button id="leaveSwitch" hidden>不出图，直接留言给版师</button></div><small>说出想要的羊绒衫、外套或围巾，可以上传图案花纹。出图后能直接试穿，满意再交给版师打样。</small></div>
+<article id="diy" class="view" hidden>
+<div class="stage" aria-label="设计稿">
+<div class="frame" id="easel"><img id="look" alt="" hidden><div id="board"></div>
+<div id="drawing" role="status" hidden><i></i><span></span></div></div>
+<div id="bar" hidden><nav id="sides" aria-label="看哪张图"><button>试穿图</button><button>介绍图</button></nav>
+<div id="share"><button id="savePic">保存</button><button id="copyLook">分享</button></div></div>
+<div id="reel" role="group" aria-label="设计稿版本"></div>
+<div class="buybar"><div><b id="lookName">说一句话，先给你四个方向</b><small id="lookLine">上面是这句话画出来的：「给我妈做件过年穿的开衫，别太红」</small><output id="diyMsg" aria-live="polite"></output></div>
+<div class="acts" id="lookActs" hidden><button class="cta" id="wear">上身试穿</button><button id="want">就要这件</button></div></div>
+</div>
+<section class="card" id="talk" aria-label="和设计师聊">
+<div class="line"><h2>和设计师聊</h2><button id="leave">给设计师留言</button></div>
 <div id="chatHost"></div>
-<form id="leave" hidden><p class="muted" id="leaveWhy"></p><textarea required id="wish" rows="3" maxlength="140" placeholder="例如：燕麦圆领加长到 64 厘米，胸前绣小标"></textarea><button class="cta">留言给版师</button><output id="leaveMsg" aria-live="polite"></output></form>
-<div class="reach"><label>手机号（定制必填）<input id="phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="11" placeholder="11 位手机号"></label><div class="contact" id="contact"><span class="slot">联系人<br>二维码</span><span>也可以扫码加<br><b id="contactName">定制顾问</b></span></div></div>
-<small>效果图由 AI 生成，只作沟通参考，不是商品图，不代表能照此生产。手机号只用于联系这次定制，不公开。</small>
-</div></article>
+<small id="keep" hidden></small>
+<small>工厂只做羊绒衫、羊绒外套、羊绒围巾，搭配的其他衣服只作示意。图由 AI 生成，尺码和工艺以工厂确认为准。</small>
+</section></article>
 
-<dialog id="pay" aria-labelledby="payTitle"><div class="paybox">
-<div class="line"><h2 id="payTitle">扫码购买</h2><button id="payShut" aria-label="关闭" title="关闭">×</button></div>
-<p class="muted" id="payName"></p>
+<dialog id="ask" class="pop" aria-labelledby="askTitle"><form class="paybox" id="askForm" novalidate>
+<div class="line"><h2 id="askTitle"></h2><button type="button" id="askShut" aria-label="关闭" title="关闭">×</button></div>
+<div id="askBody"><div class="note"><img id="askPic" alt="" hidden><textarea id="wish" maxlength="140" placeholder="给设计师留言" aria-label="给设计师留言"></textarea></div>
+<div class="reach"><label>手机号<input id="phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="13" placeholder="11 位手机号"></label><div class="contact" id="contact"><span class="slot">联系人<br>二维码</span><span>也可以扫码加<br><b id="contactName">定制顾问</b></span></div></div>
+<small>手机号只用于联系这次定制，不公开。</small></div>
+<output id="askMsg" aria-live="polite"></output>
+<button class="cta" id="askSend">提交</button>
+</form></dialog>
+<dialog id="pay" class="pop" aria-labelledby="payTitle"><div class="paybox">
+<div class="line"><h2 id="payTitle">去店铺购买</h2><button id="payShut" aria-label="关闭" title="关闭">×</button></div>
+<div class="brief"><img id="payPic" alt=""><div><b id="payGoods"></b><small id="payName"></small></div></div>
+<button id="payOffer" hidden>先加微信好友，这件享 <b></b></button>
 <div id="codes"></div>
 <small id="payLocal" hidden>这页是从本机地址打开的，码里也是本机地址，别的手机扫不开。对外演示请用公网地址打开试衣间。</small>
-<small>在手机上看这页时：长按二维码保存图片，到对应 App 里用「扫一扫」识别；也可以点码下面的链接直接打开。价格和库存以店铺商品页为准。</small>
+<small>价格和库存以店铺商品页为准。</small>
+</div></dialog>
+<dialog id="deal" class="pop" aria-labelledby="dealTitle"><div class="paybox">
+<div class="line"><h2 id="dealTitle"></h2><button id="dealShut" aria-label="关闭" title="关闭">×</button></div>
+<div class="brief"><img id="dealPic" alt=""><div><b id="dealGoods"></b><small id="dealNote"></small></div></div>
+<div id="dealCode" hidden><img id="dealQr" alt="顾问的微信二维码"><div><b id="dealWho"></b><small id="dealHow"></small><button id="dealCopy"></button></div></div>
+<form id="dealForm" novalidate><label for="dealPhone" id="dealAsk"></label><div class="line"><input id="dealPhone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="13" placeholder="11 位手机号"><button class="cta" id="dealSend">请顾问加我</button></div><small>手机号只用来加你微信，不公开。</small></form>
+<output id="dealMsg" aria-live="polite"></output>
+<small>加好友后告诉顾问想要哪一件。优惠和库存以顾问在微信里的答复为准。</small>
 </div></dialog>
 <dialog id="mirror" aria-labelledby="mirrorTitle"><div class="mirror">
 <div class="camera"><img id="garment" alt=""><video id="film" hidden controls playsinline loop muted></video><div id="remote" hidden></div><div id="local" hidden></div><div id="loading" hidden aria-hidden="true"><i></i><span></span></div><span id="mbadge"></span><button hidden id="compare">按住看原画</button></div>
@@ -259,8 +461,9 @@ header{display:flex;align-items:center;gap:24px;flex-wrap:wrap;padding:18px clam
 <button class="cta" id="open" disabled><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2M16 10l6-4v12l-6-4"/></svg>开启摄像头试穿</button>
 <button id="preview"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2M16 10l6-4v12l-6-4"/></svg>仅预览摄像头</button>
 <button class="cta" id="stop" hidden>结束试穿并关闭摄像头</button>
+<button id="after" hidden></button>
 <button id="replay">看录制示例</button>
-<small id="privacy">正对镜头，让肩膀和腰部入镜。仅预览时画面留在本机。开启试穿将把实时画面与选中的衣服图传给 Xmax，消耗平台积分。不开麦，不录制。</small>
+<small id="privacy">正对镜头，让肩膀和腰部入镜。开启试穿后，实时画面和衣服图会传给第三方 AI 服务（Xmax）生成效果，不开麦，不录制。AI 效果仅供看款，不能用来定尺码，以实物为准。</small>
 </div></div></dialog>
 </main>
 <script>
@@ -282,4 +485,11 @@ select('#tabs',0)
 addEventListener('DOMContentLoaded',()=>{const i=pages.indexOf(location.hash);if(i>0)go(i)})
 // 页面开着的时候改地址栏里的 #wholesale、#diy 也跟着换栏目。
 addEventListener('hashchange',()=>go(Math.max(0,pages.indexOf(location.hash))))
+// 欢迎页：「走近帕阑蒂」进 AI 试穿，上方两枚小标签直达 AI 试穿、AI 定制；点顶部品牌标回来看品牌故事，Esc 关掉回原栏目。
+const hello=$('#hello')
+function enter(i){hello.hidden=true;try{sessionStorage.setItem('hello','1')}catch{}if(i!==undefined)go(i)}
+$('#enter').onclick=()=>enter(0)
+hello.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>enter(+b.dataset.go))
+$('#home').onclick=()=>{hello.hidden=false;hello.scrollTop=0;$('#enter').focus({preventScroll:true})}
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!hello.hidden)enter()})
 </script><script src="/fit/inquiry.js"></script><script type="module" src="/fit/room.js"></script><script type="module" src="/fit/diy.js"></script></html>
