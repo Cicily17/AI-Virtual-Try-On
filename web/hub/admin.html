@@ -1,0 +1,364 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>运营后台 · 暖城多味</title>
+<link rel="icon" href="img/mark.svg">
+<script src="img/ui/design.js"></script>
+<style>
+/* 管理系统的样子：左边栏目带待办数，中间列表（状态色块、筛选），点一行右边出详情，右上角主按钮是这一条该做的下一步。 */
+:root{--bg:#f5f3ef;--paper:#fff;--ink:#1d2433;--sub:#5f6472;--faint:#8b8f99;--line:#e9e4dc;--warm:#d4572a;--warm-d:#b44520;--warm-soft:#fbe9df;--navy:#16213a;
+--ok:#1f8a5b;--ok-soft:#e2f3ea;--blue:#2d63c8;--blue-soft:#e4ecfb;--amber:#b7791f;--amber-soft:#fbf0d9;--violet:#6b4bc8;--violet-soft:#eee8fb;--red:#c0392b;--red-soft:#fbe4e1;--gray-soft:#eceae6}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+h1,h2,h3,p{margin:0}
+.app{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
+aside.nav{background:var(--navy);color:#c9d1e6;padding:18px 12px;display:flex;flex-direction:column;gap:2px;position:sticky;top:0;height:100vh}
+.brand{display:flex;gap:10px;align-items:center;padding:4px 8px 18px;color:#fff}
+.seal{width:34px;height:34px;border-radius:10px;background:linear-gradient(145deg,#e46a37,#c24a22);display:grid;place-items:center;font:700 18px/1 "Songti SC",serif}
+.brand b{display:block;font:700 16px/1.2 "Songti SC",serif;letter-spacing:.06em}
+.brand small{font-size:11px;color:#8d97b3}
+.grp{font-size:11px;color:#6f7a98;padding:14px 10px 6px;letter-spacing:.08em}
+.nav button{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-radius:9px;font-size:14px}
+.nav button:hover{background:#ffffff12;color:#fff}
+.nav button.on{background:#ffffff1f;color:#fff;font-weight:600}
+.badge{min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--warm);color:#fff;font-size:12px;font-weight:700;display:inline-grid;place-items:center}
+.badge.zero{background:#ffffff1a;color:#8d97b3;font-weight:500}
+.nav .bottom{margin-top:auto;display:grid;gap:6px;padding-top:12px;border-top:1px solid #ffffff14}
+.nav .bottom a{font-size:13px;color:#aeb6cc;text-decoration:none;padding:6px 10px;border-radius:8px}
+.nav .bottom a:hover{background:#ffffff12;color:#fff}
+main{min-width:0;padding:22px 28px 60px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:18px}
+.top h1{font-size:22px}
+.top p{color:var(--sub);font-size:13px;margin-top:2px}
+.btn{border:0;border-radius:10px;padding:8px 14px;font-weight:600;font-size:13px;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.btn.primary{background:var(--warm);color:#fff}.btn.primary:hover{background:var(--warm-d)}
+.btn.ghost{background:var(--paper);box-shadow:inset 0 0 0 1px var(--line)}.btn.ghost:hover{box-shadow:inset 0 0 0 1px #d3cabd}
+.btn.danger{background:var(--paper);color:var(--red);box-shadow:inset 0 0 0 1px #efc9c3}
+.btn.small{padding:5px 10px;font-size:12px;border-radius:8px}
+.btn:disabled{opacity:.5;cursor:default}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:22px}
+.kpi{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px 18px;cursor:pointer;text-align:left}
+.kpi:hover{border-color:#d3cabd}
+.kpi span{color:var(--sub);font-size:13px}
+.kpi b{display:block;font-size:30px;line-height:1.2;margin-top:4px}
+.kpi b.hot{color:var(--warm)}
+.kpi small{color:var(--faint);font-size:12px}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.panel h2{font-size:15px;padding:14px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.bar{display:flex;gap:8px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.seg{display:flex;background:#f1ede7;border-radius:9px;padding:3px;gap:2px}
+.seg button{border:0;background:none;border-radius:7px;padding:4px 11px;font-size:13px;color:var(--sub)}
+.seg button.on{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 2px #0002}
+.seg button i{font-style:normal;color:var(--faint);margin-left:3px;font-size:12px}
+.search{margin-left:auto;border:1px solid var(--line);border-radius:9px;padding:6px 10px;width:220px;background:#fcfbf9}
+table{width:100%;border-collapse:collapse}
+th{font-size:12px;color:var(--faint);font-weight:600;text-align:left;padding:10px 16px;background:#fbfaf7;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:12px 16px;border-bottom:1px solid #f1ede7;vertical-align:middle}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:#fdf8f4}
+tbody tr.sel{background:#fbeee6}
+td .t{font-weight:600}
+td .s{color:var(--faint);font-size:12px}
+.st{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.st::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.c-wait{background:var(--amber-soft);color:var(--amber)}.c-ok{background:var(--ok-soft);color:var(--ok)}.c-blue{background:var(--blue-soft);color:var(--blue)}
+.c-violet{background:var(--violet-soft);color:var(--violet)}.c-gray{background:var(--gray-soft);color:#4c5160}.c-red{background:var(--red-soft);color:var(--red)}
+.chip{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;background:var(--gray-soft);color:var(--sub);white-space:nowrap}
+.chip.sample{background:#fff4d6;color:#8a6100}
+.empty{padding:40px;text-align:center;color:var(--faint)}
+/* 右侧详情 */
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(560px,100vw);background:var(--paper);box-shadow:-20px 0 50px #1d243322;display:flex;flex-direction:column;z-index:10;transform:translateX(100%);visibility:hidden;transition:transform .22s,visibility .22s}
+.drawer.open{transform:none;visibility:visible}
+.dh{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:start}
+.dh h2{font-size:18px;line-height:1.35}
+.dh .meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.dh .acts{margin-left:auto;display:flex;gap:8px;align-items:center;flex:none}
+.x{border:0;background:var(--gray-soft);width:30px;height:30px;border-radius:50%;font-size:17px;color:var(--sub)}
+.menu{position:relative}
+.menu>div{position:absolute;right:0;top:36px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px #0002;padding:6px;min-width:150px;display:none;z-index:2}
+.menu.open>div{display:grid}
+.menu>div button{border:0;background:none;text-align:left;padding:8px 10px;border-radius:7px;font-size:13px}
+.menu>div button:hover{background:#f5f1eb}
+.menu>div button.red{color:var(--red)}
+.dtabs{display:flex;gap:2px;padding:0 22px;border-bottom:1px solid var(--line)}
+.dtabs button{border:0;background:none;padding:10px 12px;color:var(--sub);font-weight:600;border-bottom:2px solid transparent;margin-bottom:-1px}
+.dtabs button.on{color:var(--ink);border-color:var(--warm)}
+.db{flex:1;overflow:auto;padding:18px 22px;display:grid;gap:14px;align-content:start}
+.f{display:grid;gap:5px;font-size:12px;font-weight:600;color:var(--sub)}
+.f input,.f select,.f textarea{border:1px solid #e2dbd0;border-radius:9px;padding:8px 10px;font-size:14px;font-weight:400;color:var(--ink);background:#fdfbf8;width:100%}
+.f textarea{min-height:80px;resize:vertical}
+.f input:focus,.f select:focus,.f textarea:focus{outline:0;border-color:var(--warm);box-shadow:0 0 0 3px var(--warm-soft)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.check{display:flex;gap:8px;align-items:center;font-size:13px;font-weight:500;color:var(--ink)}
+.box{border:1px solid var(--line);border-radius:12px;padding:14px;background:#fcfbf9}
+.box h3{font-size:13px;color:var(--sub);margin-bottom:8px}
+.kv{display:grid;grid-template-columns:70px 1fr;gap:6px 10px;font-size:13px}
+.kv dt{color:var(--faint)}.kv dd{margin:0;word-break:break-all}
+.bid{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:6px}
+.bid .h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.bid p{color:var(--sub);font-size:13px;white-space:pre-line}
+.next{background:#fff8f3;border:1px solid #f4d7c7;border-radius:12px;padding:12px 14px;font-size:13px;color:#7a3c1f}
+.df{padding:12px 22px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}
+.err{color:var(--red);font-size:13px}
+.thumb{width:100%;border-radius:10px;border:1px solid var(--line)}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 18px;border-radius:10px;font-size:13px;z-index:20;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+@media (max-width:900px){.app{grid-template-columns:1fr}aside.nav{position:static;height:auto;flex-direction:row;flex-wrap:wrap}.grp,.nav .bottom{display:none}.kpis{grid-template-columns:repeat(2,1fr)}main{padding:16px}.search{width:100%}}
+</style>
+<link rel="stylesheet" href="img/ui/design.css">
+<link rel="stylesheet" href="img/ui/desk.css">
+<div class="app">
+<aside class="nav" id="nav"></aside>
+<main>
+ <div class="desk-head"><span>暖城多味　 /　 <b id="where">工作台</b></span>
+ <div data-switcher></div></div>
+ <div id="main"></div>
+</main>
+</div>
+<section class="drawer" id="drawer" aria-label="详情"></section>
+<input type="file" id="file" accept="image/png,image/jpeg,image/webp" hidden>
+<div class="toast" id="toast"></div>
+<script>
+const $=s=>document.querySelector(s)
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+let D=null, view='home', filter='', query='', sel=null, dtab='info'
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2200)}
+const COLOR={'待审':'c-wait','待处理':'c-wait','已入驻':'c-ok','已认证':'c-ok','征集中':'c-ok','对接中':'c-blue','已联系':'c-blue','实施中':'c-wait','待验收':'c-violet','已完成':'c-gray','已选定':'c-ok','未选中':'c-gray','退回':'c-red','已上线':'c-ok','演示版':'c-gray','建设中':'c-wait','未发布':'c-gray'}
+const st=s=>`<span class="st ${COLOR[s]||'c-gray'}">${esc(s)}</span>`
+const sample=x=>x.sample?' <span class="chip sample">示例</span>':''
+const byId=(t,id)=>D[t].find(x=>x.id===id)
+// 地址用相对路径（服务器上挂在 /nuancheng/ 下面）；库里的图片路径以 / 开头，显示时去掉。
+const rel=s=>/^\/(img|media)\//.test(s||'')?s.slice(1):s
+const contact=c=>c&&c.phone?`<dl class="kv"><dt>联系人</dt><dd>${esc(c.person)}</dd><dt>手机</dt><dd>${esc(c.phone)}</dd>${c.wechat?`<dt>微信</dt><dd>${esc(c.wechat)}</dd>`:''}</dl>`:'<p class="s" style="color:var(--faint)">运营直接录入，没有留联系方式。</p>'
+
+// ---------- 数据与动作 ----------
+async function call(path,body){
+ const r=await fetch(path,{method:body?'POST':'GET',headers:body?{'content-type':'application/json'}:{},body:body?JSON.stringify(body):undefined})
+ const x=await r.json().catch(()=>({}))
+ if(!r.ok) throw new Error(x.error||'操作失败（'+r.status+'）')
+ return x
+}
+async function act(body,msg){
+ try{const x=await call('api/admin/act',body);D=x.data;if(body.do==='create'||body.do==='publish')sel={t:body.do==='publish'?'works':body.table,id:x.id};render();toast(msg||'已保存')}
+ catch(e){toast(e.message)}
+}
+
+// ---------- 左边栏 ----------
+const TODO={
+ orgs:()=>D.orgs.filter(o=>o.status==='待审').length,
+ people:()=>D.people.filter(p=>p.status==='待审').length,
+ needs:()=>D.needs.filter(n=>n.status==='待审'||n.status==='待验收').length,
+ bids:()=>D.bids.filter(b=>b.status==='待处理').length,
+}
+const VIEWS=[['home','工作台'],['needs','需求'],['bids','接单与邀请'],['orgs','入驻企业'],['people','贡献者'],['works','AI 成果']]
+function nav(){
+ $('#nav').innerHTML=`<div class="brand"><img src="img/mark.svg" alt=""><span><b>暖城多味</b><small>运营管理后台</small></span></div>
+ ${VIEWS.map(([k,t],i)=>`${i===1?'<div class="grp">社区</div>':i===3?'<div class="grp">展示平台</div>':''}<button data-view="${k}" class="${view===k?'on':''}"><span>${icon(k)}${t}</span>${TODO[k]?`<span class="badge ${TODO[k]()?'':'zero'}">${TODO[k]()}</span>`:''}</button>`).join('')}
+ <div class="bottom"><a data-page="./" href="${designLink('./')}" target="_blank">企业展示 ${icon('jump')}</a><a data-page="community" href="${designLink('community')}" target="_blank">贡献者社区 ${icon('jump')}</a></div>`
+}
+
+// ---------- 工作台 ----------
+function pipeline(){
+ const steps=D.steps.filter(s=>!['待审','退回'].includes(s))
+ const counts=steps.map(s=>D.needs.filter(x=>x.status===s).length)
+ const total=counts.reduce((a,b)=>a+b,0)
+ return `<section class="panel"><h2>需求进度 <small>共 ${total} 项已发布</small></h2>
+ <div class="pipeline">${steps.map((s,i)=>`<button data-view="needs" data-stage="${esc(s)}">
+ <span>${esc(s)}</span><span class="meter"><i style="width:${counts[i]*100/(total||1)}%"></i></span><b>${counts[i]}</b>
+ </button>`).join('')}</div></section>`
+}
+function home(){
+ const k=[['orgs','入驻申请','等待审核'],['people','贡献者申请','待认证'],['needs','需求待处理','待审核或待验收'],['bids','接单与邀请','待处理'],['works','已发布成果','公开展示']]
+ const n={orgs:TODO.orgs(),people:TODO.people(),needs:TODO.needs(),bids:TODO.bids(),works:D.works.filter(w=>w.published).length}
+ const recent=[...D.orgs.filter(o=>o.status==='待审').map(o=>['orgs',o,'企业入驻',o.name]),...D.people.filter(p=>p.status==='待审').map(p=>['people',p,'贡献者申请',p.name]),
+  ...D.needs.filter(x=>x.status==='待审').map(x=>['needs',x,'需求待审',x.title]),...D.needs.filter(x=>x.status==='待验收').map(x=>['needs',x,'待验收',x.title]),
+  ...D.bids.filter(b=>b.status==='待处理').map(b=>['bids',b,b.kind==='接单'?'接单报名':'邀请对接',b.name+' → '+(b.kind==='接单'?(byId('needs',b.need_id)?.title||''):(byId('people',b.person_id)?.name||''))])].sort((a,b)=>b[1].created.localeCompare(a[1].created))
+ const samples=['orgs','people','needs','works'].reduce((s,t)=>s+D[t].filter(x=>x.sample).length,0)
+ const latest=[...D.needs].sort((a,b)=>(b.updated||b.created).localeCompare(a.updated||a.created)).slice(0,5)
+ const summary=recent.length?'有 '+recent.length+' 条待办，点击下方记录查看并处理。':'暂无待办，可以查看项目进度或发布新需求。'
+ return `<div class="top"><div><h1>运营工作台</h1><p>${summary}</p></div>
+ <button class="btn primary" data-new="needs">＋ 发布需求</button></div>
+ <div class="kpis">${k.map(([t,a,b])=>`<button class="kpi" data-view="${t}"><span>${icon(t)} ${a}</span><b class="${n[t]&&t!=='works'?'hot':''}">${n[t]}</b><small>${b}</small>${icon('jump')}</button>`).join('')}</div>
+ <div class="overview"><section class="panel"><h2>待办事项 <small>按提交时间排序</small></h2>
+ ${recent.length?`<table><thead><tr><th>类型</th><th>内容</th><th>提交时间</th><th></th></tr></thead><tbody>${recent.map(([t,x,kind,title])=>`<tr data-open="${t}:${esc(x.id)}"><td>${st(kind)}</td><td><span class="t">${esc(title)}</span></td><td class="s">${esc(x.created)}</td><td style="text-align:right"><span style="color:var(--warm);font-weight:600">处理 →</span></td></tr>`).join('')}</tbody></table>`:`<div class="caught-up"><img src="${pairArt}" alt="牛多多和羊暖暖概念形象"><b>待办已全部处理</b><span>新申请、报名与验收提醒会出现在这里。</span></div>`}</section>
+ ${pipeline()}</div>
+ <section class="panel"><h2>最近更新的需求<button class="link" data-view="needs">全部需求 ${icon('arrow')}</button></h2>
+ ${latest.length?`<table><thead><tr><th>需求名称</th><th>企业</th><th>状态</th><th>更新时间</th></tr></thead>
+ <tbody>${latest.map(x=>`<tr data-open="needs:${esc(x.id)}"><td class="t">${esc(x.title)} ${sample(x)}</td><td>${esc(x.org_name)}</td><td>${st(x.status)}</td><td>${esc(x.updated||x.created)}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">暂无需求记录</div>'}</section>
+ ${samples?`<div class="samples">标有「示例」的记录也计入上方统计。<button class="btn danger small" id="clear">清掉示例（${samples} 条）</button></div>`:''}`
+}
+
+// ---------- 列表 ----------
+const LIST={
+ needs:{title:'需求',sub:'企业提的需求先审核、写清交付标准，再发到需求大厅。',states:['待审','征集中','对接中','实施中','待验收','已完成','退回'],status:x=>x.status,
+  cols:['需求','企业','类型','报名','状态','更新'],row:x=>[`<span class="t">${esc(x.title)}</span>${sample(x)}`,esc(x.org_name||'—'),esc(x.kind),D.bids.filter(b=>b.need_id===x.id).length,st(x.status),`<span class="s">${esc(x.updated||x.created)}</span>`],newBtn:'发布需求'},
+ bids:{title:'接单与邀请',sub:'贡献者的接单报名、企业对贡献者的邀请。',states:['待处理','已联系','已选定','未选中'],status:x=>x.status,
+  cols:['类型','谁','对象','报价 / 工期','状态','提交'],row:x=>[st(x.kind),`<span class="t">${esc(x.name)}</span>`,esc(x.kind==='接单'?(byId('needs',x.need_id)?.title||'—'):(byId('people',x.person_id)?.name||'—')),esc([x.quote,x.days].filter(Boolean).join(' / ')||'—'),st(x.status),`<span class="s">${esc(x.created)}</span>`]},
+ orgs:{title:'入驻企业',sub:'企业通过审核后会在展示平台公开。',states:['待审','已入驻','退回'],status:x=>x.status,
+  cols:['企业','行业','所在地','状态','提交'],row:x=>[`<span class="t">${esc(x.name)}</span>${x.featured?' <span class="chip">推荐</span>':''}${sample(x)}`,esc(x.industry),esc(x.region||'—'),st(x.status),`<span class="s">${esc(x.created)}</span>`],newBtn:'录入企业'},
+ people:{title:'贡献者',sub:'认证后出现在贡献者列表，企业可以直接邀请。',states:['待审','已认证','退回'],status:x=>x.status,
+  cols:['贡献者','角色','擅长','状态','提交'],row:x=>[`<span class="t">${esc(x.name)}</span>${sample(x)}`,esc(x.role),esc((x.skills||[]).join('、')),st(x.status),`<span class="s">${esc(x.created)}</span>`],newBtn:'录入贡献者'},
+ works:{title:'AI 成果',sub:'发布到展示平台的产品。需求验收后可以一键生成。',states:['已发布','未发布'],status:x=>x.published?'已发布':'未发布',
+  cols:['成果','企业','贡献者','类型','状态'],row:x=>[`<span class="t">${esc(x.title)}</span>${x.featured?' <span class="chip">推荐</span>':''}${sample(x)}`,esc(byId('orgs',x.org_id)?.name||'—'),esc(byId('people',x.person_id)?.name||'—'),esc(x.kind),st(x.published?(x.state||'已上线'):'未发布')],newBtn:'录入成果'},
+}
+function list(){
+ const L=LIST[view], q=query.trim().toLowerCase()
+ const items=D[view].filter(x=>(!filter||L.status(x)===filter)&&(!q||JSON.stringify(x).toLowerCase().includes(q)))
+ return `<div class="top"><div><h1>${L.title}</h1><p>${L.sub}</p></div>${L.newBtn?`<button class="btn primary" data-new="${view}">${L.newBtn}</button>`:''}</div>
+ <div class="panel"><div class="bar"><div class="seg"><button data-filter="" class="${filter?'':'on'}">全部<i>${D[view].length}</i></button>${L.states.map(s=>`<button data-filter="${s}" class="${filter===s?'on':''}">${s}<i>${D[view].filter(x=>L.status(x)===s).length}</i></button>`).join('')}</div>
+ <input class="search" id="q" placeholder="搜索" value="${esc(query)}"></div>
+ ${items.length?`<table><thead><tr>${L.cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${items.map(x=>`<tr data-open="${view}:${esc(x.id)}" class="${sel&&sel.id===x.id?'sel':''}">${L.row(x).map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`:'<div class="empty">没有符合的记录</div>'}</div>`
+}
+
+// ---------- 详情 ----------
+const opts=(xs,v,blank)=>(blank!==undefined?`<option value="">${blank}</option>`:'')+xs.map(x=>Array.isArray(x)?`<option value="${esc(x[0])}" ${x[0]===v?'selected':''}>${esc(x[1])}</option>`:`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('')
+const inp=(k,label,v,extra='')=>`<label class="f">${label}<input name="${k}" value="${esc(v)}" ${extra}></label>`
+const area=(k,label,v)=>`<label class="f">${label}<textarea name="${k}">${esc(v)}</textarea></label>`
+const sel_=(k,label,xs,v,blank)=>`<label class="f">${label}<select name="${k}">${opts(xs,v,blank)}</select></label>`
+const chk=(k,label,v)=>`<label class="check"><input type="checkbox" name="${k}" ${v?'checked':''}> ${label}</label>`
+const orgOpts=()=>D.orgs.filter(o=>o.status==='已入驻').map(o=>[o.id,o.name])
+const pplOpts=()=>D.people.filter(p=>p.status==='已认证').map(p=>[p.id,p.name+' · '+p.role])
+const FORM={
+ orgs:x=>`${inp('name','企业名称',x.name)}<div class="two">${sel_('industry','行业',D.industries,x.industry)}${inp('region','所在地',x.region)}</div>${area('intro','企业介绍',x.intro)}<div class="two">${inp('site','官网或店铺',x.site)}${inp('tags','关键词（逗号隔开）',(x.tags||[]).join('，'))}</div>${chk('featured','在首页推荐',x.featured)}`,
+ people:x=>`<div class="two">${inp('name','名字或团队名',x.name)}${sel_('role','角色',D.roles,x.role)}</div><div class="two">${inp('skills','擅长（逗号隔开）',(x.skills||[]).join('，'))}${inp('city','所在城市',x.city)}</div>${area('intro','自我介绍',x.intro)}${area('cases','做过的项目',x.cases)}`,
+ needs:x=>`${inp('title','需求标题',x.title)}<div class="two">${sel_('org_id','关联入驻企业',orgOpts(),x.org_id,'（未入驻，用下面的名称）')}${inp('org_name','企业名称',x.org_name)}</div><div class="two">${sel_('kind','类型',D.kinds,x.kind)}${inp('budget','预算',x.budget)}</div>${inp('due','期望完成',x.due)}${area('background','需求背景',x.background)}${area('deliver','交付标准（审核时写清楚）',x.deliver)}`,
+ works:x=>`${inp('title','成果名称',x.title)}<div class="two">${sel_('org_id','企业',orgOpts(),x.org_id,'请选择')}${sel_('person_id','贡献者',pplOpts(),x.person_id,'请选择')}</div><div class="two">${sel_('kind','类型',D.kinds,x.kind)}${sel_('state','状态',['已上线','演示版','建设中'],x.state||'已上线')}</div>${inp('link','体验链接',x.link,'placeholder="https://"')}${area('summary','一句话介绍',x.summary)}${area('points','能做什么（一行一条）',(x.points||[]).join('\n'))}<div style="display:flex;gap:18px">${chk('published','在展示平台公开',x.published??1)}${chk('featured','在首页推荐',x.featured)}</div>`,
+}
+const NEXT={'待审':['征集中','审核通过并发布','发到需求大厅，贡献者可以报名'],'对接中':['实施中','开始实施','和贡献者确认方案、报价、排期后点'],'实施中':['待验收','提交验收','贡献者说做完了，请企业按交付标准验收'],'待验收':['已完成','验收通过','企业确认达到交付标准']}
+function drawer(){
+ const d=$('#drawer')
+ if(!sel){d.classList.remove('open');return}
+ const {t,id}=sel, isNew=id==='new', x=isNew?{published:1}:byId(t,id)
+ if(!x){sel=null;d.classList.remove('open');return}
+ let head='',acts='',body='',menu=[]
+ if(t==='bids'){
+  const n=byId('needs',x.need_id),p=byId('people',x.person_id)
+  head=`<h2>${esc(x.name)}</h2><div class="meta">${st(x.kind)}${st(x.status)}</div>`
+  if(x.kind==='接单'&&x.status==='待处理'&&n&&n.status==='征集中') acts=`<button class="btn primary" data-do="choose">选定这位</button>`
+  else if(x.status==='待处理') acts=`<button class="btn primary" data-bid="已联系">标记已联系</button>`
+  if(x.status==='待处理') menu.push(['未选中','bid:未选中'])
+  body=`<div class="box"><h3>${x.kind==='接单'?'报名的需求':'邀请的贡献者'}</h3>${x.kind==='接单'?(n?`<a href="#" data-goto="needs:${esc(n.id)}" style="color:var(--warm);font-weight:600">${esc(n.title)}</a> ${st(n.status)}`:'需求已删除'):(p?`<a href="#" data-goto="people:${esc(p.id)}" style="color:var(--warm);font-weight:600">${esc(p.name)}</a> · ${esc(p.role)}`:'贡献者已删除')}</div>
+  <div class="box"><h3>${x.kind==='接单'?'方案说明':'企业想做什么'}</h3><p style="white-space:pre-line">${esc(x.message)}</p><dl class="kv" style="margin-top:10px"><dt>${x.kind==='接单'?'报价':'预算'}</dt><dd>${esc(x.quote||'—')}</dd><dt>${x.kind==='接单'?'工期':'期望完成'}</dt><dd>${esc(x.days||'—')}</dd><dt>提交</dt><dd>${esc(x.created)}</dd></dl></div>
+  <div class="box"><h3>联系方式</h3>${contact(x.contact)}</div>
+  ${x.kind==='邀请'&&x.status==='待处理'?'<div class="next">联系企业和贡献者拉群对接。企业确定要做时，用「发布需求」录入需求，再在需求里指派这位贡献者。</div>':''}`
+ }else{
+  const title=isNew?{needs:'发布需求',orgs:'录入企业',people:'录入贡献者',works:'录入成果'}[t]:(x.title||x.name)
+  const status=t==='works'?(x.published?'已发布':'未发布'):x.status
+  head=`<h2>${esc(title)}</h2>${isNew?'':`<div class="meta">${st(status)}${x.sample?'<span class="chip sample">示例</span>':''}<span class="chip">${esc(x.created)}</span></div>`}`
+  if(!isNew){
+   if(t==='orgs'&&x.status!=='已入驻') acts=`<button class="btn primary" data-status="已入驻">通过入驻</button>`
+   if(t==='people'&&x.status!=='已认证') acts=`<button class="btn primary" data-status="已认证">通过认证</button>`
+   if(t==='needs'&&NEXT[x.status]) acts=`<button class="btn primary" data-status="${NEXT[x.status][0]}">${NEXT[x.status][1]}</button>`
+   if(t==='needs'&&x.status==='已完成'&&!D.works.some(w=>w.need_id===x.id)) acts=`<button class="btn primary" data-do="publish">发布成果到展示平台</button>`
+   if(['orgs','people'].includes(t)&&x.status!=='退回') menu.push(['退回','status:退回'])
+   if(t==='needs'&&!['已完成','退回'].includes(x.status)) menu.push(['退回','status:退回'])
+   if(t==='needs'&&x.status==='退回') menu.push(['恢复为待审','status:待审'])
+   if(['orgs','people'].includes(t)&&x.status==='退回') menu.push(['恢复为待审','status:待审'])
+   if(t==='orgs') menu.push(['换企业标志','upload:org'])
+   if(t==='works') menu.push(['换封面图','upload:work'])
+   if(t==='people') menu.push(['换头像','upload:person'])
+  }
+  const tabs=!isNew&&t==='needs'?['info','bids','contact']:!isNew&&['orgs','people'].includes(t)?['info','contact']:['info']
+  if(!tabs.includes(dtab)) dtab='info'
+  let pane=''
+  if(dtab==='info'){
+   let hint=''
+   if(t==='needs'&&!isNew){
+    const hints={'待审':'审核时把交付标准写清楚，再点「审核通过并发布」。','征集中':'在「报名」页签里选定一位贡献者，或者在下面直接指派。','已完成':D.works.some(w=>w.need_id===x.id)?'成果已经发布到展示平台。':'验收完成了，可以把成果发布到展示平台。'}
+    if(hints[x.status]) hint=`<div class="next">${hints[x.status]}</div>`
+    if(['征集中','对接中','实施中'].includes(x.status)) hint+=`<div class="box"><h3>承接的贡献者</h3>${(()=>{const p=x.person_id&&byId('people',x.person_id);return p&&p.status!=='已认证'?`<p style="margin-bottom:8px;font-size:13px">已选定 <a href="#" data-goto="people:${esc(p.id)}" style="color:var(--warm);font-weight:600">${esc(p.name)}</a>，资料还没认证，通过后才在公开页显示。</p>`:''})()}<div style="display:flex;gap:8px"><select id="assign" style="flex:1;border:1px solid #e2dbd0;border-radius:9px;padding:7px">${opts(pplOpts(),x.person_id,'请选择')}</select><button class="btn ghost" data-do="assign">指派</button></div></div>`
+   }
+   if(t==='works'&&x.cover) hint=`<img class="thumb" src="${esc(rel(x.cover))}" alt="">`
+   if(t==='orgs'&&x.logo) hint=`<img class="thumb" src="${esc(rel(x.logo))}" alt="" style="max-width:220px">`
+   pane=hint+`<form id="f" style="display:grid;gap:12px">${FORM[t](x)}</form>`
+  }else if(dtab==='bids'){
+   const bs=D.bids.filter(b=>b.need_id===x.id)
+   pane=bs.length?bs.map(b=>`<div class="bid"><div class="h"><b>${esc(b.name)}</b>${st(b.status)}</div><p>${esc(b.message)}</p><div class="s" style="color:var(--faint);font-size:12px">报价 ${esc(b.quote||'—')} · 工期 ${esc(b.days||'—')} · ${esc(b.contact.person)} ${esc(b.contact.phone)}${b.contact.wechat?' · 微信 '+esc(b.contact.wechat):''}</div>${b.status==='待处理'&&x.status==='征集中'?`<div><button class="btn primary small" data-choose="${esc(b.id)}">选定这位</button></div>`:''}</div>`).join(''):'<div class="empty">还没有人报名</div>'
+  }else{
+   pane=`<div class="box"><h3>联系方式（只在后台可见）</h3>${contact(x.contact)}</div>`
+  }
+  body=(tabs.length>1?`<div class="dtabs" style="margin:-18px -22px 0">${tabs.map(k=>`<button data-tab="${k}" class="${dtab===k?'on':''}">${{info:'资料',bids:'报名 '+D.bids.filter(b=>b.need_id===x.id).length,contact:'联系方式'}[k]}</button>`).join('')}</div>`:'')+pane
+ }
+ d.innerHTML=`<div class="dh"><div style="min-width:0">${head}</div><div class="acts">${acts}${menu.length?`<div class="menu"><button class="btn ghost" data-menu>更多 ▾</button><div>${menu.map(([l,a])=>`<button data-m="${a}" class="${l==='退回'?'red':''}">${l}</button>`).join('')}</div></div>`:''}<button class="x" data-close aria-label="关闭">×</button></div></div>
+ <div class="db">${body}</div>
+ ${t!=='bids'&&dtab==='info'?`<div class="df"><span class="err" id="err"></span><button class="btn ${isNew?'primary':'ghost'}" data-save>${isNew?'保存并发布':'保存修改'}</button></div>`:''}`
+ d.classList.add('open')
+}
+function fields(){
+ const f=$('#f'), out={}
+ for(const el of f.elements){if(!el.name)continue;out[el.name]=el.type==='checkbox'?el.checked:el.value}
+ return out
+}
+
+// ---------- 渲染与事件 ----------
+function render(){
+ nav()
+ $('#where').textContent=VIEWS.find(([k])=>view===k)[1]
+ $('#main').innerHTML=view==='home'?home():list()
+ document.querySelectorAll('table').forEach(table=>{
+  const scroll=document.createElement('div')
+  scroll.className='table-wrap'
+  table.replaceWith(scroll)
+  scroll.append(table)
+  table.querySelectorAll('tr[data-open]').forEach(row=>{row.tabIndex=0})
+ })
+ drawer()
+}
+document.addEventListener('keydown',e=>{
+ if((e.key==='Enter'||e.key===' ')&&e.target.matches('tr[data-open]')){
+  e.preventDefault()
+  e.target.click()
+ }
+})
+document.addEventListener('click',async e=>{
+ const t=e.target.closest('button,a,tr'); if(!t) return
+ const ds=t.dataset
+ if(!e.target.closest('.menu')) document.querySelectorAll('.menu.open').forEach(m=>m.classList.remove('open'))
+ if(ds.view){view=ds.view;filter=ds.stage||'';query='';sel=null;render();window.scrollTo(0,0)}
+ else if(ds.filter!==undefined){filter=ds.filter;render()}
+ else if(ds.open||ds.goto){e.preventDefault();const [tb,id]=(ds.open||ds.goto).split(':');if(ds.goto){view=tb;filter=''};sel={t:tb,id};dtab='info';render()}
+ else if(ds.new){sel={t:ds.new,id:'new'};dtab='info';if(view==='home'||view!==ds.new){view=ds.new;filter=''}render()}
+ else if('close' in ds){sel=null;render()}
+ else if(ds.tab){dtab=ds.tab;drawer()}
+ else if('menu' in ds){t.parentElement.classList.toggle('open')}
+ else if(ds.m){
+  const [k,v]=ds.m.split(':')
+  if(k==='status') act({do:{orgs:'org_status',people:'person_status',needs:'need_status'}[sel.t],id:sel.id,status:v},'已改为「'+v+'」')
+  else if(k==='bid') act({do:'bid_status',id:sel.id,status:v},'已标记')
+  else if(k==='upload'){const f=$('#file');f.dataset.kind=v;f.click()}
+ }
+ else if(ds.status){
+  const map={orgs:'org_status',people:'person_status',needs:'need_status'}
+  act({do:map[sel.t],id:sel.id,status:ds.status},'已改为「'+ds.status+'」')
+ }
+ else if(ds.bid) act({do:'bid_status',id:sel.id,status:ds.bid},'已标记')
+ else if(ds.do==='choose') act({do:'choose',id:sel.id},'已选定，需求进入对接中')
+ else if(ds.choose) act({do:'choose',id:ds.choose},'已选定，需求进入对接中')
+ else if(ds.do==='assign') act({do:'assign',id:sel.id,person_id:$('#assign').value},'已指派')
+ else if(ds.do==='publish'){const n=byId('needs',sel.id);act({do:'publish',id:sel.id,title:n.title},'已生成成果，补上封面和体验链接再推荐')}
+ else if('save' in ds){
+  const isNew=sel.id==='new'
+  try{
+   const x=await call('api/admin/act',{do:isNew?'create':'save',table:sel.t,id:isNew?undefined:sel.id,fields:fields()})
+   D=x.data; if(isNew) sel={t:sel.t,id:x.id}; render(); toast(isNew?'已保存并发布':'已保存')
+  }catch(err){$('#err').textContent=err.message}
+ }
+ else if(t.id==='clear'){
+  if(confirm('删掉全部示例企业、贡献者、需求和成果？真实数据不受影响。')) act({do:'clear_samples'},'示例已清掉')
+ }
+})
+document.addEventListener('compositionend',e=>{if(e.target.id==='q')e.target.dispatchEvent(new Event('input',{bubbles:true}))})
+document.addEventListener('input',e=>{if(e.target.id==='q'&&!e.isComposing){query=e.target.value;const p=e.target.selectionStart;render();const q=$('#q');q.focus();q.setSelectionRange(p,p)}})
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sel){sel=null;render()}})
+$('#file').onchange=async e=>{
+ const file=e.target.files[0]; e.target.value=''; if(!file) return
+ // 先缩到 1600 像素以内再传，服务端只收 2 MB。
+ const img=await createImageBitmap(file), s=Math.min(1,1600/Math.max(img.width,img.height)), c=document.createElement('canvas')
+ c.width=Math.round(img.width*s); c.height=Math.round(img.height*s); c.getContext('2d').drawImage(img,0,0,c.width,c.height)
+ const data=c.toDataURL(file.type==='image/png'?'image/png':'image/jpeg',.88)
+ try{const x=await call('api/admin/upload',{kind:e.target.dataset.kind,id:sel.id,data});D=x.data;render();toast('图片已更新')}catch(err){toast(err.message)}
+}
+call('api/admin/all').then(x=>{D=x;render()}).catch(e=>{$('#main').innerHTML='<div class="empty">'+esc(e.message)+'</div>'})
+</script>
+</html>

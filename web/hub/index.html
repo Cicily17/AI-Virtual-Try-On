@@ -1,0 +1,478 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>暖城多味 · 鄂尔多斯企业 AI 赋能平台</title>
+<link rel="icon" href="img/mark.svg">
+<script src="img/ui/design.js"></script>
+<style>
+:root{
+ --ok:#12714f;--ok-soft:#e2f6ed;--blue:#2d63c8;--blue-soft:#e4ecfb;--amber:#875816;--amber-soft:#fbf0d9;
+ --violet:#6b4bc8;--violet-soft:#eee8fb;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--warm);outline-offset:2px}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+.muted{color:var(--sub)}
+.faint{color:var(--faint);font-size:13px}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:10px 18px;font-weight:600;font-size:14px;white-space:nowrap;transition:transform .15s,box-shadow .15s,background .15s}
+.btn.primary:hover{background:var(--warm-d);transform:translateY(-1px)}
+.btn.dark{background:var(--navy);color:#fff}
+.btn.dark:hover{background:var(--navy-2)}
+.btn.ghost{background:var(--paper);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.btn.ghost:hover{box-shadow:inset 0 0 0 1px #d8cfc2}
+.btn svg{width:16px;height:16px}
+
+/* 通用：卡片、标签、状态 */
+.card{background:var(--paper);border-radius:var(--r);box-shadow:var(--shadow);border:1px solid #f0ebe4}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:999px;font-size:12px;background:var(--gray-soft);color:var(--sub);white-space:nowrap;font-weight:500}
+.chip.warm{background:var(--warm-soft);color:var(--warm-d)}
+.chip.sample{background:#fff4d6;color:#8a6100;border:1px dashed #e3c36d}
+.st{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.st::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.st.s1{background:var(--ok-soft);color:var(--ok)}.st.s2{background:var(--blue-soft);color:var(--blue)}.st.s3{background:var(--amber-soft);color:var(--amber)}
+.st.s4{background:var(--violet-soft);color:var(--violet)}.st.s5{background:var(--gray-soft);color:#4c5160}
+.st.live{background:var(--ok-soft);color:var(--ok)}.st.demo{background:var(--gray-soft);color:#4c5160}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.sec{padding:56px 0}
+.sec-h{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:22px}
+.sec-h h2{font:700 26px/1.25 var(--serif);letter-spacing:.02em}
+.sec-h p{color:var(--sub);margin-top:6px}
+.more{color:var(--warm);font-weight:600;font-size:14px;white-space:nowrap}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.filters button{border:0;background:var(--paper);box-shadow:inset 0 0 0 1px var(--line);border-radius:999px;padding:6px 14px;font-size:13px;color:var(--sub)}
+.grid{display:grid;gap:20px}
+.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:repeat(2,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.empty{padding:40px;text-align:center;color:var(--faint);border:1px dashed var(--line);border-radius:var(--r)}
+
+/* 成果卡 */
+.work{overflow:hidden;display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s}
+.work:hover{transform:translateY(-3px);box-shadow:0 2px 4px #1d243312,0 18px 40px #1d243318}
+.cover{aspect-ratio:16/9;background:linear-gradient(135deg,#f6e2d6,#e9e3f6);position:relative;overflow:hidden}
+.cover img{width:100%;height:100%;object-fit:cover;object-position:top}
+.cover .ph{position:absolute;inset:0;display:grid;place-items:center;font:700 22px/1.3 var(--serif);color:#9a5a3b;text-align:center;padding:20px;letter-spacing:.06em}
+.cover .chips{position:absolute;left:12px;top:12px;display:flex;gap:6px}
+.cover .chips .chip{background:#fffffff0}
+.work .body{padding:18px 20px 20px;display:flex;flex-direction:column;gap:8px;flex:1}
+.work h3{font-size:18px}
+.work .by{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--sub)}
+.work p{color:var(--sub);font-size:14px}
+.work .foot{margin-top:auto;padding-top:8px;display:flex;justify-content:space-between;align-items:center}
+
+/* 企业卡 */
+.org{padding:20px;display:flex;flex-direction:column;gap:12px;transition:transform .2s}
+.org:hover{transform:translateY(-2px)}
+.org .top{display:flex;gap:14px;align-items:center}
+.logo{width:56px;height:56px;border-radius:14px;flex:none;display:grid;place-items:center;background:#f4f1ec;overflow:hidden;font:700 22px/1 var(--serif);color:var(--warm-d)}
+.logo img{width:100%;height:100%;object-fit:contain;padding:4px;background:#fff}
+.org h3{font-size:17px}
+.org p{font-size:14px;color:var(--sub);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+
+/* 运作方式 */
+.band{background:linear-gradient(120deg,var(--warm),#e0763f);color:#fff;border-radius:24px;padding:34px 40px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.band h2{font:700 26px/1.3 var(--serif)}
+.band p{color:#ffe7da;margin-top:6px}
+
+/* 社区 */
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:24px}
+.tabs a{padding:14px 18px;color:var(--sub);font-weight:600;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs a.on{color:var(--ink);border-color:var(--warm)}
+.tabs a span{font-weight:500;color:var(--faint);margin-left:4px;font-size:13px}
+.need{padding:20px 22px;display:grid;grid-template-columns:1fr auto;gap:8px 20px;align-items:start;transition:box-shadow .2s}
+.need h3{font-size:17px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.need .meta{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--sub)}
+.need .meta b{color:var(--ink);font-weight:600}
+.need p{grid-column:1/-1;color:var(--sub);font-size:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.need .side{display:flex;flex-direction:column;align-items:end;gap:8px}
+.person{padding:22px;display:flex;flex-direction:column;gap:10px}
+.person .top{display:flex;gap:14px;align-items:center}
+.avatar{width:52px;height:52px;border-radius:50%;flex:none;display:grid;place-items:center;font:700 20px/1 var(--serif);color:#fff;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.person h3{font-size:17px}
+.person p{color:var(--sub);font-size:14px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.person .foot{display:flex;gap:8px;margin-top:auto;padding-top:6px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.steps .card{padding:22px}
+.steps .n{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--navy);color:#fff;font-weight:700;font-size:14px;margin-bottom:12px}
+.steps h3{font-size:16px;margin-bottom:6px}
+.steps p{font-size:13px;color:var(--sub)}
+.loop{margin-top:16px;padding:18px 22px;border-radius:var(--r);background:var(--navy);color:#fff;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.loop b{color:#ff9b6b}
+
+/* 详情页 */
+.crumb{font-size:13px;color:var(--faint);padding:22px 0 8px}
+.crumb a:hover{color:var(--warm)}
+.detail{display:grid;grid-template-columns:1fr 340px;gap:28px;align-items:start;padding-bottom:64px}
+.detail .main{padding:30px}
+.detail h1{font:700 30px/1.3 var(--serif);letter-spacing:.02em}
+.detail h2{font-size:17px;margin:26px 0 10px}
+.detail .text{white-space:pre-line;color:#3a3f4c}
+.aside{display:flex;flex-direction:column;gap:16px;position:sticky;top:86px}
+.aside .card{padding:22px}
+.kv{display:grid;grid-template-columns:76px 1fr;gap:10px 12px;font-size:14px}
+.kv dt{color:var(--faint)}
+.kv dd{margin:0;font-weight:500}
+.track{display:flex;gap:0;margin:18px 0 4px}
+.track div{flex:1;text-align:center;font-size:12px;color:var(--faint);position:relative;padding-top:18px}
+.track div::before{content:"";position:absolute;top:5px;left:0;right:0;height:3px;background:var(--line)}
+.track div::after{content:"";position:absolute;top:0;left:50%;margin-left:-6px;width:12px;height:12px;border-radius:50%;background:#fff;border:3px solid var(--line)}
+.track div.past{color:var(--ink);font-weight:600}
+.track div.past::before{background:var(--warm)}
+.track div.past::after{border-color:var(--warm);background:var(--warm)}
+.track div.cur::after{box-shadow:0 0 0 4px var(--warm-soft)}
+.track div.cur::before{background:linear-gradient(90deg,var(--warm) 50%,var(--line) 50%)}
+.track div:first-child::before{left:50%}.track div:last-child::before{right:50%}
+.track div.cur:first-child::before{background:var(--line)}
+.bigcover{border-radius:14px;overflow:hidden;margin:22px 0 4px;border:1px solid var(--line)}
+.bigcover img{display:block;width:100%}
+.points{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.points li{display:flex;gap:10px;align-items:flex-start}
+.points li::before{content:"";flex:none;margin-top:8px;width:7px;height:7px;border-radius:2px;background:var(--warm);transform:rotate(45deg)}
+.mini{display:flex;gap:12px;align-items:center;padding:12px;border-radius:12px;border:1px solid var(--line);transition:border-color .2s}
+.mini:hover{border-color:#d8cfc2}
+.mini b{display:block;font-size:14px}
+.mini span{font-size:12px;color:var(--faint)}
+.list{display:grid;gap:10px}
+
+/* 弹窗表单 */
+dialog{border:0;border-radius:22px;padding:0;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);box-shadow:0 30px 80px #0006;color:var(--ink)}
+dialog::backdrop{background:#16213a99;backdrop-filter:blur(3px)}
+.dlg{display:flex;flex-direction:column;max-height:calc(100dvh - 24px)}
+.dlg header{position:static;background:none;backdrop-filter:none;border-bottom:1px solid var(--line);padding:20px 24px;display:flex;justify-content:space-between;align-items:start;gap:16px}
+.dlg header h2{font:700 21px/1.3 var(--serif)}
+.dlg header p{font-size:13px;color:var(--sub);margin-top:4px}
+.x{border:0;background:var(--gray-soft);width:32px;height:32px;border-radius:50%;flex:none;font-size:18px;line-height:1;color:var(--sub)}
+.dlg form{padding:20px 24px;overflow:auto;display:grid;gap:14px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:grid;gap:6px;font-size:13px;font-weight:600;color:#3a3f4c}
+label i{font-style:normal;color:var(--warm);margin-left:2px}
+input,select,textarea{border:1px solid #e2dbd0;border-radius:11px;padding:10px 12px;background:#fdfbf8;font-weight:400;font-size:14px;width:100%}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--warm);box-shadow:0 0 0 3px var(--warm-soft);background:#fff}
+textarea{resize:vertical;min-height:84px}
+.hint{font-size:12px;color:var(--faint);font-weight:400}
+.secure{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--sub);background:#f6f2ec;border-radius:10px;padding:9px 12px}
+.dlg footer{padding:16px 24px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}
+.err{color:#c0392b;font-size:13px}
+.done{padding:44px 30px;text-align:center}
+.done .ok{width:60px;height:60px;border-radius:50%;background:var(--ok-soft);color:var(--ok);display:inline-grid;place-items:center;font-size:30px;margin-bottom:14px}
+.done h2{font:700 22px/1.3 var(--serif);margin-bottom:8px}
+.trap{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+
+footer.site{background:var(--navy);color:#aeb6cc;padding:40px 0;font-size:13px;margin-top:20px}
+footer.site .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+footer.site b{color:#fff;font:700 17px/1 var(--serif);letter-spacing:.08em}
+footer.site a:hover{color:#fff}
+
+</style>
+<link rel="stylesheet" href="img/ui/design.css">
+<link rel="stylesheet" href="img/ui/site.css">
+<link rel="stylesheet" href="img/ui/cloud.css">
+<header class="mast"><div class="wrap bar">
+ <a class="brand" href="#/"><img src="img/mark.svg" alt=""><span><b>暖城多味</b><small>NUANCHENG DUOWEI</small></span></a>
+ <nav class="switch" aria-label="主导航"><a id="sw-show" href="#/">企业展示</a><a href="#/works">AI 成果</a><a href="#/orgs">入驻企业</a><a id="sw-comm" href="#/community">贡献者社区</a></nav>
+ <div data-switcher></div>
+ <button id="search" title="查找 AI 方案 (⌘ K)" aria-label="查找 AI 方案" data-guide></button>
+ <button class="btn primary" id="cta"></button>
+</div></header>
+<main id="app"></main>
+<footer class="site"><div class="wrap">
+ <div><b>暖城多味</b><p style="margin-top:10px">企业入驻展示 · 贡献者社区 · 鄂尔多斯</p></div>
+ <div style="display:flex;gap:22px;align-items:end;flex-wrap:wrap"><a href="#/orgs">入驻企业</a><a href="#/works">AI 成果</a><a href="#/community">需求大厅</a><a href="#/people">贡献者</a><a href="admin" data-page="admin">运营入口</a></div>
+</div></footer>
+
+<dialog id="dlg" aria-label="申请表单"></dialog>
+<dialog id="guide" aria-labelledby="guide-title"></dialog>
+<script src="img/ui/showcase.js"></script>
+<script src="img/ui/cloud.js"></script>
+
+<script>
+const $=s=>document.querySelector(s)
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+let D=null
+const HUES=['#d4572a','#2d63c8','#1f8a5b','#6b4bc8','#b7791f','#c0392b','#16213a']
+const hue=s=>HUES[[...String(s)].reduce((a,c)=>a+c.charCodeAt(0),0)%HUES.length]
+const STC={'征集中':'s1','对接中':'s2','实施中':'s3','待验收':'s4','已完成':'s5'}
+const st=s=>`<span class="st ${STC[s]||'s5'}">${esc(s)}</span>`
+const sample=x=>x.sample?'<span class="chip sample" title="演示用的示例数据">示例</span>':''
+const org=id=>D.orgs.find(o=>o.id===id)
+const person=id=>D.people.find(p=>p.id===id)
+const logo=o=>`<span class="logo">${o&&o.logo?`<img src="${esc(o.logo)}" alt="">`:esc((o?.name||'?')[0])}</span>`
+const avatar=(p,size)=>`<span class="avatar" style="background:${hue(p.name)};${size?`width:${size}px;height:${size}px;font-size:${size*.4}px`:''}">${p.avatar?`<img src="${esc(p.avatar)}" alt="">`:esc(p.name[0])}</span>`
+const arrow='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
+const out='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>'
+
+// ---------- 卡片 ----------
+function workCard(w){
+ const art=coverArt(w)
+ const o=org(w.org_id),p=person(w.person_id)
+ return `<a class="card work${w===D.works[0]?' frame':''}" href="#/work/${esc(w.id)}">
+ <div class="cover">${art?`<img src="${esc(art)}" alt="">`:`<div class="ph">${esc(w.title)}</div>`}
+  <div class="chips"><span class="chip warm">${esc(w.kind)}</span>${sample(w)}</div></div>
+ <div class="body"><h3>${esc(w.title)}</h3>
+  <div class="by">${o?esc(o.name):''}${p?` · 贡献者 ${esc(p.name)}`:''}</div>
+  <p>${esc(w.summary)}</p>
+  <div class="foot"><span class="st ${w.state==='已上线'?'live':'demo'}">${esc(w.state||'')}</span><span class="more">看详情 →</span></div></div></a>`
+}
+function orgCard(o){
+ return `<a class="card org" href="#/org/${esc(o.id)}"><div class="top">${logo(o)}<div><h3>${esc(o.name)}</h3><div class="faint">${esc(o.industry)} · ${esc(o.region||'')}</div></div></div>
+ <p>${esc(o.intro)}</p><div class="tags">${sample(o)}${(o.tags||[]).slice(0,3).map(t=>`<span class="chip">${esc(t)}</span>`).join('')}</div></a>`
+}
+function needCard(n){
+ return `<a class="card need" href="#/need/${esc(n.id)}"><div><h3>${esc(n.title)} ${sample(n)}</h3>
+ <div class="meta"><span>${esc(n.org_name||'')}</span><span class="chip warm">${esc(n.kind)}</span><span>预算 <b>${esc(n.budget||'面议')}</b></span>${n.due?`<span>期望 <b>${esc(n.due)}</b></span>`:''}</div></div>
+ <div class="side">${st(n.status)}${n.status==='征集中'?`<span class="faint">已报名 ${n.bids} 人</span>`:''}</div>
+ <p>${esc(n.background)}</p></a>`
+}
+function personCard(p){
+ return `<div class="card person"><a class="top" href="#/person/${esc(p.id)}">${avatar(p)}<div><h3>${esc(p.name)}</h3><div class="faint">${esc(p.role)}${p.city?' · '+esc(p.city):''}</div></div></a>
+ <div class="tags">${sample(p)}${(p.skills||[]).map(s=>`<span class="chip">${esc(s)}</span>`).join('')}</div>
+ <p>${esc(p.intro)}</p>
+ <div class="foot"><a class="btn ghost" href="#/person/${esc(p.id)}">看主页</a><button class="btn dark" data-invite="${esc(p.id)}">邀请对接</button></div></div>`
+}
+const filters=(items,on,key)=>`<div class="filters">${['全部',...items].map(x=>`<button data-${key}="${esc(x)}" aria-pressed="${x===on}" class="${x===on?'on':''}">${esc(x)}</button>`).join('')}</div>`
+
+// ---------- 页面 ----------
+const PAGES={
+ home(){
+  const works=D.works, orgs=D.orgs, open=D.needs.filter(n=>n.status==='征集中')
+  if(design()==='cloud')return hero(works)+cloudHome(works,orgs,open)
+  return hero(works)+`
+  <section class="sec spotlight"><div class="wrap">
+   <div class="sec-h"><h2>精选 AI 成果</h2><a class="more" href="#/works">全部成果 ${icon('arrow')}</a></div>
+   <div class="grid gallery">${works.slice(0,3).map(workCard).join('')||'<div class="empty">还没有发布的成果</div>'}</div>
+  </div></section>
+  <section class="sec tinted"><div class="wrap">
+   <div class="sec-h"><h2>入驻企业</h2><a class="more" href="#/orgs">全部企业 ${icon('arrow')}</a></div>
+   <div class="grid g3">${orgs.slice(0,6).map(orgCard).join('')||'<div class="empty">暂时没有入驻企业</div>'}</div>
+  </div></section>
+  <section class="sec"><div class="wrap">
+   <div class="sec-h"><h2>正在征集的需求</h2><a class="more" href="#/community">需求大厅 ${icon('arrow')}</a></div>
+   <div class="grid" style="gap:14px">${open.slice(0,3).map(needCard).join('')||'<div class="empty">暂时没有征集中的需求</div>'}</div>
+   <div class="band"><div><h2>想让 AI 帮企业做点什么？</h2><p>说说你的想法，暖城多味帮你梳理需求、找到合适的贡献者。<a href="#/flow">了解协作流程 →</a></p></div><button class="btn primary" data-open="need">发布需求 ${arrow}</button></div>
+  </div></section>`
+ },
+ orgs(arg){
+  const on=arg||'全部', list=D.orgs.filter(o=>on==='全部'||o.industry===on)
+  return `<section class="sec"><div class="wrap"><div class="sec-h"><div><h2>入驻企业</h2><p>共 ${D.orgs.length} 家。</p></div><button class="btn primary" data-open="org">申请入驻</button></div>
+  ${filters(D.industries.filter(i=>D.orgs.some(o=>o.industry===i)),on,'ind')}
+  <div class="grid g3">${list.map(orgCard).join('')||'<div class="empty">这个行业还没有入驻企业</div>'}</div></div></section>`
+ },
+ works(arg){
+  const on=arg||'全部', list=D.works.filter(w=>on==='全部'||w.kind===on)
+  return `<section class="sec"><div class="wrap"><div class="sec-h"><div><h2>AI 成果</h2><p>贡献者为入驻企业交付的产品。</p></div></div>
+  ${filters(D.kinds.filter(k=>D.works.some(w=>w.kind===k)),on,'wk')}
+  <div class="grid gallery">${list.map(workCard).join('')||'<div class="empty">这一类还没有成果</div>'}</div></div></section>`
+ },
+ org(id){
+  const o=org(id); if(!o) return missing()
+  const works=D.works.filter(w=>w.org_id===id), needs=D.needs.filter(n=>n.org_id===id)
+  return `<div class="wrap"><div class="crumb"><a href="#/">首页</a> / <a href="#/orgs">入驻企业</a> / ${esc(o.name)}</div>
+  <div class="detail"><div class="card main">
+   <div style="display:flex;gap:18px;align-items:center">${logo(o).replace('class="logo"','class="logo" style="width:76px;height:76px"')}<div><h1>${esc(o.name)}</h1><div class="tags" style="margin-top:8px">${sample(o)}<span class="chip">${esc(o.industry)}</span>${(o.tags||[]).map(t=>`<span class="chip">${esc(t)}</span>`).join('')}</div></div></div>
+   <h2>企业介绍</h2><p class="text">${esc(o.intro)}</p>
+   <h2>AI 成果</h2>${works.length?`<div class="grid g2">${works.map(workCard).join('')}</div>`:'<p class="muted">还没有发布的成果。</p>'}
+   ${needs.length?`<h2>在社区的需求</h2><div class="grid" style="gap:12px">${needs.map(needCard).join('')}</div>`:''}
+  </div>
+  <div class="aside"><div class="card"><dl class="kv"><dt>行业</dt><dd>${esc(o.industry)}</dd><dt>所在地</dt><dd>${esc(o.region||'—')}</dd><dt>入驻时间</dt><dd>${esc((o.created||'').slice(0,10))}</dd>${o.site?`<dt>官网</dt><dd><a href="${esc(o.site)}" target="_blank" rel="noopener" style="color:var(--warm)">${esc(o.site.replace(/^https?:\/\//,''))}</a></dd>`:''}</dl></div>
+   <div class="card"><h3 style="font-size:16px;margin-bottom:6px">想和这家企业合作？</h3><p class="muted" style="font-size:14px;margin-bottom:14px">留下你的信息，暖城多味会帮你对接。</p><button class="btn primary" style="width:100%" data-open="person">成为贡献者</button></div></div>
+  </div></div>`
+ },
+ work(id){
+  const w=D.works.find(x=>x.id===id); if(!w) return missing()
+  const o=org(w.org_id),p=person(w.person_id),n=D.needs.find(x=>x.id===w.need_id)
+  return `<div class="wrap"><div class="crumb"><a href="#/">首页</a> / <a href="#/works">AI 成果</a> / ${esc(w.title)}</div>
+  <div class="detail"><div class="card main">
+   <div class="tags" style="margin-bottom:10px"><span class="chip warm">${esc(w.kind)}</span><span class="st ${w.state==='已上线'?'live':'demo'}">${esc(w.state||'')}</span>${sample(w)}</div>
+   <h1>${esc(w.title)}</h1><p class="muted" style="margin-top:8px;font-size:16px">${esc(w.summary)}</p>
+   ${w.cover?`<div class="bigcover"><img src="${esc(w.cover)}" alt=""></div>`:''}
+   ${(w.points||[]).length?`<h2>能做什么</h2><ul class="points">${w.points.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+   ${n?`<h2>从需求到上线</h2><p class="muted" style="font-size:14px;margin-bottom:12px">查看最初的需求和交付标准。</p><a class="mini" href="#/need/${esc(n.id)}"><div><b>${esc(n.title)}</b><span>${esc(n.org_name)} · ${esc(n.status)}</span></div></a>`:''}
+  </div>
+  <div class="aside">${w.link?`<a class="btn primary" style="padding:14px" href="${esc(w.link)}" target="_blank" rel="noopener">${out} 立即体验</a>`:''}
+   <div class="card"><dl class="kv">${o?`<dt>企业</dt><dd><a href="#/org/${esc(o.id)}" style="color:var(--warm)">${esc(o.name)}</a></dd>`:''}${p?`<dt>贡献者</dt><dd><a href="#/person/${esc(p.id)}" style="color:var(--warm)">${esc(p.name)}</a></dd>`:''}<dt>类型</dt><dd>${esc(w.kind)}</dd><dt>发布</dt><dd>${esc((w.created||'').slice(0,10))}</dd></dl></div>
+   <div class="card"><h3 style="font-size:16px;margin-bottom:6px">也想做一个？</h3><p class="muted" style="font-size:14px;margin-bottom:14px">把需求告诉暖城多味，社区里的贡献者来接单。</p><button class="btn dark" style="width:100%" data-open="need">发布需求</button></div></div>
+  </div></div>`
+ },
+ community(arg){return community('needs',arg)},
+ people(arg){return community('people',arg)},
+ flow(){return community('flow')},
+ need(id){
+  const n=D.needs.find(x=>x.id===id); if(!n) return missing()
+  const o=org(n.org_id),p=person(n.person_id),w=D.works.find(x=>x.need_id===id), i=D.steps.indexOf(n.status)
+  return `<div class="wrap"><div class="crumb"><a href="#/community">贡献者社区</a> / <a href="#/community">需求大厅</a> / ${esc(n.title)}</div>
+  <div class="detail"><div class="card main">
+   <div class="tags" style="margin-bottom:10px">${st(n.status)}<span class="chip warm">${esc(n.kind)}</span>${sample(n)}</div>
+   <h1>${esc(n.title)}</h1>
+   <div class="track">${D.steps.map((s,k)=>`<div class="${k<=i?'past':''} ${k===i?'cur':''}">${esc(s)}</div>`).join('')}</div>
+   <h2>需求背景</h2><p class="text">${esc(n.background)}</p>
+   ${n.deliver?`<h2>交付标准</h2><p class="text">${esc(n.deliver)}</p>`:''}
+   ${p?`<h2>承接的贡献者</h2><a class="mini" href="#/person/${esc(p.id)}">${avatar(p,40)}<div><b>${esc(p.name)}</b><span>${esc(p.role)}</span></div></a>`:n.person_id?'<h2>承接的贡献者</h2><p class="muted">已选定，贡献者资料还在认证中。</p>':''}
+   ${w?`<h2>交付成果</h2><a class="mini" href="#/work/${esc(w.id)}"><div><b>${esc(w.title)}</b><span>${esc(w.state)} · 已发布到展示平台</span></div></a>`:''}
+  </div>
+  <div class="aside">
+   <div class="card"><dl class="kv"><dt>发布企业</dt><dd>${o?`<a href="#/org/${esc(o.id)}" style="color:var(--warm)">${esc(n.org_name)}</a>`:esc(n.org_name||'—')}</dd><dt>类型</dt><dd>${esc(n.kind)}</dd><dt>预算</dt><dd>${esc(n.budget||'面议')}</dd><dt>期望完成</dt><dd>${esc(n.due||'—')}</dd><dt>已报名</dt><dd>${n.bids} 人</dd></dl></div>
+   ${n.status==='征集中'?`<button class="btn primary" style="padding:14px" data-bid="${esc(n.id)}">报名接单 ${arrow}</button><p class="faint" style="text-align:center">暖城多味会和企业一起看方案，选定后联系你。</p>`:`<div class="card"><p class="muted" style="font-size:14px">这个需求已经${esc(n.status)}，不再接受报名。去<a href="#/community" style="color:var(--warm)">需求大厅</a>看看别的。</p></div>`}
+  </div></div></div>`
+ },
+ person(id){
+  const p=person(id); if(!p) return missing()
+  const works=D.works.filter(w=>w.person_id===id), needs=D.needs.filter(n=>n.person_id===id)
+  return `<div class="wrap"><div class="crumb"><a href="#/community">贡献者社区</a> / <a href="#/people">贡献者</a> / ${esc(p.name)}</div>
+  <div class="detail"><div class="card main">
+   <div style="display:flex;gap:18px;align-items:center">${avatar(p,76)}<div><h1>${esc(p.name)}</h1><div class="faint" style="margin-top:4px">${esc(p.role)}${p.city?' · '+esc(p.city):''}</div></div></div>
+   <div class="tags" style="margin-top:16px">${sample(p)}${(p.skills||[]).map(s=>`<span class="chip">${esc(s)}</span>`).join('')}</div>
+   <h2>自我介绍</h2><p class="text">${esc(p.intro)}</p>
+   ${p.cases?`<h2>做过的项目</h2><p class="text">${esc(p.cases)}</p>`:''}
+   ${works.length?`<h2>在平台交付的成果</h2><div class="grid g2">${works.map(workCard).join('')}</div>`:''}
+   ${needs.length?`<h2>承接的需求</h2><div class="list">${needs.map(n=>`<a class="mini" href="#/need/${esc(n.id)}"><div style="flex:1"><b>${esc(n.title)}</b><span>${esc(n.org_name)}</span></div>${st(n.status)}</a>`).join('')}</div>`:''}
+  </div>
+  <div class="aside"><button class="btn primary" style="padding:14px" data-invite="${esc(p.id)}">邀请对接 ${arrow}</button><p class="faint" style="text-align:center">企业可以直接挑贡献者。暖城多味收到后帮你们牵线。</p></div>
+  </div></div>`
+ },
+}
+function community(tab,arg){
+ const open=D.needs.filter(n=>n.status==='征集中').length
+ let body=''
+ if(tab==='needs'){
+  const [kind,status]=D.steps.includes(arg)?['全部',arg]:(arg||'全部').split('|')
+  const list=D.needs.filter(n=>(kind==='全部'||n.kind===kind)&&(!status||status==='全部'||n.status===status))
+  list.sort((a,b)=>Number(b.status==='征集中')-Number(a.status==='征集中'))
+  body=`<div class="facets"><div>项目类型${filters(D.kinds,kind,'nk')}</div>
+    <div>项目进度${filters(D.steps,status||'全部','progress')}</div></div>
+    <div class="grid demand-list">${list.map(needCard).join('')||'<div class="empty">没有符合的需求。<a class="more" href="#/community">清除筛选</a></div>'}</div>`
+ }else if(tab==='people'){
+  const on=arg||'全部', list=D.people.filter(p=>on==='全部'||p.role===on)
+  body=`${filters(D.roles,on,'role')}<div class="grid g3">${list.map(personCard).join('')||'<div class="empty">这一类还没有贡献者</div>'}</div>`
+ }else{
+  body=`<div class="steps">
+   <div class="card"><span class="n">01</span><h3>明确交付标准</h3><p>企业提出需求，暖城多味审核、拆解，写清交付标准再发出来。</p></div>
+   <div class="card"><span class="n">02</span><h3>报名或邀请</h3><p>贡献者报名，附方案、报价与排期；企业也可以直接邀请贡献者。</p></div>
+   <div class="card"><span class="n">03</span><h3>开发与制作</h3><p>贡献者按约定推进项目，企业分阶段检查进度。</p></div>
+   <div class="card"><span class="n">04</span><h3>验收与结算</h3><p>按标准验收、结算；成果发布到展示平台，贡献者可以展示自己的作品。</p></div></div>
+   <div class="loop"><span>项目经验</span><b>暖城多味会把成熟的做法整理成服务套餐，供更多企业使用。</b></div>
+   <div class="sec-h" style="margin-top:40px"><div><h2>项目类型</h2><p>查看各类需求与已发布成果的数量。</p></div></div>
+   <div class="grid g3">${D.kinds.map(k=>`<div class="card" style="padding:20px"><h3 style="font-size:16px">${esc(k)}</h3><p class="faint" style="margin-top:4px">${D.needs.filter(n=>n.kind===k).length} 个需求 · ${D.works.filter(w=>w.kind===k).length} 个成果</p></div>`).join('')}</div>`
+ }
+ return `<section class="cband"><div class="wrap">
+  <div><span class="eyebrow">ORDOS / COMMUNITY</span><h1>贡献者社区</h1>
+  <p>从本地企业的需求出发，找到适合你的 AI 项目。</p>
+  <div class="acts"><button class="btn primary" data-open="person">成为贡献者 ${arrow}</button><button class="btn ghost" data-open="need">企业发布需求</button></div></div>
+  ${buddies()}</div></section>
+  <div class="wrap" style="padding-bottom:64px"><nav class="tabs"><a href="#/community" class="${tab==='needs'?'on':''}">需求大厅<span>${open} 个征集中</span></a><a href="#/people" class="${tab==='people'?'on':''}">贡献者<span>${D.people.length}</span></a><a href="#/flow" class="${tab==='flow'?'on':''}">怎么协作</a></nav>${body}</div>`
+}
+const missing=()=>`<div class="wrap sec"><div class="empty">找不到这一页，可能还在审核或已下线。<br><a class="more" href="#/">回首页</a></div></div>`
+
+// ---------- 表单 ----------
+const opt=(xs,first)=>`<option value="">${first}</option>`+xs.map(x=>`<option>${esc(x)}</option>`).join('')
+const CONTACT=`<div class="row"><label>联系人<i>*</i><input name="person" required maxlength="30" autocomplete="name"></label><label>手机号<i>*</i><input name="phone" required inputmode="tel" maxlength="20" autocomplete="tel"></label></div>
+<label>微信号<span class="hint">选填，方便暖城多味拉群对接</span><input name="wechat" maxlength="40"></label>
+<div class="secure">${icon('lock')} 仅暖城多味运营人员可见联系方式。</div>`
+const FORMS={
+ org:()=>({title:'企业申请入驻',sub:'暖城多味审核通过后，企业会出现在展示平台上。',kind:'org',fields:`
+  <label>企业名称<i>*</i><input name="name" required maxlength="40"></label>
+  <div class="row"><label>行业<i>*</i><select name="industry" required>${opt(D.industries,'请选择')}</select></label><label>所在地<input name="region" maxlength="20" placeholder="鄂尔多斯 · 东胜区"></label></div>
+  <label>企业介绍<i>*</i><textarea name="intro" required maxlength="600" placeholder="做什么、主打产品、有什么特色"></textarea></label>
+  <div class="row"><label>官网或店铺<input name="site" maxlength="120" placeholder="选填"></label><label>关键词<input name="tags" maxlength="60" placeholder="用逗号隔开，如 羊绒服饰,源头工厂"></label></div>${CONTACT}`,
+  done:'入驻申请已提交',doneSub:'暖城多味运营审核后会用你留的电话联系你，通过后企业就会出现在展示平台上。'}),
+ person:()=>({title:'成为贡献者',sub:'认证后出现在贡献者列表，企业可以直接邀请你。',kind:'person',fields:`
+  <div class="row"><label>名字或团队名<i>*</i><input name="name" required maxlength="40"></label><label>角色<i>*</i><select name="role" required>${opt(D.roles,'请选择')}</select></label></div>
+  <div class="row"><label>擅长<input name="skills" maxlength="80" placeholder="用逗号隔开，如 数字人,短视频"></label><label>所在城市<input name="city" maxlength="20"></label></div>
+  <label>自我介绍<i>*</i><textarea name="intro" required maxlength="600" placeholder="你能帮企业做什么"></textarea></label>
+  <label>做过的项目<textarea name="cases" maxlength="600" placeholder="选填，附链接更好"></textarea></label>${CONTACT}`,
+  done:'申请已提交',doneSub:'暖城多味认证后，你会出现在贡献者列表里，也会收到适合你的需求。'}),
+ need:()=>({title:'企业发布需求',sub:'暖城多味会和你一起拆解需求、写清交付标准，再发到需求大厅。',kind:'need',fields:`
+  <label>企业名称<i>*</i><input name="org_name" required maxlength="40"></label>
+  <div class="row"><label>需求标题<i>*</i><input name="title" required maxlength="40" placeholder="一句话说清要做什么"></label><label>类型<i>*</i><select name="kind" required>${opt(D.kinds,'请选择')}</select></label></div>
+  <label>需求背景<i>*</i><textarea name="background" required maxlength="800" placeholder="现在遇到什么问题，希望做成什么样"></textarea></label>
+  <label>交付要求<textarea name="deliver" maxlength="800" placeholder="选填，怎样算做完了"></textarea></label>
+  <div class="row"><label>预算<input name="budget" maxlength="30" placeholder="如 3–5 万元，或面议"></label><label>期望完成<input name="due" type="date"></label></div>${CONTACT}`,
+  done:'需求已提交',doneSub:'暖城多味会联系你确认细节和交付标准，审核后发到需求大厅。'}),
+ bid:id=>{const n=D.needs.find(x=>x.id===id);return {title:'报名接单',sub:'需求：'+n.title,kind:'bid',extra:{need_id:id},fields:`
+  <label>名字或团队名<i>*</i><input name="name" required maxlength="40"></label>
+  <label>方案说明<i>*</i><textarea name="message" required maxlength="800" placeholder="打算怎么做、做过什么类似的"></textarea></label>
+  <div class="row"><label>报价<input name="quote" maxlength="30" placeholder="如 2 万元"></label><label>工期<input name="days" maxlength="30" placeholder="如 3 周"></label></div>${CONTACT}`,
+  done:'报名成功',doneSub:'暖城多味会和企业一起看方案，选定后联系你。'}},
+ invite:id=>{const p=person(id);return {title:'邀请对接',sub:'邀请 '+p.name+' 为你的企业做项目',kind:'invite',extra:{person_id:id},fields:`
+  <label>企业名称<i>*</i><input name="org_name" required maxlength="40"></label>
+  <label>想做什么<i>*</i><textarea name="message" required maxlength="800" placeholder="简单说说需求"></textarea></label>
+  <div class="row"><label>预算<input name="budget" maxlength="30" placeholder="选填"></label><label>期望完成<input name="due" maxlength="30" placeholder="选填"></label></div>${CONTACT}`,
+  done:'邀请已发出',doneSub:'暖城多味会联系你和这位贡献者，帮你们牵线。'}},
+}
+function openForm(name,id){
+ const f=FORMS[name](id), dlg=$('#dlg')
+ dlg.innerHTML=`<div class="dlg"><header><div><h2>${esc(f.title)}</h2><p>${esc(f.sub)}</p></div><button class="x" aria-label="关闭" data-close>×</button></header>
+ <form novalidate>${f.fields}<input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"></form>
+ <footer><span class="err" role="alert"></span><button class="btn primary" data-submit>提交</button></footer></div>`
+ const form=dlg.querySelector('form'), err=dlg.querySelector('.err'), go=dlg.querySelector('[data-submit]')
+ go.onclick=async()=>{
+  const miss=[...form.querySelectorAll('[required]')].find(x=>!x.value.trim())
+  if(miss){err.textContent='请填写「'+miss.parentElement.childNodes[0].textContent.trim()+'」';miss.focus();return}
+  const data=Object.fromEntries(new FormData(form)); Object.assign(data,f.extra||{})
+  go.disabled=true; err.textContent=''
+  try{
+   const r=await fetch('api/apply/'+f.kind,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data)})
+   const x=await r.json().catch(()=>({}))
+   if(!r.ok) throw new Error(x.error||'提交失败，请稍后再试')
+   load().catch(()=>{})
+   dlg.innerHTML=`<div class="done"><div class="ok">✓</div><h2>${esc(f.done)}</h2><p class="muted">${esc(f.doneSub)}</p><button class="btn dark" style="margin-top:22px" data-close>好的</button></div>`
+  }catch(e){err.textContent=e.message;go.disabled=false}
+ }
+ dlg.showModal(); form.querySelector('input,select,textarea')?.focus()
+}
+
+// ---------- 路由 ----------
+function render(){
+ if(!D) return
+ const [,name='',arg='']=(location.hash||'#/').split('/')
+ let filter
+ try{filter=decodeURIComponent(arg)}catch{filter=''}
+ const page=Object.hasOwn(PAGES,name||'home')?(name||'home'):'home'
+ const comm=['community','people','flow','need','person'].includes(page)
+ const active=comm?'community':({org:'orgs',work:'works',home:''}[page]??page)
+ for(const a of document.querySelectorAll('.switch a')){
+  if(a.hash==='#/'+active)a.setAttribute('aria-current','page')
+  else a.removeAttribute('aria-current')
+ }
+ $('#search').innerHTML=icon('search')
+ const cta=$('#cta'); cta.innerHTML=(comm?'发布需求':'申请入驻')+icon('jump'); cta.dataset.open=comm?'need':'org'
+ $('#app').innerHTML=PAGES[page](filter)
+ wireHero()
+ if(page==='home' && design()==='cloud')wireCloud()
+ document.title=(comm?'贡献者社区':'企业展示')+' · 暖城多味'
+}
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-open],[data-bid],[data-invite],[data-close],[data-ind],[data-wk],[data-nk],[data-progress],[data-role]')
+ if(!t) return
+ if(t.dataset.open) openForm(t.dataset.open)
+ else if(t.dataset.bid) openForm('bid',t.dataset.bid)
+ else if(t.dataset.invite){e.preventDefault();openForm('invite',t.dataset.invite)}
+ else if('close' in t.dataset) $('#dlg').close()
+ else if('nk' in t.dataset||'progress' in t.dataset){
+  const kind=t.dataset.nk||$('.facets .on[data-nk]').dataset.nk
+  const status=t.dataset.progress||$('.facets .on[data-progress]').dataset.progress
+  const arg=status==='全部'?kind:kind+'|'+status
+  location.hash='#/community'+(arg==='全部'?'':'/'+encodeURIComponent(arg))
+ }
+ else{
+  const k=Object.keys(t.dataset)[0], route={ind:'orgs',wk:'works',role:'people'}[k], v=t.dataset[k]
+  location.hash='#/'+route+(v==='全部'?'':'/'+encodeURIComponent(v))
+ }
+})
+// 换页回到顶部；同一页里换筛选不跳。
+let last=location.hash.split('/')[1]
+// 每次换页先用手上的数据画，再取一次最新的（运营刚审过的、报名人数），有变化才重画。
+let seen=''
+// 地址都用相对路径：本机在根目录，服务器上挂在 /nuancheng/ 下面，两边都能用。图片路径存的是 /img/…、/media/…，去掉开头的斜杠。
+const rel=x=>{for(const k of ['logo','cover','avatar'])if(typeof x[k]==='string'&&/^\/(img|media)\//.test(x[k]))x[k]=x[k].slice(1);return x}
+const load=()=>fetch('api/site').then(r=>r.text()).then(t=>{if(t!==seen){seen=t;D=JSON.parse(t);for(const k of ['orgs','people','works'])D[k].forEach(rel);render()}})
+document.addEventListener('designchange',render)
+addEventListener('hashchange',()=>{const now=location.hash.split('/')[1];render();if(now!==last)scrollTo({top:0});last=now;load().catch(()=>{})})
+if(/\/community$/.test(location.pathname)&&!location.hash) history.replaceState(null,'','./'+location.search+'#/community')
+load().catch(()=>{$('#app').innerHTML='<div class="wrap sec"><div class="empty">加载失败，请刷新再试</div></div>'})
+</script>
+</html>
